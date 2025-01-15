@@ -91,7 +91,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "bloqus_gui_piece.h"
 #include "bloqus_gui_grid_square.h"
 #include "bloqus_gui_player.h"
-#include "bloqus_game_human_player.h"
 #include "game_results.h"
 
 namespace Bloqus
@@ -405,13 +404,7 @@ namespace Bloqus
         {
           Game::Piece* game_piece = this->selected_piece->gamePiece();
           Game::Player* game_player = game_piece->player();
-          if ( game_player->isHuman() )
-          {
-            Game::Human_Player* hp = dynamic_cast<Game::Human_Player*>(game_player);
-            hp->guiProposeMove(game_piece->pieceShape(),
-                               square->row(),
-                               square->col());
-          }
+
         }
       }
       else

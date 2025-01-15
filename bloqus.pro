@@ -37,7 +37,6 @@ SOURCES += src/main.cpp \
     src/bloqus_gui_player.cpp \
     src/gui_setup.cpp \
     src/bloqus_game_computer_player.cpp \
-    src/bloqus_game_human_player.cpp \
     src/game_results.cpp \
     src/game_window.cpp \
     src/player_setup.cpp \
@@ -65,7 +64,6 @@ HEADERS += src/bloqus.h \
     src/bloqus_gui_player.h \
     src/gui_setup.h \
     src/bloqus_game_computer_player.h \
-    src/bloqus_game_human_player.h \
     src/game_results.h \
     src/game_window.h \
     src/player_setup.h \

@@ -184,14 +184,8 @@ namespace Bloqus
         for(int ind_player = 0; ind_player < 4; ++ind_player)
         {
           Game::Player_Id pid = Game::indexToPlayerId(ind_player);
-          if ( gs.isHumanPlayer(pid) )
-          {
-            this->game_game->createHumanPlayer(
-                pid,
-                gs.playerName(pid),
-                gs.allowedTime());
-          }
-          else if ( gs.isComputerPlayer(pid) )
+
+          if ( gs.isComputerPlayer(pid) )
           {
             this->game_game->createComputerPlayer(
                 pid,

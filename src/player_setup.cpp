@@ -198,14 +198,14 @@ namespace Bloqus
 
     bool Player_Setup::isHuman() const
     {
-      return this->ui->player_is_human->isChecked();
+      return false;
     }
 
     // =====================================================================
 
     bool Player_Setup::isComputer() const
     {
-      return this->ui->player_is_computer->isChecked();
+      return true;
     }
 
     // =====================================================================
@@ -227,18 +227,8 @@ namespace Bloqus
 
     void Player_Setup::playerTypeChanged()
     {
-      if ( this->isHuman() )
-      {
-        this->ui->player_sub_setup->setCurrentIndex(0);
-      }
-      else if ( this->isComputer() )
-      {
+        // Only computer
         this->ui->player_sub_setup->setCurrentIndex(1);
-      }
-      else if ( this->isNetwork() )
-      {
-        this->ui->player_sub_setup->setCurrentIndex(2);
-      }
     }
 
     // =====================================================================
