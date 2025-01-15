@@ -92,9 +92,6 @@ namespace Bloqus
         Computer_Player(QObject* parent);
         virtual ~Computer_Player();
 
-        virtual bool isHuman() const;
-        virtual bool isLocal() const;
-
         void evaluatesMoves(QVector<Computed_Move>& moves,
                             const int ind_first,
                             const int nb) const;

@@ -100,51 +100,21 @@ namespace Bloqus
         QDialog(parent),
         ui(new Ui::Main_Menu),
         trans_en(0),
-        trans_fr(0),
         game_game(0),
         game_win(0)
     {
       this->ui->setupUi(this);
       this->setWindowTitle(QString("Bloqus v. %1").arg(BLOQUS_VERSION_STR));
-      this->ui->bt_en->setIcon(QPixmap(":/images/us_uk"));
-      this->ui->bt_fr->setIcon(QPixmap(":/images/france"));
 
       Options::init();
-
-      connect(this->ui->bt_en,
-              SIGNAL(clicked()),
-              this,
-              SLOT(languageEn()));
-
-      connect(this->ui->bt_fr,
-              SIGNAL(clicked()),
-              this,
-              SLOT(languageFr()));
 
       connect(this->ui->bt_new_game,
               SIGNAL(clicked()),
               this,
               SLOT(newGame()));
 
-      connect(this->ui->bt_options,
-              SIGNAL(clicked()),
-              this,
-              SLOT(options()));
-
-      connect(this->ui->bt_about,
-              SIGNAL(clicked()),
-              this,
-              SLOT(about()));
-
-      QString lang = Options::settings().value("language", "en").toString();
-      if ( lang == QString("en") )
-      {
+      // Language English only
         languageEn();
-      }
-      else if ( lang == QString("fr") )
-      {
-        languageFr();
-      }
     }
 
     // =====================================================================
@@ -167,12 +137,6 @@ namespace Bloqus
 
     void Main_Menu::languageEn()
     {
-      if ( this->trans_fr != 0 )
-      {
-        QCoreApplication::removeTranslator(this->trans_fr);
-        delete this->trans_fr;
-        this->trans_fr = 0;
-      }
       if ( this->trans_en == 0 )
       {
         trans_en = new QTranslator(qApp);
@@ -180,26 +144,6 @@ namespace Bloqus
         QCoreApplication::installTranslator(this->trans_en);
       }
       Options::settings().setValue("language", "en");
-      Options::settings().sync();
-    }
-
-    // =====================================================================
-
-    void Main_Menu::languageFr()
-    {
-      if ( this->trans_en != 0 )
-      {
-        QCoreApplication::removeTranslator(this->trans_en);
-        delete this->trans_en;
-        this->trans_en = 0;
-      }
-      if ( this->trans_fr == 0 )
-      {
-        trans_fr = new QTranslator(qApp);
-        trans_fr->load(":/i18n/bloqus_fr");
-        QCoreApplication::installTranslator(this->trans_fr);
-      }
-      Options::settings().setValue("language", "fr");
       Options::settings().sync();
     }
 
@@ -234,14 +178,8 @@ namespace Bloqus
         for(int ind_player = 0; ind_player < 4; ++ind_player)
         {
           Game::Player_Id pid = Game::indexToPlayerId(ind_player);
-          if ( gs.isHumanPlayer(pid) )
-          {
-            this->game_game->createHumanPlayer(
-                pid,
-                gs.playerName(pid),
-                gs.allowedTime());
-          }
-          else if ( gs.isComputerPlayer(pid) )
+
+          if ( gs.isComputerPlayer(pid) )
           {
             this->game_game->createComputerPlayer(
                 pid,
@@ -304,54 +242,5 @@ namespace Bloqus
       this->game_game->deleteLater();
       this->game_game = 0;
     }
-
-    // =====================================================================
-
-    void Main_Menu::options()
-    {
-      Gui_Setup gs(this);
-      gs.show();
-      gs.exec();
-    }
-
-    // =====================================================================
-
-    void Main_Menu::about()
-    {
-      QMessageBox msg(
-          QMessageBox::NoIcon,
-          trUtf8("About Bloqus"),
-          trUtf8(
-              "<table border=0 width=100%>\n"
-              "  <tr>\n"
-              "    <td width=20%>\n"
-              "       <p align=\"center\"><img src=\":/images/bloqus_icon_64\"/></p>"
-              "    </td>\n"
-              "    <td>\n"
-              "       <p align=\"center\"><b><big>Bloqus</big></b></p>\n"
-              "       <p align=\"center\"><i>v. %1</i></p>\n"
-              "    </td>\n"
-              "    <td width=20%>\n"
-              "       <p align=\"center\"><img src=\":/images/bloqus_icon_64\"/></p>"
-              "    </td>\n"
-              "  </tr>\n"
-              "</table>\n"
-              "<p align=\"center\">&copy; Yves Bailly 2009</p>\n"
-              "<p align=\"center\"><tt>yves.bailly@laposte.net</tt></p>\n"
-              "<p align=\"center\">Inspired by <b>Blokus&reg;</b>: "
-              "<a href=\"http://www.blokus.com/\">"
-              "http://www.blokus.com/</a></p>\n"
-              "<p>The author is not related in any way with "
-              "<a href=\"http://www.blokus.com/en/equipe.html?pays=us\">"
-              "Sekkoïa</a>, the editor of the official Blokus&reg;.</p>\n"
-              "<p>Distributed under the <a href=\"http://www.cecill.info\">"
-              "CeCILL</a> licence.</p>",
-              "'%1' is the version number (such as '0.8')")
-            .arg(BLOQUS_VERSION_STR),
-          QMessageBox::Ok,
-          this);
-      msg.exec();
-    }
-
   } // namespace Gui
 } // namespace Bloqus

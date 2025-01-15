@@ -102,10 +102,7 @@ namespace Bloqus
 
       public slots:
         void languageEn();
-        void languageFr();
         void newGame();
-        void options();
-        void about();
 
       protected slots:
         void gameEnds();
@@ -114,7 +111,6 @@ namespace Bloqus
       private:
         Ui::Main_Menu* ui;
         QTranslator* trans_en;
-        QTranslator* trans_fr;
 
         Game::Game* game_game;
         Gui::Game_Window* game_win;

@@ -79,20 +79,8 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "bloqus_game_player.h"
 #include "bloqus_game_grid.h"
 #include "bloqus_game_piece.h"
-#include "bloqus_game_human_player.h"
-/*
-#include "bloqus_game_moron_player.h"
-#include "bloqus_game_basic_player.h"
-#include "bloqus_game_halfwit_player.h"
-#include "bloqus_game_smart_player.h"
-#include "bloqus_game_annoying_player.h"
-  */
-#include "bloqus_game_computer_player_strength_0.h"
-#include "bloqus_game_computer_player_strength_1.h"
+
 #include "bloqus_game_computer_player_strength_2.h"
-#include "bloqus_game_computer_player_strength_3.h"
-#include "bloqus_game_computer_player_strength_4.h"
-#include "bloqus_game_computer_player_strength_5.h"
 
 namespace Bloqus
 {
@@ -119,24 +107,6 @@ namespace Bloqus
 
     // =====================================================================
 
-    Player* Game::createHumanPlayer(Player_Id pid,
-                                    const QString& pseudo,
-                                    const unsigned max_time)
-    {
-      int idx = playerIdToIndex(pid);
-      if ( this->players[idx] != 0 )
-      {
-        delete this->players[idx];
-        this->players[idx] = 0;
-      }
-      this->players[idx] = new Human_Player(this);
-      this->can_play[idx] = true;
-      this->players[idx]->initialize(this, pid, pseudo, max_time);
-      return this->players[idx];
-    }
-
-    // =====================================================================
-
     Player* Game::createComputerPlayer(Player_Id pid,
                                        const QString& pseudo,
                                        int strength,
@@ -148,30 +118,8 @@ namespace Bloqus
         delete this->players[idx];
         this->players[idx] = 0;
       }
-      switch ( strength )
-      {
-        case 0:
-          this->players[idx] = new Computer_Player_Strength_0(this);
-          break;
-        case 1:
-          this->players[idx] = new Computer_Player_Strength_1(this);
-          break;
-        case 2:
-          this->players[idx] = new Computer_Player_Strength_2(this);
-          break;
-        case 3:
-          this->players[idx] = new Computer_Player_Strength_3(this);
-          break;
-        case 4:
-          this->players[idx] = new Computer_Player_Strength_4(this);
-          break;
-        case 5:
-          this->players[idx] = new Computer_Player_Strength_5(this);
-          break;
-        default:
-          this->players[idx] = new Computer_Player_Strength_0(this);
-          break;
-      }
+      // Only strength 2 for now
+      this->players[idx] = new Computer_Player_Strength_2(this);
       this->can_play[idx] = true;
       this->players[idx]->initialize(this, pid, pseudo, max_time);
       return this->players[idx];

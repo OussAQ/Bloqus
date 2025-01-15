@@ -96,9 +96,6 @@ namespace Bloqus
         void initialize(const unsigned grid_sz,
                         const unsigned nb_plyrs);
 
-        Player* createHumanPlayer(Player_Id pid,
-                                  const QString& pseudo,
-                                  const unsigned max_time = 300);
         Player* createComputerPlayer(Player_Id,
                                      const QString& pseudo,
                                      int strength,

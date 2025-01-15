@@ -91,7 +91,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "bloqus_gui_piece.h"
 #include "bloqus_gui_grid_square.h"
 #include "bloqus_gui_player.h"
-#include "bloqus_game_human_player.h"
 #include "game_results.h"
 
 namespace Bloqus
@@ -277,19 +276,6 @@ namespace Bloqus
 
     void Game_Scene::playerMoveRejected(const Game::Player_Move& pm)
     {
-      Game::Player* player = this->game()->player(pm.player());
-      if ( player->isHuman() )
-      {
-        QMessageBox msg(QMessageBox::Information,
-                        trUtf8("Invalid move"),
-                        trUtf8("You can't play here:<br>%1",
-                               "'%1' will be the reason (already translated)")
-                            .arg(pm.feedback()),
-                        QMessageBox::Ok,
-                        this->views()[0]);
-        msg.setStyleSheet(Defaults::defaultStyleSheet());
-        msg.exec();
-      }
     } // Game_Scene::playerMoveRejected
 
     // =====================================================================
@@ -322,18 +308,7 @@ namespace Bloqus
       {
         return;
       }
-      Game::Player* player = this->game()->player(pid);
-      if ( player->isHuman() )
-      {
-        QMessageBox msg(QMessageBox::Information,
-                        trUtf8("No place left"),
-                        trUtf8("Unfortunately, there's no place left<br>"
-                               "for you to play!"),
-                        QMessageBox::Ok,
-                        this->views()[0]);
-        msg.setStyleSheet(Defaults::defaultStyleSheet());
-        msg.exec();
-      }
+
       int player_idx = Game::playerIdToIndex(pid);
       for(int ind_piece = 0; ind_piece < 21; ++ind_piece)
       {
@@ -361,24 +336,6 @@ namespace Bloqus
       QGraphicsItem* item = this->itemAt(scene_pos);
       if ( item != 0 )
       {
-        Piece* p = dynamic_cast<Piece*>(item);
-        if ( p != 0 )
-        {
-          Game::Piece* game_piece = p->gamePiece();
-          Game::Player* player = game_piece->player();
-          if ( (player->id() ==
-                this->game_game->currentPlayer()) and
-               player->isHuman() and
-               player->pieceAvailable(game_piece->pieceShape()) )
-          {
-            this->selected_piece = p;
-            this->selected_piece->setZValue(2.0);
-            this->selected_piece->setAllowTransform(true);
-            this->selected_piece->setPos(
-                this->computePiecePos(this->selected_piece,
-                                      scene_pos));
-          }
-        }
       }
     }
 
@@ -400,18 +357,6 @@ namespace Bloqus
         if ( square == 0 )
         {
           this->selected_piece->restoreDefault();
-        }
-        else
-        {
-          Game::Piece* game_piece = this->selected_piece->gamePiece();
-          Game::Player* game_player = game_piece->player();
-          if ( game_player->isHuman() )
-          {
-            Game::Human_Player* hp = dynamic_cast<Game::Human_Player*>(game_player);
-            hp->guiProposeMove(game_piece->pieceShape(),
-                               square->row(),
-                               square->col());
-          }
         }
       }
       else
