@@ -104,7 +104,6 @@ namespace Bloqus
         void setGameWindow(Game_Window* gw);
 
       public slots:
-        void saveGameAsImage();
 
       private:
         Ui::Game_Results* ui;

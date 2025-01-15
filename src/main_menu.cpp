@@ -113,12 +113,6 @@ namespace Bloqus
               this,
               SLOT(newGame()));
 
-      connect(this->ui->bt_options,
-              SIGNAL(clicked()),
-              this,
-              SLOT(options()));
-
-
       // Language English only
         languageEn();
     }
@@ -247,15 +241,6 @@ namespace Bloqus
       this->game_win = 0;
       this->game_game->deleteLater();
       this->game_game = 0;
-    }
-
-    // =====================================================================
-
-    void Main_Menu::options()
-    {
-      Gui_Setup gs(this);
-      gs.show();
-      gs.exec();
     }
   } // namespace Gui
 } // namespace Bloqus

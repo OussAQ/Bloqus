@@ -89,10 +89,6 @@ namespace Bloqus
         ui(new Ui::Game_Results)
     {
       this->ui->setupUi(this);
-      connect(this->ui->bt_save_game,
-              SIGNAL(clicked()),
-              this,
-              SLOT(saveGameAsImage()));
     }
 
     void Game_Results::setWinner(Game::Player* p)
@@ -118,14 +114,6 @@ namespace Bloqus
     void Game_Results::setGameWindow(Game_Window* gw)
     {
       this->game_win = gw;
-    }
-
-    void Game_Results::saveGameAsImage()
-    {
-      if ( this->game_win != 0 )
-      {
-        this->game_win->screenshot();
-      }
     }
 
   } // namespace Gui

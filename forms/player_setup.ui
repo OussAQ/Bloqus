@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>326</width>
-    <height>132</height>
+    <height>162</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -55,27 +55,7 @@ QGroupBox {
      </property>
     </widget>
    </item>
-   <item row="1" column="0">
-    <widget class="QRadioButton" name="player_is_human">
-     <property name="text">
-      <string>Human</string>
-     </property>
-     <property name="checked">
-      <bool>true</bool>
-     </property>
-    </widget>
-   </item>
-   <item row="1" column="1">
-    <widget class="QRadioButton" name="player_is_computer">
-     <property name="enabled">
-      <bool>true</bool>
-     </property>
-     <property name="text">
-      <string>Computer</string>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="0" colspan="3">
+   <item row="1" column="0" colspan="3">
     <widget class="QStackedWidget" name="player_sub_setup">
      <property name="currentIndex">
       <number>0</number>

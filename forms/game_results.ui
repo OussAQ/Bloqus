@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>243</width>
-    <height>231</height>
+    <height>254</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -62,13 +62,6 @@
       </size>
      </property>
     </spacer>
-   </item>
-   <item>
-    <widget class="QPushButton" name="bt_save_game">
-     <property name="text">
-      <string>Save game as image file</string>
-     </property>
-    </widget>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_5">

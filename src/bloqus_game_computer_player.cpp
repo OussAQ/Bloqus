@@ -171,20 +171,6 @@ namespace Bloqus
 
     // =====================================================================
 
-    bool Computer_Player::isHuman() const
-    {
-      return false;
-    }
-
-    // =====================================================================
-
-    bool Computer_Player::isLocal() const
-    {
-      return true;
-    }
-
-    // =====================================================================
-
     void Computer_Player::evaluatesMoves(QVector<Computed_Move>& moves,
                                          const int ind_first,
                                          const int nb) const

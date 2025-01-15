@@ -117,20 +117,6 @@ namespace Bloqus
               setting_prefix+Defaults::playerPropertyPrefix(pid)+"_name",
               Defaults::playerName(pid)).toString());
 
-      connect(this->ui->player_is_human,
-              SIGNAL(clicked()),
-              this,
-              SLOT(playerTypeChanged()));
-      connect(this->ui->player_is_computer,
-              SIGNAL(clicked()),
-              this,
-              SLOT(playerTypeChanged()));
-/*
-      connect(this->ui->player_is_network,
-              SIGNAL(clicked()),
-              this,
-              SLOT(playerTypeChanged()));
-*/
       connect(this->ui->player_strength,
               SIGNAL(valueChanged(int)),
               this,
@@ -151,27 +137,6 @@ namespace Bloqus
       if ( not (is_human or is_computer or is_network) )
       {
         is_human = true;
-      }
-      if ( is_human )
-      {
-        this->ui->player_is_human->setChecked(true);
-        this->ui->player_is_computer->setChecked(false);
-//        this->ui->player_is_network->setChecked(false);
-        this->ui->player_is_human->click();
-      }
-      else if ( is_computer )
-      {
-        this->ui->player_is_computer->setChecked(true);
-        this->ui->player_is_human->setChecked(false);
-//        this->ui->player_is_network->setChecked(false);
-        this->ui->player_is_computer->click();
-      }
-      else
-      {
-//        this->ui->player_is_network->setChecked(true);
-        this->ui->player_is_computer->setChecked(false);
-        this->ui->player_is_human->setChecked(false);
-//        this->ui->player_is_network->click();
       }
 
       this->ui->player_strength->setValue(

@@ -41,12 +41,7 @@ SOURCES += src/main.cpp \
     src/game_window.cpp \
     src/player_setup.cpp \
     src/player_result.cpp \
-    src/bloqus_game_computer_player_strength_0.cpp \
-    src/bloqus_game_computer_player_strength_1.cpp \
-    src/bloqus_game_computer_player_strength_2.cpp \
-    src/bloqus_game_computer_player_strength_3.cpp \
-    src/bloqus_game_computer_player_strength_4.cpp \
-    src/bloqus_game_computer_player_strength_5.cpp
+    src/bloqus_game_computer_player_strength_2.cpp
 HEADERS += src/bloqus.h \
     src/bloqus_game.h \
     src/bloqus_game_piece.h \
@@ -68,12 +63,7 @@ HEADERS += src/bloqus.h \
     src/game_window.h \
     src/player_setup.h \
     src/player_result.h \
-    src/bloqus_game_computer_player_strength_0.h \
-    src/bloqus_game_computer_player_strength_1.h \
-    src/bloqus_game_computer_player_strength_2.h \
-    src/bloqus_game_computer_player_strength_3.h \
-    src/bloqus_game_computer_player_strength_4.h \
-    src/bloqus_game_computer_player_strength_5.h
+    src/bloqus_game_computer_player_strength_2.h
 FORMS += forms/main_menu.ui \
     forms/game_setup.ui \
     forms/game_results.ui \

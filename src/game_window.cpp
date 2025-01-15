@@ -111,14 +111,6 @@ namespace Bloqus
                    QBrush(QPixmap(":/images/grey_bg")));
       this->ui->right_frame->setPalette(pal);
 
-      connect(this->ui->bt_screenshot,
-              SIGNAL(clicked()),
-              this,
-              SLOT(screenshot()));
-      connect(this->ui->bt_options,
-              SIGNAL(clicked()),
-              this,
-              SLOT(options()));
       connect(this->ui->bt_close,
               SIGNAL(clicked()),
               this,
@@ -136,77 +128,6 @@ namespace Bloqus
               SIGNAL(playerMoveAccepted(const::Bloqus::Game::Player_Move&)),
               this,
               SLOT(playerMoveAccepted(const::Bloqus::Game::Player_Move&)));
-    }
-
-    // =====================================================================
-
-    void Game_Window::screenshot()
-    {
-      const QVector<QPoint>& history = this->game_game->movesHistory();
-      QVector<QGraphicsSimpleTextItem*> moves_nums;
-      if ( not history.empty() )
-      {
-        const QFont fnt("DejaVu Serif", 12, QFont::Normal, true);
-        const double txt_height = 0.65;
-        QRectF br;
-        for(int ind_move = 0; ind_move < history.size(); ++ind_move)
-        {
-          QGraphicsSimpleTextItem* gsti = new QGraphicsSimpleTextItem(
-            QString::number(ind_move+1));
-          gsti->setZValue(100.0);
-          this->ui->grid_view->scene()->addItem(gsti);
-          gsti->setFont(fnt);
-          br = gsti->boundingRect();
-          gsti->scale(((ind_move < 9) ? txt_height/2.0 : txt_height)/br.width(),
-                      txt_height/br.height());
-          br = gsti->boundingRect();
-          gsti->setPos(double(history[ind_move].x()) +
-                        ((ind_move < 9) ? 0.32 : 0.16),
-                       double(history[ind_move].y()) +
-                        0.85 - txt_height);
-          moves_nums.push_back(gsti);
-        }
-      }
-      QPixmap img(this->ui->grid_view->size());
-      QPainter painter(&img);
-      painter.setRenderHints(QPainter::HighQualityAntialiasing bitor
-                             QPainter::SmoothPixmapTransform bitor
-                             QPainter::TextAntialiasing bitor
-                             QPainter::Antialiasing);
-      painter.fillRect(img.rect(), QBrush(QPixmap(":/images/yellow_bg")));
-      this->ui->grid_view->render(&painter);
-      painter.end();
-      QString selected_filter;
-      QString filename = QFileDialog::getSaveFileName(
-          this,
-          tr("Saving screenshot..."),
-          QDir::homePath(),
-          tr("PNG images (*.png);;JPEG images (*.jpg *.jpeg)"),
-          &selected_filter);
-      if ( not filename.isEmpty() )
-      {
-        if ( selected_filter.contains("*.png") )
-        {
-          if ( not filename.endsWith(".png", Qt::CaseInsensitive) )
-          {
-            filename.append(".png");
-          }
-          img.save(filename, "PNG", 99);
-        }
-        else if ( selected_filter.contains("*.jpeg") )
-        {
-          if ( not (filename.endsWith(".jpeg", Qt::CaseInsensitive) or
-                    filename.endsWith(".jpg", Qt::CaseInsensitive)) )
-          {
-            filename.append(".jpeg");
-          }
-          img.save(filename, "JPEG", 99);
-        }
-      }
-      foreach(QGraphicsSimpleTextItem* gsti, moves_nums)
-      {
-        delete gsti;
-      }
     }
 
     // =====================================================================
@@ -245,18 +166,10 @@ namespace Bloqus
       QColor col = Defaults::playerColor(player->id());
       col = col.lighter(125);
       QChar symbol;
-      if ( player->isHuman() )
-      {
-        symbol = QChar(0x26A4);
-      }
-      else if ( player->isLocal() )
-      {
-        symbol = QChar(0x2699);
-      }
-      else
-      {
-        symbol = QChar(0x21AF);
-      }
+
+      // player is always local
+      symbol = QChar(0x2699);
+
       QString msg =
           tr("<font color=%5><b>%6</b>&nbsp;%1 plays <i>%2</i> at (%3, %4)</font>",
              "'%1' is the player's name, "

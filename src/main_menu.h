@@ -103,7 +103,6 @@ namespace Bloqus
       public slots:
         void languageEn();
         void newGame();
-        void options();
 
       protected slots:
         void gameEnds();
