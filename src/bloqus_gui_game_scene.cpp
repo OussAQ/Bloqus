@@ -291,12 +291,10 @@ namespace Bloqus
       gui_piece->setZValue(1.0);
       gui_piece->setAllowTransform(false);
       gui_piece->setAcceptHoverEvents(false);
-      if ( this->selected_piece != 0 )
-      {
+      if ( this->selected_piece != 0 ) {
         this->selected_piece = 0;
       }
-      Game::Request_Next_Player_Event* rnpe =
-          new Game::Request_Next_Player_Event();
+      Game::Request_Next_Player_Event* rnpe = new Game::Request_Next_Player_Event();
       QCoreApplication::postEvent(this->game_game, rnpe);
     }
 
@@ -304,17 +302,14 @@ namespace Bloqus
 
     void Game_Scene::playerCantPlay(::Bloqus::Game::Player_Id pid)
     {
-      if ( pid == Game::No_Player )
-      {
+      if ( pid == Game::No_Player ) {
         return;
       }
 
       int player_idx = Game::playerIdToIndex(pid);
-      for(int ind_piece = 0; ind_piece < 21; ++ind_piece)
-      {
+      for(int ind_piece = 0; ind_piece < 21; ++ind_piece) {
         Piece* gui_piece = this->gui_pieces[player_idx][ind_piece];
-        if ( gui_piece->gamePiece()->isAvailable() )
-        {
+        if ( gui_piece->gamePiece()->isAvailable() ) {
           gui_piece->disable();
           this->update(gui_piece->boundingRect());
         }
@@ -344,23 +339,18 @@ namespace Bloqus
     void Game_Scene::placePiece(const QPointF& /*scene_pos*/)
     {
       QPointF piece_pos = this->selected_piece->pos()+QPointF(0.5, 0.5);
-      if ( this->gui_grid->boundingRect().contains(piece_pos) )
-      {
+      if ( this->gui_grid->boundingRect().contains(piece_pos) ) {
         QList<QGraphicsItem*> itms = this->items(piece_pos);
         Grid_Square* square = 0;
-        foreach(QGraphicsItem* item, itms)
-        {
+        foreach(QGraphicsItem* item, itms) {
           square = dynamic_cast<Grid_Square*>(item);
           if ( square != 0 )
             break;
         }
-        if ( square == 0 )
-        {
+        if ( square == 0 ){
           this->selected_piece->restoreDefault();
         }
-      }
-      else
-      {
+      }else {
         this->selected_piece->setAllowTransform(false);
         this->selected_piece->restoreDefault();
         this->selected_piece = 0;
@@ -392,30 +382,21 @@ namespace Bloqus
 
     void Game_Scene::mousePressEvent(QGraphicsSceneMouseEvent* qgsme)
     {
-      if ( qgsme->button() == Qt::LeftButton )
-      {
-        if ( this->selected_piece == 0 )
-        {
+      if ( qgsme->button() == Qt::LeftButton ) {
+        if ( this->selected_piece == 0 ) {
           this->selectPiece(qgsme->scenePos());
-          if ( this->selected_piece != 0 )
-          {
+          if ( this->selected_piece != 0 ) {
             qgsme->accept();
           }
-        }
-        else
-        {
+        } else {
           this->placePiece(qgsme->scenePos());
           qgsme->accept();
         }
       }
-      else if ( qgsme->button() == Qt::RightButton )
-      {
-        if ( this->selected_piece != 0 )
-        {
-          if ( this->selected_piece->allowTransform() )
-          {
-            if ( this->selected_piece->gamePiece() != 0 )
-            {
+      else if ( qgsme->button() == Qt::RightButton ) {
+        if ( this->selected_piece != 0 ) {
+          if ( this->selected_piece->allowTransform() ) {
+            if ( this->selected_piece->gamePiece() != 0 ) {
               this->selected_piece->setPos(10.0, 10.0);
               this->selected_piece->gamePiece()->flip(Qt::Horizontal);
               this->selected_piece->updateImage();
@@ -427,8 +408,7 @@ namespace Bloqus
           }
         }
       }
-      if ( not qgsme->isAccepted() )
-      {
+      if ( not qgsme->isAccepted() ) {
         QGraphicsScene::mousePressEvent(qgsme);
       }
     }
@@ -437,31 +417,24 @@ namespace Bloqus
 
     void Game_Scene::wheelEvent(QGraphicsSceneWheelEvent* qgswe)
     {
-      if ( this->selected_piece != 0 )
-      {
-        if ( this->selected_piece->allowTransform() )
-        {
-          if ( this->selected_piece->gamePiece() != 0 )
-          {
+      if ( this->selected_piece != 0 ) {
+        if ( this->selected_piece->allowTransform() ) {
+          if ( this->selected_piece->gamePiece() != 0 ) {
             this->selected_piece->setPos(10.0, 10.0);
-            if ( qgswe->delta() < 0 )
-            {
+            if ( qgswe->delta() < 0 ) {
               this->selected_piece->gamePiece()->rotate(Rotate_Clockwise);
-            }
-            else
-            {
+            } else {
               this->selected_piece->gamePiece()->rotate(Rotate_Trigo);
             }
             this->selected_piece->updateImage();
             this->selected_piece->setPos(
-                this->computePiecePos(this->selected_piece,
+                        this->computePiecePos(this->selected_piece,
                                       qgswe->scenePos()));
             qgswe->accept();
           }
         }
       }
-      if ( not qgswe->isAccepted() )
-      {
+      if ( not qgswe->isAccepted() ){
         QGraphicsScene::wheelEvent(qgswe);
       }
     }

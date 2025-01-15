@@ -121,23 +121,19 @@ namespace Bloqus
     void Player::setup(Game::Player* p)
     {
       this->game_player = p;
-      if ( this->game_player == 0 )
-      {
+      if ( this->game_player == 0 ) {
         return;
       }
       const Game::Player_Id pid = this->game_player->id();
       const QPointF dir = Defaults::playerDirection(pid);
       QFont fnt("FreeSerif", 12);
       // the name
-      this->the_name = new QGraphicsSimpleTextItem(
-          this->game_player->nickname(),
-          this);
+      this->the_name = new QGraphicsSimpleTextItem(this->game_player->nickname(), this);
       this->the_name->setFont(fnt);
       this->the_name->setPen(QPen(Defaults::playerColor(pid), 0.2));
       this->the_name->setBrush(Defaults::playerBrush(pid));
       const QRectF name_br = this->the_name->boundingRect();
-      this->the_name->scale( 4.0 / name_br.height(),
-                            13.0 / name_br.width());
+      this->the_name->scale( 4.0 / name_br.height(), 13.0 / name_br.width());
       this->the_name->rotate((dir.x() < 0.0) ? 90.0 : -90.0);
       this->the_name->setPos((dir.x() < 0.0) ? 3.75 : -3.75,
                              (dir.x() < 0.0) ?
@@ -278,8 +274,7 @@ namespace Bloqus
 
     void Player::setNameOnSide(bool nos)
     {
-      if ( nos == this->name_on_side )
-      {
+      if ( nos == this->name_on_side ) {
         return;
       }
       this->name_on_side = nos;
@@ -288,8 +283,7 @@ namespace Bloqus
       this->prepareGeometryChange();
       this->the_name->setTransform(trans, false);
       const QRectF name_br = this->the_name->boundingRect();
-      if ( this->name_on_side )
-      {
+      if ( this->name_on_side ) {
         trans.scale( 4.0 / name_br.height(),
                     13.0 / name_br.width());
         trans.rotate((dir.x() < 0.0) ? 90.0 : -90.0);
@@ -298,9 +292,7 @@ namespace Bloqus
                                (dir.x() < 0.0) ?
                                   ((dir.y() < 0.0) ? -13.0 : 0.0) :
                                   ((dir.y() < 0.0) ? 0.0 : 13.0));
-      }
-      else
-      {
+      } else {
         trans.scale(13.0 / name_br.width(),
                      4.0 / name_br.height());
         this->the_name->setTransform(trans, false);
@@ -313,8 +305,7 @@ namespace Bloqus
 
     void Player::playerPointsChanged()
     {
-      if ( this->player() == 0 )
-      {
+      if ( this->player() == 0 ) {
         return;
       }
       this->the_points->setText(
@@ -329,8 +320,7 @@ namespace Bloqus
 
     void Player::playerTimeChanged()
     {
-      if ( this->player() == 0 )
-      {
+      if ( this->player() == 0 ) {
         return;
       }
       unsigned rem_time = this->player()->remainingTime();
@@ -345,10 +335,8 @@ namespace Bloqus
 
     void Player::enterCurrentPlayer()
     {
-      if ( Options::showCurrentPlayerByBlinking() )
-      {
-        if ( this->blink_timer == 0 )
-        {
+      if ( Options::showCurrentPlayerByBlinking() ) {
+        if ( this->blink_timer == 0 ){
           this->blink_timer = new QTimer(this);
           this->blink_timer->setSingleShot(false);
           connect(this->blink_timer,
@@ -365,8 +353,7 @@ namespace Bloqus
 
     void Player::leaveCurrentPlayer()
     {
-      if ( this->blink_timer != 0 )
-      {
+      if ( this->blink_timer != 0 ) {
         this->blink_timer->stop();
       }
       const Game::Player_Id pid = this->player()->id();
@@ -382,13 +369,11 @@ namespace Bloqus
       QColor bc = b.color();
       int a = bc.alpha();
       a += this->blink_delta;
-      if ( a < 0 )
-      {
+      if ( a < 0 ) {
         a = 0;
         this->blink_delta = -(this->blink_delta);
       }
-      else if ( a > 255 )
-      {
+      else if ( a > 255 ) {
         a = 255;
         this->blink_delta = -(this->blink_delta);
       }

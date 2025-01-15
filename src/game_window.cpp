@@ -83,7 +83,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "game_window.h"
 #include "ui_game_window.h"
 #include "bloqus_gui.h"
-#include "gui_setup.h"
 #include "bloqus_gui_game_scene.h"
 
 namespace Bloqus
@@ -128,21 +127,6 @@ namespace Bloqus
               SIGNAL(playerMoveAccepted(const::Bloqus::Game::Player_Move&)),
               this,
               SLOT(playerMoveAccepted(const::Bloqus::Game::Player_Move&)));
-    }
-
-    // =====================================================================
-
-    void Game_Window::options()
-    {
-      Gui_Setup gs(this);
-      gs.show();
-      gs.exec();
-      Game_Scene* game_scene =
-          dynamic_cast<Game_Scene*>(this->ui->grid_view->scene());
-      if ( game_scene != 0 )
-      {
-        game_scene->setHighlightHovered(Options::highlightHoveredPiece());
-      }
     }
 
     // =====================================================================

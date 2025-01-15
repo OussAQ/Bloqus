@@ -239,8 +239,7 @@ namespace Bloqus
 
     void Piece::hoverLeaveEvent(QGraphicsSceneHoverEvent* event)
     {
-      if ( this->is_hovered )
-      {
+      if ( this->is_hovered ) {
         this->setHovered(false);
       }
       QGraphicsPathItem::hoverLeaveEvent(event);

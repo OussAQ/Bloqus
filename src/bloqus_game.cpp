@@ -85,13 +85,9 @@ namespace Bloqus
 
     Player_Id indexToPlayerId(int idx)
     {
-      if ( (idx < playerIdToIndex(First_Player)) or
-           (idx > playerIdToIndex(Last_Player)) )
-      {
+      if ((idx < playerIdToIndex(First_Player)) or(idx > playerIdToIndex(Last_Player))) {
         return No_Player;
-      }
-      else
-      {
+      } else {
         return static_cast<Player_Id>(static_cast<int>(First_Player)+idx);
       }
     }
@@ -107,8 +103,7 @@ namespace Bloqus
 
     QPoint startingCorner(Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case North_West_Player:
           return QPoint(0, 0);
           break;
@@ -130,8 +125,7 @@ namespace Bloqus
 
     QPoint oppositeCorner(Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case North_West_Player:
           return QPoint(20, 20);
           break;
@@ -153,8 +147,7 @@ namespace Bloqus
 
     QPoint leftHandCorner(Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case North_West_Player:
           return QPoint(20, 0);
           break;

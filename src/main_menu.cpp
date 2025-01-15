@@ -88,7 +88,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "bloqus_game_game.h"
 #include "bloqus_gui_game_view.h"
 #include "game_window.h"
-#include "gui_setup.h"
 #include "bloqus_game_player.h"
 #include "game_results.h"
 
@@ -121,14 +120,11 @@ namespace Bloqus
 
     bool Main_Menu::event(QEvent* qe)
     {
-      if ( qe->type() == QEvent::LanguageChange )
-      {
+      if ( qe->type() == QEvent::LanguageChange ) {
         this->ui->retranslateUi(this);
         qe->accept();
         return true;
-      }
-      else
-      {
+      } else {
         return QDialog::event(qe);
       }
     }
@@ -137,12 +133,10 @@ namespace Bloqus
 
     void Main_Menu::languageEn()
     {
-      if ( this->trans_en == 0 )
-      {
-        trans_en = new QTranslator(qApp);
-        trans_en->load(":/i18n/bloqus_en");
-        QCoreApplication::installTranslator(this->trans_en);
-      }
+      trans_en = new QTranslator(qApp);
+      trans_en->load(":/i18n/bloqus_en");
+      QCoreApplication::installTranslator(this->trans_en);
+
       Options::settings().setValue("language", "en");
       Options::settings().sync();
     }
@@ -151,20 +145,17 @@ namespace Bloqus
 
     void Main_Menu::newGame()
     {
-      if ( this->game_win != 0 )
-      {
+      if ( this->game_win != 0 ) {
         this->game_win->hide();
         this->game_win->deleteLater();
         this->game_win = 0;
       }
-      if ( this->game_game != 0 )
-      {
+      if ( this->game_game != 0 ) {
         this->game_game->deleteLater();
         this->game_game = 0;
       }
       Game_Setup gs(this);
-      if ( gs.exec() == QDialog::Accepted )
-      {
+      if ( gs.exec() == QDialog::Accepted ) {
         this->game_game = new Game::Game(this);
         connect(this->game_game,
                 SIGNAL(gameEnds()),
@@ -175,18 +166,15 @@ namespace Bloqus
                 this,
                 SLOT(gameStopped()));
         this->game_game->initialize(20, 4);
-        for(int ind_player = 0; ind_player < 4; ++ind_player)
-        {
+        for(int ind_player = 0; ind_player < 4; ++ind_player) {
           Game::Player_Id pid = Game::indexToPlayerId(ind_player);
 
-          if ( gs.isComputerPlayer(pid) )
-          {
+          // Always computer player
             this->game_game->createComputerPlayer(
                 pid,
                 gs.playerName(pid),
-                gs.computerStrength(pid),
                 gs.allowedTime());
-          }
+
         }
         this->game_win = new Gui::Game_Window(0);
         this->game_win->setup(this->game_game);
@@ -207,8 +195,7 @@ namespace Bloqus
     void Main_Menu::gameEnds()
     {
       Game::Player* players[4] = {0, 0, 0, 0};
-      for(int ind_player = 0; ind_player < 4; ++ind_player)
-      {
+      for(int ind_player = 0; ind_player < 4; ++ind_player) {
         Game::Player_Id pid = Game::indexToPlayerId(ind_player);
         players[ind_player] = this->game_game->player(pid);
       }
@@ -223,12 +210,10 @@ namespace Bloqus
       int result = gr->exec();
       delete gr;
       gr = 0;
-      if ( result == QDialog::Accepted )
-      {
+      if ( result == QDialog::Accepted ) {
         this->newGame();
       }
-      else
-      {
+      else {
         qApp->quit();
       }
     }

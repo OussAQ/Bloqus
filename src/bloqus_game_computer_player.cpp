@@ -175,8 +175,7 @@ namespace Bloqus
                                          const int ind_first,
                                          const int nb) const
     {
-      for(int ind_move = 0; ind_move < nb; ++ind_move)
-      {
+      for(int ind_move = 0; ind_move < nb; ++ind_move) {
         Grid tmp_grid(0);
         Piece tmp_piece(0);
         Computed_Move& cm = moves[ind_first+ind_move];
@@ -200,16 +199,14 @@ namespace Bloqus
 
     void Computer_Player::evaluatesAndSortMoves(QVector<Computed_Move>& moves)
     {
-      if ( moves.empty() )
-      {
+      if (moves.empty()) {
         return;
       }
       const int nb_moves = moves.size();
       QThreadPool* pool = QThreadPool::globalInstance();
       const int nb_threads = pool->maxThreadCount();
       const int nb_moves_per_thread = nb_moves / nb_threads;
-      for(int ind_thread = 0; ind_thread < nb_threads-1; ++ind_thread)
-      {
+      for(int ind_thread = 0; ind_thread < nb_threads-1; ++ind_thread) {
         pool->start(new Move_Evaluator(*this,
                                        moves,
                                        ind_thread*nb_moves_per_thread,
@@ -229,8 +226,7 @@ namespace Bloqus
     void Computer_Player::setCurrent(bool c)
     {
       Player::setCurrent(c);
-      if ( this->isCurrent() )
-      {
+      if (this->isCurrent()) {
         this->has_been_stopped = false;
         this->thinking = new Thinking_Thread(this);
         this->thinking->setup(this);
@@ -246,16 +242,14 @@ namespace Bloqus
 
     void Computer_Player::stop()
     {
-      if ( this->thinking != 0 )
-      {
+      if (this->thinking != 0) {
         disconnect(this->thinking,
                    SIGNAL(finished()),
                    this,
                    SLOT(thinkingDone()));
       }
       this->has_been_stopped = true;
-      if ( this->thinking != 0 )
-      {
+      if (this->thinking != 0) {
         this->thinking->wait();
         this->thinking->deleteLater();
         this->thinking = 0;
@@ -270,14 +264,11 @@ namespace Bloqus
       this->thinking->deleteLater();
       this->thinking = 0;
       Piece* p = this->piece(cm.pieceShape());
-      if ( p != 0 )
-      {
-        if ( cm.withHorizontalFlip() )
-        {
+      if ( p != 0 ) {
+        if ( cm.withHorizontalFlip() ) {
           p->flip(Qt::Horizontal);
         }
-        for(unsigned rot = 0; rot < cm.nbTrigoRotations(); ++rot)
-        {
+        for(unsigned rot = 0; rot < cm.nbTrigoRotations(); ++rot) {
           p->rotate(Rotate_Trigo);
         }
         Player_Suggest_Move_Event* psm =

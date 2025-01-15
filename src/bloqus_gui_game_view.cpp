@@ -113,14 +113,10 @@ namespace Bloqus
     {
       QGraphicsView::resizeEvent(qre);
       Game_Scene* sc = dynamic_cast<Game_Scene*>(this->scene());
-      if ( sc != 0 )
-      {
-        if ( qre->size().width() <= (qre->size().height()+100) )
-        {
+      if ( sc != 0 ) {
+        if ( qre->size().width() <= (qre->size().height()+100) ) {
           sc->setNamesOnSides(false);
-        }
-        else
-        {
+        } else {
           sc->setNamesOnSides(true);
         }
       }
