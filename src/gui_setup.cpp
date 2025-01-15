@@ -86,36 +86,15 @@ namespace Bloqus
         ui(new Ui::Gui_Setup)
     {
       this->ui->setupUi(this);
-      this->ui->show_allowed_squares->setChecked(
-          Options::settings().value(
-              "gui_setup/show_allowed_squares",
-              Options::showAllowedSquares()).toBool());
-      this->ui->show_forbidden_squares->setChecked(
-          Options::settings().value(
-              "gui_setup/show_forbidden_squares",
-              Options::showForbiddenSquares()).toBool());
-      this->ui->current_by_blinking->setChecked(
-          Options::settings().value(
-              "gui_setup/current_player_by_blinking",
-              Options::showCurrentPlayerByBlinking()).toBool());
-      this->ui->highlight_hovered->setChecked(
-          Options::settings().value(
-              "gui_setup/highlight_hovered",
-              Options::highlightHoveredPiece()).toBool());
     }
 
     // =====================================================================
 
     void Gui_Setup::accept()
     {
-      Options::show_allowed =
-          this->ui->show_allowed_squares->isChecked();
-      Options::show_forbidden =
-          this->ui->show_forbidden_squares->isChecked();
-      Options::current_player_by_blinking =
-          this->ui->current_by_blinking->isChecked();
-      Options::highlight_hovered =
-          this->ui->highlight_hovered->isChecked();
+      Options::show_allowed = true;
+      Options::show_forbidden = false;
+      Options::current_player_by_blinking = true;
 
       Options::settings().setValue(
           "gui_setup/show_allowed_squares",
@@ -126,9 +105,6 @@ namespace Bloqus
       Options::settings().setValue(
           "gui_setup/current_player_by_blinking",
           Options::current_player_by_blinking);
-      Options::settings().setValue(
-          "gui_setup/highlight_hovered",
-          Options::highlight_hovered);
 
       Options::settings().sync();
       QDialog::accept();

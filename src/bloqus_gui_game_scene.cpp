@@ -400,12 +400,6 @@ namespace Bloqus
         {
           this->selected_piece->restoreDefault();
         }
-        else
-        {
-          Game::Piece* game_piece = this->selected_piece->gamePiece();
-          Game::Player* game_player = game_piece->player();
-
-        }
       }
       else
       {

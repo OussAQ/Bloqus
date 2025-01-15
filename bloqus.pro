@@ -79,8 +79,7 @@ FORMS += forms/main_menu.ui \
     forms/game_results.ui \
     forms/game_window.ui \
     forms/player_setup.ui \
-    forms/player_result.ui \
-    forms/gui_setup.ui
+    forms/player_result.ui
 RESOURCES += ressources.qrc
 TRANSLATIONS += i18n/bloqus_en.ts \
     i18n/bloqus_fr.ts
