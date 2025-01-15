@@ -98,7 +98,6 @@ namespace Bloqus
 
         Player* createComputerPlayer(Player_Id,
                                      const QString& pseudo,
-                                     int strength,
                                      const unsigned max_time = 300);
 
         const Grid& grid() const;

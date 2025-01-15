@@ -118,58 +118,6 @@ namespace Bloqus
           "game_setup/south_east_name",
           this->playerName(Game::South_East_Player));
 
-      Options::settings().setValue(
-          "game_setup/north_west_is_human",
-          this->isHumanPlayer(Game::North_West_Player));
-      Options::settings().setValue(
-          "game_setup/south_west_is_human",
-          this->isHumanPlayer(Game::South_West_Player));
-      Options::settings().setValue(
-          "game_setup/north_east_is_human",
-          this->isHumanPlayer(Game::North_East_Player));
-      Options::settings().setValue(
-          "game_setup/south_east_is_human",
-          this->isHumanPlayer(Game::South_East_Player));
-
-      Options::settings().setValue(
-          "game_setup/north_west_is_computer",
-          this->isComputerPlayer(Game::North_West_Player));
-      Options::settings().setValue(
-          "game_setup/south_west_is_computer",
-          this->isComputerPlayer(Game::South_West_Player));
-      Options::settings().setValue(
-          "game_setup/north_east_is_computer",
-          this->isComputerPlayer(Game::North_East_Player));
-      Options::settings().setValue(
-          "game_setup/south_east_is_computer",
-          this->isComputerPlayer(Game::South_East_Player));
-
-      Options::settings().setValue(
-          "game_setup/north_west_is_network",
-          this->isNetworkPlayer(Game::North_West_Player));
-      Options::settings().setValue(
-          "game_setup/south_west_is_network",
-          this->isNetworkPlayer(Game::South_West_Player));
-      Options::settings().setValue(
-          "game_setup/north_east_is_network",
-          this->isNetworkPlayer(Game::North_East_Player));
-      Options::settings().setValue(
-          "game_setup/south_east_is_network",
-          this->isNetworkPlayer(Game::South_East_Player));
-
-      Options::settings().setValue(
-          "game_setup/north_west_computer_strength",
-          this->computerStrength(Game::North_West_Player));
-      Options::settings().setValue(
-          "game_setup/north_east_computer_strength",
-          this->computerStrength(Game::North_East_Player));
-      Options::settings().setValue(
-          "game_setup/south_west_computer_strength",
-          this->computerStrength(Game::South_West_Player));
-      Options::settings().setValue(
-          "game_setup/south_east_computer_strength",
-          this->computerStrength(Game::South_East_Player));
-
       Options::settings().sync();
       QDialog::accept();
     }
@@ -179,75 +127,14 @@ namespace Bloqus
     QString Game_Setup::playerName(Game::Player_Id pid) const
     {
       Player_Setup* ps = this->playerSetup(pid);
-      if ( ps != 0 )
-      {
+      if ( ps != 0 ) {
         return ps->nickname();
-      }
-      else
-      {
+      } else {
         return QString("");
       }
     }
 
     // =====================================================================
-
-    bool Game_Setup::isHumanPlayer(Game::Player_Id pid) const
-    {
-      Player_Setup* ps = this->playerSetup(pid);
-      if ( ps != 0 )
-      {
-        return ps->isHuman();
-      }
-      else
-      {
-        return false;
-      }
-    }
-
-    // =====================================================================
-
-    bool Game_Setup::isComputerPlayer(Game::Player_Id pid) const
-    {
-      Player_Setup* ps = this->playerSetup(pid);
-      if ( ps != 0 )
-      {
-        return ps->isComputer();
-      }
-      else
-      {
-        return false;
-      }
-    }
-
-    // =====================================================================
-
-    bool Game_Setup::isNetworkPlayer(Game::Player_Id pid) const
-    {
-      Player_Setup* ps = this->playerSetup(pid);
-      if ( ps != 0 )
-      {
-        return ps->isNetwork();
-      }
-      else
-      {
-        return false;
-      }
-    }
-
-    // =====================================================================
-
-    int Game_Setup::computerStrength(Game::Player_Id pid) const
-    {
-      Player_Setup* ps = this->playerSetup(pid);
-      if ( ps != 0 )
-      {
-        return ps->strength();
-      }
-      else
-      {
-        return -1;
-      }
-    }
 
     int Game_Setup::allowedTime()
     {

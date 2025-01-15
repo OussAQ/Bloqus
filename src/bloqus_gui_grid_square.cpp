@@ -127,12 +127,8 @@ namespace Bloqus
       this->prepareGeometryChange();
       this->grid_row = r;
       this->grid_col = c;
-      this->setRect(0.0,
-                    0.0,
-                    1.0,
-                    1.0);
-      this->setPos(static_cast<qreal>(c),
-                   static_cast<qreal>(r));
+      this->setRect(0.0, 0.0, 1.0, 1.0);
+      this->setPos(static_cast<qreal>(c), static_cast<qreal>(r));
     }
 
     // =====================================================================
@@ -155,15 +151,11 @@ namespace Bloqus
                             const QStyleOptionGraphicsItem* option,
                             QWidget* widget)
     {
-      if ( (this->row() < 0) or
-           (this->col() < 0) )
-      {
+      if ((this->row() < 0) or (this->col() < 0)) {
         return;
       }
       QGraphicsRectItem::paint(painter, option, widget);
-      if ( Options::showAllowedSquares() or
-           Options::showForbiddenSquares() )
-      {
+      if (Options::showAllowedSquares() or Options::showForbiddenSquares())  {
         const Game::Grid& game_grid = this->gameGrid();
         if ( (game_grid.status(this->row(), this->col()) == 0) or
              (not game_grid.isEmpty(this->row(), this->col())) )
@@ -172,12 +164,8 @@ namespace Bloqus
         }
         Game::Game* game_game = game_grid.game();
         Game::Player_Id pid = game_game->currentPlayer();
-        if ( Options::showAllowedSquares() )
-        {
-          if ( game_grid.allowedPlayer(pid,
-                                       this->row(),
-                                       this->col()) )
-          {
+        if ( Options::showAllowedSquares() ) {
+          if ( game_grid.allowedPlayer(pid, this->row(),this->col()) ){
             QRadialGradient grad(0.5, 0.5, 0.4, 0.5, 0.5);
             grad.setColorAt(0.0, Defaults::playerColor(pid));
             grad.setColorAt(1.0, Qt::white);
@@ -186,12 +174,8 @@ namespace Bloqus
             painter->drawEllipse(QRectF(0.1, 0.1, 0.8, 0.8));
           }
         }
-        if ( Options::showForbiddenSquares() )
-        {
-          if ( game_grid.forbiddenPlayer(pid,
-                                         this->row(),
-                                         this->col()) )
-          {
+        if ( Options::showForbiddenSquares() ) {
+          if ( game_grid.forbiddenPlayer(pid, this->row(),this->col()) ) {
             QRadialGradient grad(0.5, 0.5, 0.5, 0.5, 0.5);
             grad.setColorAt(0.0, Defaults::playerColor(pid));
             grad.setColorAt(1.0, Qt::white);

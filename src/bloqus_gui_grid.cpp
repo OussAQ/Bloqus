@@ -101,15 +101,12 @@ namespace Bloqus
 
     QRectF Grid::boundingRect() const
     {
-      if ( this->game_game != 0 )
-      {
+      if ( this->game_game != 0 ) {
         return QRectF(-1.0,
                       -1.0,
                       static_cast<qreal>(this->gameGrid().size())+2.0,
                       static_cast<qreal>(this->gameGrid().size())+2.0);
-      }
-      else
-      {
+      } else {
         return QRectF(0.0, 0.0, 0.0, 0.0);
       }
     }

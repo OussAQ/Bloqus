@@ -100,7 +100,6 @@ namespace Bloqus
         void setup(Game::Game* g);
 
       public slots:
-        void options();
         void closeWin();
 
       protected slots:

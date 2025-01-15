@@ -109,16 +109,14 @@ namespace Bloqus
 
     Player* Game::createComputerPlayer(Player_Id pid,
                                        const QString& pseudo,
-                                       int strength,
                                        const unsigned max_time)
     {
       int idx = playerIdToIndex(pid);
-      if ( this->players[idx] != 0 )
-      {
+      if ( this->players[idx] != 0 ) {
         delete this->players[idx];
         this->players[idx] = 0;
       }
-      // Only strength 2 for now
+      // Only strength 2
       this->players[idx] = new Computer_Player_Strength_2(this);
       this->can_play[idx] = true;
       this->players[idx]->initialize(this, pid, pseudo, max_time);

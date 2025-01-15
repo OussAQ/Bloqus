@@ -129,7 +129,6 @@ namespace Bloqus
         Computer_Player* player;
         Computed_Move found_move;
     }; // class Thinking_Thread
-
   } // namespace Game
 } // namespace Bloqus
 
