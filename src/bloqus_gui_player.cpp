@@ -76,8 +76,9 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QPen>
 #include <QBrush>
 #include <QTimer>
+#include <QGraphicsScale>
 
-#include "bloqus.h"
+//#include "bloqus.h"
 #include "bloqus_gui_player.h"
 #include "bloqus_game_player.h"
 #include "bloqus_gui.h"
@@ -132,9 +133,16 @@ namespace Bloqus
       this->the_name->setFont(fnt);
       this->the_name->setPen(QPen(Defaults::playerColor(pid), 0.2));
       this->the_name->setBrush(Defaults::playerBrush(pid));
+
       const QRectF name_br = this->the_name->boundingRect();
-      this->the_name->scale( 4.0 / name_br.height(), 13.0 / name_br.width());
-      this->the_name->rotate((dir.x() < 0.0) ? 90.0 : -90.0);
+
+      // COMMENTED for QT6
+      //this->the_name->scale( 4.0 / name_br.height(), 13.0 / name_br.width());
+      this->the_name->setScale(13.0 / name_br.width());
+
+      //this->the_name->rotate((dir.x() < 0.0) ? 90.0 : -90.0);
+      this->the_name->setRotation((dir.x() < 0.0) ? -90.0 : 90.0);
+
       this->the_name->setPos((dir.x() < 0.0) ? 3.75 : -3.75,
                              (dir.x() < 0.0) ?
                                 ((dir.y() < 0.0) ? -13.0 : 0.0) :
@@ -212,12 +220,23 @@ namespace Bloqus
       this->the_pieces = new QGraphicsPathItem(0);
       this->the_pieces->setBrush(Qt::NoBrush);
       this->the_pieces->setPath(pieces_path);
-      this->the_pieces->scale((dir.x() < 0.0) ? -1.0 : 1.0,
-                              (dir.y() < 0.0) ? -1.0 : 1.0);
+
+      // COMMENTED FOR QT6
+      //this->the_pieces->scale((dir.x() < 0.0) ? -1.0 : 1.0,
+      //                         (dir.y() < 0.0) ? -1.0 : 1.0);
+      QTransform *transform = new QTransform();
+      transform->scale((dir.x() < 0.0) ? -1.0 : 1.0, (dir.y() < 0.0) ? -1.0 : 1.0);
+      this->the_pieces->setTransform(*transform, false);
+
       QPen pieces_pen = this->the_pieces->pen();
       pieces_pen.setColor(Defaults::playerColor(pid));
+
+      // ADDED FOR QT6
+      pieces_pen.setWidth(0);
+
       this->the_pieces->setPen(pieces_pen);
       this->the_pieces->setParentItem(this);
+
       // the points
       this->the_points = new QGraphicsSimpleTextItem(
           QString("%1").arg((int)0, (int)3, (int)10, QChar('0')),
@@ -225,10 +244,20 @@ namespace Bloqus
       this->the_points->setFont(fnt);
       this->the_points->setPen(QPen(Defaults::playerColor(pid), 0.2));
       this->the_points->setBrush(Defaults::playerBrush(pid));
+
       const QRectF points_br = this->the_points->boundingRect();
-      this->the_points->scale(1.75 / points_br.height(),
-                              4.0 / points_br.width());
-      this->the_points->rotate((dir.x() < 0.0) ? -90.0 : 90.0);
+
+      // COMMENTED FOR QT6
+      // this->the_points->scale(1.75 / points_br.height(),
+      //                         4.0 / points_br.width());
+      transform = new QTransform();
+      transform->scale(1.75 / points_br.height(), 4.0 / points_br.width());
+      this->the_points->setTransform(*transform, false);
+
+      // REPLACED FOR QT6
+      //this->the_points->rotate((dir.x() < 0.0) ? -90.0 : 90.0);
+      this->the_points->setRotation((dir.x() < 0.0) ? -90.0 : 90.0);
+
       this->the_points->setPos((dir.x() < 0.0) ? -14.5 : 14.5,
                                (dir.x() < 0.0 ) ?
                                   ((dir.y() < 0.0) ? 0.0 : 4.0) :
@@ -238,9 +267,16 @@ namespace Bloqus
       this->the_time->setFont(fnt);
       this->the_time->setPen(QPen(Defaults::playerColor(pid), 0.2));
       this->the_time->setBrush(Defaults::playerBrush(pid));
+
       const QRectF time_br = this->the_time->boundingRect();
-      this->the_time->scale(4.0 / time_br.width(),
-                            1.5 / time_br.height());
+
+      // COMMENTED FOR QT6
+      // this->the_time->scale(4.0 / time_br.width(),
+      //                       1.5 / time_br.height());
+      transform = new QTransform();
+      transform->scale(4.0 / time_br.width(), 1.5 / time_br.height());
+      this->the_time->setTransform(*transform, false);
+
       this->the_time->setPos((dir.x() < 0.0) ? -4.0 : 0.0,
                              (dir.y() < 0.0) ? -14.25 : 13.0);
       this->playerTimeChanged();
@@ -336,7 +372,7 @@ namespace Bloqus
     void Player::enterCurrentPlayer()
     {
       if ( Options::showCurrentPlayerByBlinking() ) {
-        if ( this->blink_timer == 0 ){
+        if ( this->blink_timer == 0 ) {
           this->blink_timer = new QTimer(this);
           this->blink_timer->setSingleShot(false);
           connect(this->blink_timer,

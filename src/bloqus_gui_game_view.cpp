@@ -87,8 +87,15 @@ namespace Bloqus
         game_game(0)
     {
       this->setStyleSheet(Defaults::gameViewStyleSheet());
-      this->setRenderHints(QPainter::HighQualityAntialiasing bitor
-                           QPainter::SmoothPixmapTransform bitor
+
+        /* COMMENTED FOR QT6 (QPainter::HighQualityAntialiasing is obsolete)
+         *
+        this->setRenderHints(QPainter::HighQualityAntialiasing bitor
+                             QPainter::SmoothPixmapTransform bitor
+                             QPainter::TextAntialiasing bitor
+                             QPainter::Antialiasing);*/
+
+      this->setRenderHints(QPainter::SmoothPixmapTransform bitor
                            QPainter::TextAntialiasing bitor
                            QPainter::Antialiasing);
     }

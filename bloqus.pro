@@ -2,6 +2,7 @@
 TEMPLATE = app
 CONFIG += warn_on debug_and_release
 QMAKE_RESOURCE_FLAGS += -threshold 0 -compress 9
+QT += widgets gui
 
 CONFIG(debug, debug|release) {
   TARGET = bloqus_debug

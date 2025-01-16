@@ -259,14 +259,10 @@ namespace Bloqus
     {
       int nb_sec = qRound(
           static_cast<double>(this->chrono.elapsed()) / 1000.0);
-      if ( nb_sec > 0 )
-      {
-        if ( static_cast<unsigned>(nb_sec) > this->rem_time )
-        {
+      if ( nb_sec > 0 ) {
+        if ( static_cast<unsigned>(nb_sec) > this->rem_time ) {
           this->rem_time = 0;
-        }
-        else
-        {
+        } else {
           this->rem_time -= nb_sec;
         }
         this->chrono.restart();

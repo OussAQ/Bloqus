@@ -73,16 +73,18 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QtDebug>
 #include <QApplication>
 #include <QGraphicsView>
-#include <QPlastiqueStyle>
+//#include <QPlastiqueStyle>
 #include <QPixmap>
 #include <QFontDatabase>
 #include <QPalette>
 #include <QThread>
 #include <QThreadPool>
 #include <QSettings>
+#include <QProxyStyle>
+#include <QStyleFactory>
 
-#include "bloqus.h"
-#include "bloqus_gui.h"
+//#include "bloqus.h"
+//#include "bloqus_gui.h"
 #include "game_window.h"
 
 int main(int argc, char *argv[])
@@ -99,7 +101,11 @@ int main(int argc, char *argv[])
     QFontDatabase::addApplicationFont(":/fonts/FreeSerif");
     a.setFont(QFont("FreeSerif", 14));
     a.setWindowIcon(QPixmap(":/images/bloqus_icon_32"));
-    a.setStyle(new QPlastiqueStyle());
+
+    // COMMENTED for QT6
+    //a.setStyle(new QPlastiqueStyle());
+    QStyle* fusion = QStyleFactory::create("fusion");
+    a.setStyle(fusion);
 
     QPalette pal = a.palette();
     pal.setBrush(QPalette::Button,

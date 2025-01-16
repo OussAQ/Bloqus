@@ -88,34 +88,39 @@ namespace Bloqus
     // static
     QString Defaults::playerName(Game::Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case Game::No_Player:
-          return trUtf8("[not a player]",
-                        "Default name for non-player");
+          // return trUtf8("[not a player]",
+          //               "Default name for non-player");
+            return QString("[not a player]");
           break;
 
         case Game::North_West_Player:
-          return trUtf8("North-West player",
-                        "Default name for \"north-west\" player");
+            // return trUtf8("North-West player",
+            //               "Default name for \"north-west\" player");
+            return QString("North-West player");
           break;
 
         case Game::North_East_Player:
-          return trUtf8("North-East player",
-                        "Default name for \"north-east\" player");
+            // return trUtf8("North-East player",
+            //               "Default name for \"north-east\" player");
+            return QString("North-East player");
           break;
 
         case Game::South_East_Player:
-          return trUtf8("South-East player",
-                        "Default name for \"south-east\" player");
+            // return trUtf8("South-East player",
+            //               "Default name for \"south-east\" player");
+            return QString("South-East player");
           break;
 
         case Game::South_West_Player:
-          return trUtf8("South-West player",
-                        "Default name for \"south-west\" player");
+            // return trUtf8("South-West player",
+            //               "Default name for \"south-west\" player");
+            return QString("South-West player");
           break;
         default:
-          return trUtf8("Invalid Player_Id");
+            //return trUtf8("Invalid Player_Id");
+            return QString("Invalid Player_Id");
       }
     }
 
@@ -124,8 +129,7 @@ namespace Bloqus
     // static
     QString Defaults::playerPropertyPrefix(Game::Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case Game::North_West_Player:
           return QString("north_west");
           break;
@@ -148,8 +152,7 @@ namespace Bloqus
     // static
     QColor Defaults::playerGuiGradientStart(Game::Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case Game::North_West_Player:
           return QColor(112, 112, 255, 192);
           break;
@@ -172,8 +175,7 @@ namespace Bloqus
     // static
     QColor Defaults::playerGuiGradientEnd(Game::Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case Game::North_West_Player:
           return QColor(224, 224, 255, 64);
           break;
@@ -196,8 +198,7 @@ namespace Bloqus
     // static
     QColor Defaults::playerColor(Game::Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case Game::North_West_Player:
           return QColor(64, 64, 255);
           break;
@@ -220,8 +221,7 @@ namespace Bloqus
     // static
     QBrush Defaults::playerBrush(Game::Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case Game::North_West_Player:
           return QBrush(QColor(64, 64, 255, 176));
           break;
@@ -248,8 +248,7 @@ namespace Bloqus
       static QBrush* ne_brush = 0;
       static QBrush* sw_brush = 0;
       static QBrush* se_brush = 0;
-      if ( nw_brush == 0 )
-      {
+      if ( nw_brush == 0 ) {
         QRadialGradient nw_grad(1.0, 1.0, 1.0, 1.0, 1.0);
         nw_grad.setSpread(QGradient::ReflectSpread);
         nw_grad.setColorAt(0.0, QColor(64, 64, 255, 176));
@@ -274,8 +273,7 @@ namespace Bloqus
         se_grad.setColorAt(1.0, QColor(255, 64, 64, 208));
         se_brush = new QBrush(se_grad);
       }
-      switch ( pid )
-      {
+      switch ( pid ) {
         case Game::North_West_Player:
           return *nw_brush;
           break;
@@ -298,73 +296,94 @@ namespace Bloqus
     // static
     QString Defaults::shapeName(Game::Piece_Shape ps)
     {
-      switch ( ps )
-      {
+      switch ( ps ) {
         case Game::Mono:
-          return trUtf8("Monomino");
+          // return trUtf8("Monomino");
+            return QString("Monomino");
           break;
         case Game::Duo:
-          return trUtf8("Domino");
+          // return trUtf8("Domino");
+            return QString("Domino");
           break;
         case Game::Trio_I:
-          return trUtf8("Tromino I");
+          // return trUtf8("Tromino I");
+            return QString("Tromino I");
           break;
         case Game::Trio_L:
-          return trUtf8("Tromino L");
+          // return trUtf8("Tromino L");
+            return QString("Tromino L");
           break;
         case Game::Tetra_I:
-          return trUtf8("Tetromino I");
+          // return trUtf8("Tetromino I");
+            return QString("Tetromino I");
           break;
         case Game::Tetra_L:
-          return trUtf8("Tetromino L");
+          // return trUtf8("Tetromino L");
+            return QString("Tetromino L");
           break;
         case Game::Tetra_O:
-          return trUtf8("Tetromino O");
+          // return trUtf8("Tetromino O");
+            return QString("Tetromino O");
           break;
         case Game::Tetra_S:
-          return tr("Tetromino S");
+          //return tr("Tetromino S");
+            return QString("Tetromino S");
           break;
         case Game::Tetra_T:
-          return trUtf8("Tetromino T");
+          // return trUtf8("Tetromino T");
+            return QString("Tetromino T");
           break;
         case Game::Penta_F:
-          return trUtf8("Pentomino F");
+          // return trUtf8("Pentomino F");
+            return QString("Pentomino F");
           break;
         case Game::Penta_I:
-          return trUtf8("Pentomino I");
+          // return trUtf8("Pentomino I");
+            return QString("Pentomino I");
           break;
         case Game::Penta_L:
-          return trUtf8("Pentomino L");
+          // return trUtf8("Pentomino L");
+            return QString("Pentomino L");
           break;
         case Game::Penta_N:
-          return trUtf8("Pentomino N");
+          // return trUtf8("Pentomino N");
+            return QString("Pentomino N");
           break;
         case Game::Penta_P:
-          return trUtf8("Pentomino P");
+          // return trUtf8("Pentomino P");
+            return QString("Pentomino P");
           break;
         case Game::Penta_T:
-          return trUtf8("Pentomino T");
+          // return trUtf8("Pentomino T");
+            return QString("Pentomino T");
           break;
         case Game::Penta_U:
-          return trUtf8("Pentomino U");
+          // return trUtf8("Pentomino U");
+            return QString("Pentomino U");
           break;
         case Game::Penta_V:
-          return trUtf8("Pentomino V");
+          // return trUtf8("Pentomino V");
+            return QString("Pentomino V");
           break;
         case Game::Penta_W:
-          return trUtf8("Pentomino W");
+          // return trUtf8("Pentomino W");
+            return QString("Pentomino W");
           break;
         case Game::Penta_X:
-          return trUtf8("Pentomino X");
+          // return trUtf8("Pentomino X");
+            return QString("Pentomino X");
           break;
         case Game::Penta_Y:
-          return trUtf8("Pentomino Y");
+          // return trUtf8("Pentomino Y");
+            return QString("Pentomino Y");
           break;
         case Game::Penta_Z:
-          return trUtf8("Pentomino Z");
+          // return trUtf8("Pentomino Z");
+            return QString("Pentomino Z");
           break;
         default:
-          return trUtf8("Unknown shape");
+          // return trUtf8("Unknown shape");
+            return QString("Unknown shape");
           break;
       }
     }
@@ -607,30 +626,32 @@ namespace Bloqus
     // static
     QString Defaults::strengthName(int s)
     {
-      switch ( s )
-      {
-        case 0:
-          return trUtf8("Moron", "player strength 0");
-          break;
-        case 1:
-          return trUtf8("Hurry", "player strength 1");
-          break;
-        case 2:
-          return trUtf8("Greedy", "player strength 2");
-          break;
-        case 3:
-          return trUtf8("Basic", "player strength 3");
-          break;
-        case 4:
-          return trUtf8("Thinking", "player strength 4");
-          break;
-        case 5:
-          return trUtf8("Annoying", "player strength 4");
-          break;
-        default:
-          return "";
-          break;
-      }
+        // Only strength 2
+        return QString("Greedy");
+      // switch ( s )
+      // {
+      //   case 0:
+      //     return trUtf8("Moron", "player strength 0");
+      //     break;
+      //   case 1:
+      //     return trUtf8("Hurry", "player strength 1");
+      //     break;
+      //   case 2:
+      //     return trUtf8("Greedy", "player strength 2");
+      //     break;
+      //   case 3:
+      //     return trUtf8("Basic", "player strength 3");
+      //     break;
+      //   case 4:
+      //     return trUtf8("Thinking", "player strength 4");
+      //     break;
+      //   case 5:
+      //     return trUtf8("Annoying", "player strength 4");
+      //     break;
+      //   default:
+      //     return "";
+      //     break;
+      // }
     }
 
     // static

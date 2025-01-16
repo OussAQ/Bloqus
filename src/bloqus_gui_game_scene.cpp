@@ -327,10 +327,10 @@ namespace Bloqus
 
     void Game_Scene::selectPiece(const QPointF& scene_pos)
     {
-      QGraphicsItem* item = this->itemAt(scene_pos);
-      if ( item != 0 )
-      {
-      }
+      // QGraphicsItem* item = this->itemAt(scene_pos);
+      // if ( item != 0 )
+      // {
+      // }
     }
 
     // =====================================================================
