@@ -302,27 +302,33 @@ namespace Bloqus
       }
       if ( (row >= this->size()) or (col >= this->size()) ) {
         if ( feedback != 0 ) {
-          *feedback = trUtf8("Invalid row or column: %1.",
-                             "'%1' will receive (row, col)")
-            .arg(row_col);
+          // *feedback = trUtf8("Invalid row or column: %1.", "'%1' will receive (row, col)")
+          //   .arg(row_col);
+            *feedback = QString("Invalid row or column: %1.")
+                          .arg(row_col);
         }
         return false;
       }
       if ( (row+piece->nbRows()-1) >= this->size() ) {
         if ( feedback != 0 ) {
-          *feedback = trUtf8("Piece too tall (%1) for %2.",
-                             "'%1' is height of piece, '%2' is (row, col")
-            .arg(piece->nbRows())
-            .arg(row_col);
+          // *feedback = trUtf8("Piece too tall (%1) for %2.",
+          //                    "'%1' is height of piece, '%2' is (row, col")
+          //   .arg(piece->nbRows())
+          //   .arg(row_col);
+            *feedback = QString("Piece too tall (%1) for %2.").arg(piece->nbRows())
+             .arg(row_col);
         }
         return false;
       }
       if ( (col+piece->nbCols()-1) >= this->size() ) {
         if ( feedback != 0 ) {
-          *feedback = trUtf8("Piece too wide (%1) for %2.",
-                             "'%1' is height of piece, '%2' is (row, col")
-            .arg(piece->nbCols())
-            .arg(row_col);
+          // *feedback = trUtf8("Piece too wide (%1) for %2.",
+          //                    "'%1' is height of piece, '%2' is (row, col")
+          //   .arg(piece->nbCols())
+          //   .arg(row_col);
+            *feedback = QString("Piece too wide (%1) for %2.")
+                            .arg(piece->nbCols())
+                            .arg(row_col);
         }
         return false;
       }
@@ -334,19 +340,25 @@ namespace Bloqus
             const unsigned grid_col = col + c;
             if ( ! this->isEmpty(grid_row, grid_col) ) {
               if ( feedback != 0 ) {
-                *feedback = trUtf8("Square (%1, %2) is not empty.",
-                                   "'%1' is row, '%2' col")
-                  .arg(grid_row+1)
-                  .arg(grid_col+1);
+                // *feedback = trUtf8("Square (%1, %2) is not empty.",
+                //                    "'%1' is row, '%2' col")
+                //   .arg(grid_row+1)
+                //   .arg(grid_col+1);
+                  *feedback = QString("Square (%1, %2) is not empty.")
+                                  .arg(grid_row+1)
+                                  .arg(grid_col+1);
               }
               return false;
             }
             if ( this->forbiddenPlayer(pid, grid_row, grid_col) ) {
               if ( feedback != 0 ) {
-                *feedback = trUtf8("Square (%1, %2) is forbidden.",
-                                   "'%1' is row, '%2' col")
-                  .arg(grid_row+1)
-                  .arg(grid_col+1);
+                // *feedback = trUtf8("Square (%1, %2) is forbidden.",
+                //                    "'%1' is row, '%2' col")
+                //   .arg(grid_row+1)
+                //   .arg(grid_col+1);
+                  *feedback = QString("Square (%1, %2) is forbidden.")
+                                  .arg(grid_row+1)
+                                  .arg(grid_col+1);
               }
               return false;
             }
@@ -358,9 +370,11 @@ namespace Bloqus
       }
       if ( feedback != 0 ) {
         if ( has_allowed ) {
-          *feedback = trUtf8("Piece can be placed here.");
+         // *feedback = trUtf8("Piece can be placed here.");
+            *feedback = QString("Piece can be placed here.");
         } else {
-          *feedback = trUtf8("No allowed square below piece's squares.");
+         // *feedback = trUtf8("No allowed square below piece's squares.");
+            *feedback = QString("No allowed square below piece's squares.");
         }
       }
       return has_allowed;
@@ -374,13 +388,15 @@ namespace Bloqus
       Player* pl = this->game()->player(pm.player());
       if ( pl == 0 ) {
         pm.setValid(false);
-        pm.setFeedback(trUtf8("Invalid player."));
+        //pm.setFeedback(trUtf8("Invalid player."));
+        pm.setFeedback(QString("Invalid player."));
         return;
       }
       Piece* p = pl->piece(pm.pieceShape());
       if ( p == 0 ) {
         pm.setValid(false);
-        pm.setFeedback(trUtf8("Invalid piece."));
+        //  pm.setFeedback(trUtf8("Invalid piece."));
+        pm.setFeedback(QString("Invalid piece."));
         return;
       }
       pm.setValid(this->canPlace(pl->id(), p, pm.row(), pm.col(), &f));

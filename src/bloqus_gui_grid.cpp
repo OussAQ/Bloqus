@@ -146,8 +146,11 @@ namespace Bloqus
             QString::number(row+1), this);
         gsti->setFont(fnt);
         br = gsti->boundingRect();
-        gsti->scale(((row < 9) ? 0.25 : 0.5)/br.width(),
-                    txt_height/br.height());
+
+        // COMMENTED for QT6
+        //gsti->scale(((row < 9) ? 0.25 : 0.5)/br.width(), txt_height/br.height());
+        gsti->setScale(txt_height/br.height());
+
         br = gsti->boundingRect();
         gsti->setPos(row+((row < 9) ? 0.375 : 0.25),
                      -txt_height);
@@ -156,8 +159,12 @@ namespace Bloqus
             QString::number(row+1), this);
         gsti->setFont(fnt);
         br = gsti->boundingRect();
-        gsti->scale(((row < 9) ? 0.25 : 0.5)/br.width(),
-                    txt_height/br.height());
+
+        // COMMENTED for QT6
+        //gsti->scale(((row < 9) ? 0.25 : 0.5)/br.width(),
+        //            txt_height/br.height());
+        gsti->setScale(txt_height/br.height());
+
         br = gsti->boundingRect();
         gsti->setPos(row+((row < 9) ? 0.375 : 0.25),
                      20.1);
@@ -166,8 +173,12 @@ namespace Bloqus
             QString::number(row+1), this);
         gsti->setFont(fnt);
         br = gsti->boundingRect();
-        gsti->scale(((row < 9) ? 0.25 : 0.5)/br.width(),
-                    txt_height/br.height());
+
+        // COMMENTED for QT6
+        //gsti->scale(((row < 9) ? 0.25 : 0.5)/br.width(),
+         //           txt_height/br.height());
+        gsti->setScale(txt_height/br.height());
+
         br = gsti->boundingRect();
         gsti->setPos(-0.275-((row < 9) ? 0.125 : 0.375),
                      row+(0.55-txt_height/2.0));
@@ -176,8 +187,12 @@ namespace Bloqus
             QString::number(row+1), this);
         gsti->setFont(fnt);
         br = gsti->boundingRect();
-        gsti->scale(((row < 9) ? 0.25 : 0.5)/br.width(),
-                    txt_height/br.height());
+
+        // COMMENTED for QT6
+       // gsti->scale(((row < 9) ? 0.25 : 0.5)/br.width(),
+        //            txt_height/br.height());
+        gsti->setScale(txt_height/br.height());
+
         br = gsti->boundingRect();
         gsti->setPos(19.875+((row < 9) ? 0.25 : 0.25),
                      row+(0.55-txt_height/2.0));

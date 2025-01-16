@@ -76,6 +76,7 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QBitArray>
 #include <QVector>
 #include <QTime>
+#include <QElapsedTimer>
 
 #include "bloqus_game.h"
 
@@ -133,7 +134,7 @@ namespace Bloqus
         unsigned pts;
         bool is_current;
         QTimer* countdown;
-        QTime chrono;
+        QElapsedTimer chrono;
         unsigned rem_time;
         unsigned saved_rem_time;
     }; // class Player
