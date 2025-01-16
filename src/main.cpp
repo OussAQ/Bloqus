@@ -79,39 +79,35 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QPalette>
 #include <QThread>
 #include <QThreadPool>
+#include <QSettings>
 
 #include "bloqus.h"
-#include "main_menu.h"
 #include "bloqus_gui.h"
+#include "game_window.h"
 
 int main(int argc, char *argv[])
 {
-  QApplication a(argc, argv);
+    QApplication a(argc, argv);
 
-  const int ideal_thread = QThread::idealThreadCount();
-  if ( ideal_thread <= 0 )
-  {
-    QThreadPool::globalInstance()->setMaxThreadCount(2);
-  }
-  else
-  {
-    QThreadPool::globalInstance()->setMaxThreadCount(
-        ideal_thread+ideal_thread/2);
-  }
+    const int ideal_thread = QThread::idealThreadCount();
+    if ( ideal_thread <= 0 ) {
+        QThreadPool::globalInstance()->setMaxThreadCount(2);
+    } else {
+        QThreadPool::globalInstance()->setMaxThreadCount(ideal_thread+ideal_thread/2);
+    }
 
-  QFontDatabase::addApplicationFont(":/fonts/FreeSerif");
-  a.setFont(QFont("FreeSerif", 14));
-  a.setWindowIcon(QPixmap(":/images/bloqus_icon_32"));
-  a.setStyle(new QPlastiqueStyle());
+    QFontDatabase::addApplicationFont(":/fonts/FreeSerif");
+    a.setFont(QFont("FreeSerif", 14));
+    a.setWindowIcon(QPixmap(":/images/bloqus_icon_32"));
+    a.setStyle(new QPlastiqueStyle());
 
-  QPalette pal = a.palette();
-  pal.setBrush(QPalette::Button,
+    QPalette pal = a.palette();
+    pal.setBrush(QPalette::Button,
                QBrush(QPixmap(":/images/marble_white_64")));
-  a.setPalette(pal);
+    a.setPalette(pal);
 
-  Bloqus::Gui::Main_Menu menu;
-  menu.setStyleSheet(Bloqus::Gui::Defaults::defaultStyleSheet());
-  menu.show();
+    Bloqus::Gui::Game_Window game_window;
+    game_window.newGame();
 
-  return a.exec();
+    return a.exec();
 }

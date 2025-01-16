@@ -96,7 +96,7 @@ namespace Bloqus
       Q_OBJECT
       public:
         Game_Window(QWidget* parent = 0);
-
+        void newGame();
         void setup(Game::Game* g);
 
       public slots:
