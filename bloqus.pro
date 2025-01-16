@@ -32,14 +32,9 @@ SOURCES += src/main.cpp \
     src/bloqus_gui.cpp \
     src/bloqus_gui_game_scene.cpp \
     src/bloqus_gui_game_view.cpp \
-    src/main_menu.cpp \
-    src/game_setup.cpp \
     src/bloqus_gui_player.cpp \
     src/bloqus_game_computer_player.cpp \
-    src/game_results.cpp \
     src/game_window.cpp \
-    src/player_setup.cpp \
-    src/player_result.cpp \
     src/bloqus_game_computer_player_strength_2.cpp
 HEADERS += src/bloqus.h \
     src/bloqus_game.h \
@@ -53,21 +48,12 @@ HEADERS += src/bloqus.h \
     src/bloqus_gui_piece.h \
     src/bloqus_gui_game_scene.h \
     src/bloqus_gui_game_view.h \
-    src/main_menu.h \
-    src/game_setup.h \
     src/bloqus_gui_player.h \
     src/bloqus_game_computer_player.h \
-    src/game_results.h \
     src/game_window.h \
-    src/player_setup.h \
-    src/player_result.h \
     src/bloqus_game_computer_player_strength_2.h
-FORMS += forms/main_menu.ui \
-    forms/game_setup.ui \
-    forms/game_results.ui \
-    forms/game_window.ui \
-    forms/player_setup.ui \
-    forms/player_result.ui
+FORMS += \
+    forms/game_window.ui
 RESOURCES += ressources.qrc
 TRANSLATIONS += i18n/bloqus_en.ts \
     i18n/bloqus_fr.ts

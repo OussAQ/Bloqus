@@ -91,7 +91,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "bloqus_gui_piece.h"
 #include "bloqus_gui_grid_square.h"
 #include "bloqus_gui_player.h"
-#include "game_results.h"
 
 namespace Bloqus
 {

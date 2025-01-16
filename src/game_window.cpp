@@ -97,23 +97,50 @@ namespace Bloqus
       this->ui->setupUi(this);
       QPalette pal;
 
-      pal = this->ui->net_chat->palette();
+      // From main menu
+      Options::init();/*
+      QTranslator *trans_en = new QTranslator(qApp);
+      trans_en->load(":/i18n/bloqus_en");
+      QCoreApplication::installTranslator(this->trans_en);
+      Options::settings().setValue("language", "en");
+      Options::settings().sync();*/
+
       pal.setBrush(QPalette::Base,
                    QBrush(QPixmap(":/images/marble_black_128")));
       pal.setBrush(QPalette::Text,
                    QBrush(QPixmap(":/images/marble_white_64")));
-      this->ui->net_chat->setPalette(pal);
-      this->ui->net_chat->setFont(QFont("FreeSerif", 12));
 
-      pal = this->ui->right_frame->palette();
       pal.setBrush(QPalette::Window,
                    QBrush(QPixmap(":/images/grey_bg")));
-      this->ui->right_frame->setPalette(pal);
 
-      connect(this->ui->bt_close,
-              SIGNAL(clicked()),
-              this,
-              SLOT(closeWin()));
+    }
+
+    void Game_Window::newGame()
+    {
+        // 5 minutes
+        const int allowed_time = 10 *30;
+
+      if ( this->game_game != 0 ) {
+        this->game_game->deleteLater();
+        this->game_game = 0;
+      }
+
+      // QDialog accepted
+        this->game_game = new Game::Game(this);
+        this->game_game->initialize(20, 4);
+        for(int ind_player = 0; ind_player < 4; ++ind_player) {
+            Game::Player_Id pid = Game::indexToPlayerId(ind_player);
+
+            // Always computer player
+            this->game_game->createComputerPlayer(
+                pid,
+                QString("Player %1").arg(pid),
+                allowed_time);
+
+        }
+        this->setup(this->game_game);
+        this->showMaximized();
+        this->game_game->startGame();
     }
 
     // =====================================================================
@@ -167,7 +194,6 @@ namespace Bloqus
           .arg(pm.col()+1)
           .arg(col.name())
           .arg(symbol);
-      this->ui->net_chat->append(msg);
     }
 
 } // namespace Gui

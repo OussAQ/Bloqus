@@ -170,34 +170,24 @@ namespace Bloqus
 
     const Grid_Stats& Grid::getStats() const
     {
-      if ( this->stats_dirty )
-      {
+      if ( this->stats_dirty ) {
         this->stats.clear();
-        for(unsigned r = 0; r < this->actual_size; ++r)
-        {
-          for(unsigned c = 0; c < this->actual_size; ++c)
-          {
+        for(unsigned r = 0; r < this->actual_size; ++r) {
+          for(unsigned c = 0; c < this->actual_size; ++c) {
             const QPoint sq(c, r);
-            if ( this->squares[r][c] == 0 )
-            {
+            if ( this->squares[r][c] == 0 ) {
               this->stats.empty_squares.append(sq);
-            }
-            else
-            {
-              for(int ind_player = 0; ind_player < 4; ++ind_player)
-              {
+            } else {
+              for(int ind_player = 0; ind_player < 4; ++ind_player) {
                 Player_Id pid = indexToPlayerId(ind_player);
                 Player_Stats& pl_stats = this->stats.players[ind_player];
-                if ( this->allowedPlayer(pid, r, c) )
-                {
+                if ( this->allowedPlayer(pid, r, c) ) {
                   pl_stats.allowed_squares.append(sq);
                 }
-                if ( this->forbiddenPlayer(pid, r, c) )
-                {
+                if ( this->forbiddenPlayer(pid, r, c) ) {
                   pl_stats.forbidden_squares.append(sq);
                 }
-                if ( this->containsPlayer(pid, r, c) )
-                {
+                if ( this->containsPlayer(pid, r, c) ) {
                   pl_stats.used_squares.append(sq);
                 }
               }
@@ -215,11 +205,9 @@ namespace Bloqus
     {
       this->actual_size = sz;
       this->squares.resize(this->actual_size);
-      for(unsigned r = 0; r < this->actual_size; ++r)
-      {
+      for(unsigned r = 0; r < this->actual_size; ++r) {
         this->squares[r].resize(this->actual_size);
-        for(unsigned c = 0; c < this->actual_size; ++c)
-        {
+        for(unsigned c = 0; c < this->actual_size; ++c) {
           this->squares[r][c] = 0;
         }
       }
@@ -253,8 +241,7 @@ namespace Bloqus
 
     // =====================================================================
 
-    quint32 Grid::status(const unsigned row,
-                         const unsigned col) const
+    quint32 Grid::status(const unsigned row, const unsigned col) const
     {
       return this->squares[row][col];
     }
@@ -288,8 +275,7 @@ namespace Bloqus
 
     // =====================================================================
 
-    bool Grid::isEmpty(const unsigned row,
-                       const unsigned col) const
+    bool Grid::isEmpty(const unsigned row, const unsigned col) const
     {
       return ( this->status(row, col) bitand Mask_Contains ) == 0;
     }
@@ -311,24 +297,19 @@ namespace Bloqus
                         QString* feedback) const
     {
       QString row_col;
-      if ( feedback != 0 )
-      {
+      if ( feedback != 0 ) {
         row_col = QString("(%1, %2)").arg(row+1).arg(col+1);
       }
-      if ( (row >= this->size()) or (col >= this->size()) )
-      {
-        if ( feedback != 0 )
-        {
+      if ( (row >= this->size()) or (col >= this->size()) ) {
+        if ( feedback != 0 ) {
           *feedback = trUtf8("Invalid row or column: %1.",
                              "'%1' will receive (row, col)")
             .arg(row_col);
         }
         return false;
       }
-      if ( (row+piece->nbRows()-1) >= this->size() )
-      {
-        if ( feedback != 0 )
-        {
+      if ( (row+piece->nbRows()-1) >= this->size() ) {
+        if ( feedback != 0 ) {
           *feedback = trUtf8("Piece too tall (%1) for %2.",
                              "'%1' is height of piece, '%2' is (row, col")
             .arg(piece->nbRows())
@@ -336,10 +317,8 @@ namespace Bloqus
         }
         return false;
       }
-      if ( (col+piece->nbCols()-1) >= this->size() )
-      {
-        if ( feedback != 0 )
-        {
+      if ( (col+piece->nbCols()-1) >= this->size() ) {
+        if ( feedback != 0 ) {
           *feedback = trUtf8("Piece too wide (%1) for %2.",
                              "'%1' is height of piece, '%2' is (row, col")
             .arg(piece->nbCols())
@@ -348,18 +327,13 @@ namespace Bloqus
         return false;
       }
       bool has_allowed = false;
-      for(int r = 0; r < piece->nbRows(); ++r)
-      {
-        for(int c = 0; c < piece->nbCols(); ++c)
-        {
-          if ( piece->squareFilled(r, c) )
-          {
+      for(int r = 0; r < piece->nbRows(); ++r) {
+        for(int c = 0; c < piece->nbCols(); ++c) {
+          if ( piece->squareFilled(r, c) ) {
             const unsigned grid_row = row + r;
             const unsigned grid_col = col + c;
-            if ( ! this->isEmpty(grid_row, grid_col) )
-            {
-              if ( feedback != 0 )
-              {
+            if ( ! this->isEmpty(grid_row, grid_col) ) {
+              if ( feedback != 0 ) {
                 *feedback = trUtf8("Square (%1, %2) is not empty.",
                                    "'%1' is row, '%2' col")
                   .arg(grid_row+1)
@@ -367,10 +341,8 @@ namespace Bloqus
               }
               return false;
             }
-            if ( this->forbiddenPlayer(pid, grid_row, grid_col) )
-            {
-              if ( feedback != 0 )
-              {
+            if ( this->forbiddenPlayer(pid, grid_row, grid_col) ) {
+              if ( feedback != 0 ) {
                 *feedback = trUtf8("Square (%1, %2) is forbidden.",
                                    "'%1' is row, '%2' col")
                   .arg(grid_row+1)
@@ -378,21 +350,16 @@ namespace Bloqus
               }
               return false;
             }
-            if ( ! has_allowed )
-            {
+            if ( ! has_allowed ) {
               has_allowed = this->allowedPlayer(pid, grid_row, grid_col);
             }
           }
         }
       }
-      if ( feedback != 0 )
-      {
-        if ( has_allowed )
-        {
+      if ( feedback != 0 ) {
+        if ( has_allowed ) {
           *feedback = trUtf8("Piece can be placed here.");
-        }
-        else
-        {
+        } else {
           *feedback = trUtf8("No allowed square below piece's squares.");
         }
       }
@@ -405,15 +372,13 @@ namespace Bloqus
     {
       QString f;
       Player* pl = this->game()->player(pm.player());
-      if ( pl == 0 )
-      {
+      if ( pl == 0 ) {
         pm.setValid(false);
         pm.setFeedback(trUtf8("Invalid player."));
         return;
       }
       Piece* p = pl->piece(pm.pieceShape());
-      if ( p == 0 )
-      {
+      if ( p == 0 ) {
         pm.setValid(false);
         pm.setFeedback(trUtf8("Invalid piece."));
         return;
@@ -431,21 +396,16 @@ namespace Bloqus
     {
       where.rx() = -1;
       where.ry() = -1;
-      if ( allowed_squares.empty() )
-      {
+      if ( allowed_squares.empty() ) {
         return;
       }
       Piece tmp_piece(0);
-      foreach(QPoint square, allowed_squares)
-      {
+      foreach(QPoint square, allowed_squares) {
         tmp_piece.cloneFrom(*piece);
-        for(int rot = 0; rot < 4; ++rot)
-        {
+        for(int rot = 0; rot < 4; ++rot) {
           tmp_piece.rotate(Rotate_Trigo);
-          for(int r = 0; r < tmp_piece.nbRows(); ++r)
-          {
-            for(int c = 0; c < tmp_piece.nbCols(); ++c)
-            {
+          for(int r = 0; r < tmp_piece.nbRows(); ++r) {
+            for(int c = 0; c < tmp_piece.nbCols(); ++c) {
               if ( this->canPlace(pid,
                                   &tmp_piece,
                                   square.y()-r,
@@ -458,10 +418,8 @@ namespace Bloqus
             }
           }
           tmp_piece.flip(Qt::Horizontal);
-          for(int r = 0; r < tmp_piece.nbRows(); ++r)
-          {
-            for(int c = 0; c < tmp_piece.nbCols(); ++c)
-            {
+          for(int r = 0; r < tmp_piece.nbRows(); ++r) {
+            for(int c = 0; c < tmp_piece.nbCols(); ++c) {
               if ( this->canPlace(pid,
                                   &tmp_piece,
                                   square.y()-r,
@@ -498,10 +456,8 @@ namespace Bloqus
                                      const QPoint& square,
                                      int& nb)
       {
-        for(int r = 0; r < piece->nbRows(); ++r)
-        {
-          for(int c = 0; c < piece->nbCols(); ++c)
-          {
+        for(int r = 0; r < piece->nbRows(); ++r) {
+          for(int c = 0; c < piece->nbCols(); ++c) {
             if ( grid.canPlace(pid,
                                piece,
                                square.y()-r,
@@ -517,36 +473,28 @@ namespace Bloqus
     int Grid::countAllMoves(Player_Id pid,
                             const QVector<Piece*>& pieces) const
     {
-      if ( pieces.isEmpty() )
-      {
+      if ( pieces.isEmpty() ) {
         return 0;
       }
       QVector<QPoint> squares = this->allowedSquares(pid);
-      if ( squares.isEmpty() )
-      {
+      if ( squares.isEmpty() ) {
         return 0;
       }
       int nb_moves = 0;
       Piece tmp_piece(0);
-      foreach(Piece* piece, pieces)
-      {
+      foreach(Piece* piece, pieces) {
         tmp_piece.cloneFrom(*piece);
-        foreach(QPoint square, squares)
-        {
+        foreach(QPoint square, squares) {
           const unsigned max_rots =
               maxNumberOfTrigoRotations(tmp_piece.pieceShape());
-          if ( max_rots == 0 )
-          {
+          if ( max_rots == 0 ) {
             count_moves_around_squares(pid,
                                        &tmp_piece,
                                        *this,
                                        square,
                                        nb_moves);
-          }
-          else
-          {
-            for(unsigned rot = 0; rot < max_rots; ++rot)
-            {
+          } else {
+            for(unsigned rot = 0; rot < max_rots; ++rot) {
               tmp_piece.rotate(Rotate_Trigo);
               count_moves_around_squares(pid,
                                          &tmp_piece,
@@ -555,21 +503,16 @@ namespace Bloqus
                                          nb_moves);
             }
           }
-          if ( isPatternChangedByHorizontalFlip(tmp_piece.pieceShape()) )
-          {
+          if ( isPatternChangedByHorizontalFlip(tmp_piece.pieceShape()) ) {
             tmp_piece.flip(Qt::Horizontal);
-            if ( max_rots == 0 )
-            {
+            if ( max_rots == 0 ) {
               count_moves_around_squares(pid,
                                          &tmp_piece,
                                          *this,
                                          square,
                                          nb_moves);
-            }
-            else
-            {
-              for(unsigned rot = 0; rot < max_rots; ++rot)
-              {
+            } else {
+              for(unsigned rot = 0; rot < max_rots; ++rot) {
                 tmp_piece.rotate(Rotate_Trigo);
                 count_moves_around_squares(pid,
                                            &tmp_piece,
@@ -597,10 +540,8 @@ namespace Bloqus
                                      bool with_flip,
                                      QVector<Computed_Move>& moves)
       {
-        for(int r = 0; r < piece->nbRows(); ++r)
-        {
-          for(int c = 0; c < piece->nbCols(); ++c)
-          {
+        for(int r = 0; r < piece->nbRows(); ++r) {
+          for(int c = 0; c < piece->nbCols(); ++c) {
             if ( grid.canPlace(pid,
                                piece,
                                square.y()-r,
@@ -622,26 +563,21 @@ namespace Bloqus
                             const QVector<Piece*>& pieces,
                             QVector<Computed_Move>& moves) const
     {
-      if ( pieces.isEmpty() )
-      {
+      if ( pieces.isEmpty() ) {
         return;
       }
       QVector<QPoint> squares = this->allowedSquares(pid);
-      if ( squares.isEmpty() )
-      {
+      if ( squares.isEmpty() ) {
         return;
       }
       moves.reserve(moves.size() + 2*pieces.size()*squares.size());
       Piece tmp_piece(0);
-      foreach(Piece* piece, pieces)
-      {
+      foreach(Piece* piece, pieces) {
         tmp_piece.cloneFrom(*piece);
-        foreach(QPoint square, squares)
-        {
+        foreach(QPoint square, squares) {
           const unsigned max_rots =
               maxNumberOfTrigoRotations(tmp_piece.pieceShape());
-          if ( max_rots == 0 )
-          {
+          if ( max_rots == 0 ) {
             find_moves_around_squares(pid,
                                       &tmp_piece,
                                       *this,
