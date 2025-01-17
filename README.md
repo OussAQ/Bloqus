@@ -2,25 +2,30 @@
 
 ## Usage
 
-Build the game with:
+### Compiling
 
 ```
-$ cmake CMakeLists.txt
 $ make
 ```
 
-Then run with:
+### Running
 
 ```
-$ ./Bloqus
+$ ./build/Bloqus
 ```
 
-## Clean
+### Cleaning
 
 Clean previous builds with
 
 ```
 $ make clean
+```
+
+Or deep clean with
+
+```
+$ make distclean
 ```
 
 ## Authors
