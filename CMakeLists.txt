@@ -1,7 +1,21 @@
+# ************************** DIRECTORIES ********************************
+
+set(FORMS_DIR forms)
+set(TRANSLATION_DIR i18n)
+set(SRC_DIR src)
+set(INC_DIR include)
+
+set(GAME_DIR game)
+set(GAME_TEST_DIR game_test)
+set(ARENA_DIR arena)
+set(TOURNAMENT_DIR tournament)
+
+# ***********************************************************************
+
 cmake_minimum_required(VERSION 3.16)
 project(Bloqus LANGUAGES CXX)
 
-message(STATUS "Searching for UI files in ${CMAKE_SOURCE_DIR}/forms/")
+message(STATUS "Searching for UI files in ${CMAKE_SOURCE_DIR}/${FORMS_DIR}/")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,76 +24,144 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/forms)
+set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/${FORMS_DIR})
 set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 COMPONENTS Core Gui Widgets LinguistTools REQUIRED)
 
+# ************************* BUILD OPTIONS *******************************
+
+# Doomed to disappear but left for testing purposes
+option(BUILD_BLOQUS_GAME "Build and link the Bloqus game main executable" OFF)
+
+option(BUILD_BLOQUS_GAME_TESTS "Build the tests for the Bloqus game" OFF)
+option(BUILD_BLOQUS_ARENA "Build the Bloqus manager (Bloqus Arena)" OFF)
+option(BUILD_TOURNAMENT_MANAGER "Build the Bloqus tournament manager" OFF)
+
 # ***************************** FORMS ***********************************
 
-set(UI_FILES ${CMAKE_SOURCE_DIR}/forms/game_window.ui)
+set(UI_FILES ${CMAKE_SOURCE_DIR}/${FORMS_DIR}/game_window.ui)
 
 qt6_wrap_ui(UI_HEADERS ${UI_FILES})
 
 # ************************** TRANSLATION ********************************
 
 set(TRANSLATIONS
-    ${CMAKE_SOURCE_DIR}/i18n/bloqus_en.ts
-    ${CMAKE_SOURCE_DIR}/i18n/bloqus_fr.ts
+    ${CMAKE_SOURCE_DIR}/${TRANSLATION_DIR}/bloqus_en.ts
+    ${CMAKE_SOURCE_DIR}/${TRANSLATION_DIR}/bloqus_fr.ts
 )
 
 qt_add_translation(QM_FILES ${TRANSLATIONS})
-
-# ************************* SOURCE FILES ********************************
-
-set(SOURCES
-    src/main.cpp
-    src/bloqus.cpp
-    src/bloqus_game.cpp
-    src/bloqus_game_piece.cpp
-    src/bloqus_game_player.cpp
-    src/bloqus_game_grid.cpp
-    src/bloqus_game_game.cpp
-    src/bloqus_gui_grid_square.cpp
-    src/bloqus_gui_grid.cpp
-    src/bloqus_gui_piece.cpp
-    src/bloqus_gui.cpp
-    src/bloqus_gui_game_scene.cpp
-    src/bloqus_gui_game_view.cpp
-    src/bloqus_gui_player.cpp
-    src/bloqus_game_computer_player.cpp
-    src/game_window.cpp
-    src/bloqus_game_computer_player_strength_2.cpp
-)
-
-set(HEADERS
-    src/bloqus.h
-    src/bloqus_game.h
-    src/bloqus_game_piece.h
-    src/bloqus_game_player.h
-    src/bloqus_game_grid.h
-    src/bloqus_game_game.h
-    src/bloqus_gui_grid.h
-    src/bloqus_gui_grid_square.h
-    src/bloqus_gui.h
-    src/bloqus_gui_piece.h
-    src/bloqus_gui_game_scene.h
-    src/bloqus_gui_game_view.h
-    src/bloqus_gui_player.h
-    src/bloqus_game_computer_player.h
-    src/game_window.h
-    src/bloqus_game_computer_player_strength_2.h
-)
 
 # *************************** RESOURCES *********************************
 
 set(RESOURCES ressources.qrc)
 
+# ************************* SOURCE FILES ********************************
+
+set(BLOQUS_HEADERS
+    ${INC_DIR}/${GAME_DIR}/bloqus.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_game.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_game_piece.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_game_player.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_game_grid.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_game_game.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_gui_grid.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_gui_grid_square.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_gui.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_gui_piece.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_gui_game_scene.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_gui_game_view.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_gui_player.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player.h
+    ${INC_DIR}/${GAME_DIR}/game_window.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.h
+)
+
+set(BLOQUS_SOURCES
+    ${SRC_DIR}/${GAME_DIR}/bloqus.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_game.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_game_piece.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_game_player.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_game_grid.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_game_game.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_gui_grid_square.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_gui_grid.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_gui_piece.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_gui.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_gui_game_scene.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_gui_game_view.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_gui_player.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player.cpp
+    ${SRC_DIR}/${GAME_DIR}/game_window.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.cpp
+)
+
+# Doomed to disappear but left for testing purposes
+set(BLOQUS_GAME_SOURCES
+    ${SRC_DIR}/${GAME_DIR}/main.cpp
+)
+
+# set(BLOQUS_GAME_TEST_HEADERS
+#     ${INC_DIR}/${GAME_TEST_DIR}/...
+# )
+
+# set(BLOQUS_GAME_TEST_SOURCES
+#     ${SRC_DIR}/${GAME_TEST_DIR}/...
+# )
+
+# set(BLOQUS_ARENA_HEADERS
+#     ${INC_DIR}/${ARENA_DIR}/...
+# )
+
+# set(BLOQUS_ARENA_SOURCES
+#     ${SRC_DIR}/${ARENA_DIR}/...
+# )
+
 # ***************************** BUILD ***********************************
 
-add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${UI_HEADERS} ${RESOURCES} ${QM_FILES})
+set(GAME_EXEC bloqus)
+set(GAME_TEST_EXEC test_bloqus)
+set(ARENA_EXEC bloqusArena)
+set(TOURNAMENT_EXEC bloqusTournament)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
+if(BUILD_BLOQUS_GAME)
+    add_executable(${GAME_EXEC} 
+        ${BLOQUS_GAME_SOURCES} 
+        ${BLOQUS_SOURCES} 
+        ${BLOQUS_HEADERS} 
+        ${UI_HEADERS} ${RESOURCES} ${QM_FILES})
+    target_link_libraries(${GAME_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
+    target_include_directories(${GAME_EXEC} PRIVATE 
+        ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}
+    )
 
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/forms ${CMAKE_SOURCE_DIR}/src)
+elseif(BUILD_BLOQUS_GAME_TESTS)
+    # add_executable(${GAME_TEST_EXEC} 
+    #     ${BLOQUS_GAME_TEST_SOURCES} 
+    #     ${BLOQUS_GAME_TEST_HEADERS} 
+    #     ${BLOQUS_SOURCES} 
+    #     ${BLOQUS_HEADERS} 
+    #     ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
+    # )
+    # target_link_libraries(${GAME_TEST_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
+    # target_include_directories(${GAME_TEST_EXEC} PRIVATE 
+    #     ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
+    #     ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}
+    #     ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_TEST_DIR}
+    # )
+    message(NOTICE "INFO: No test for the Bloqus game to build. Nothing be done.")
 
+elseif(BUILD_BLOQUS_ARENA)
+    message(NOTICE "INFO: Bloqus Arena is not implemented yet. Nothing be done.")
+
+elseif(BUILD_TOURNAMENT_MANAGER)
+    message(NOTICE "INFO: Bloqus Tournament manager is not implemented yet. Nothing be done.")
+
+else()
+    message(FATAL_ERROR "No build option has been specified")
+
+endif()
+
+message(STATUS "Ended successfully")

@@ -1,26 +1,49 @@
 # bloqus-arena
 
-## Usage
+## How to use?
 
-Build the game with:
-
-```
-$ cmake CMakeLists.txt
-$ make
-```
-
-Then run with:
+### Bloqus Arena (for students)
 
 ```
-$ ./Bloqus
+$ make arena
+$ ./build/bloqusArena
 ```
 
-## Clean
+### Tournament Manager (for teachers)
+
+```
+$ make tournament
+$ ./build/bloqusTournament
+```
+
+### Cleaning
 
 Clean previous builds with
 
 ```
 $ make clean
+```
+
+Or deep clean with
+
+```
+$ make distclean
+```
+
+## Testing
+
+Test the main Bloqus game with
+
+```
+$ make bloqus
+$ ./build/bloqus
+```
+
+Run unit tests with
+
+```
+$ make test_bloqus
+$ ./build/test_bloqus
 ```
 
 ## Authors
