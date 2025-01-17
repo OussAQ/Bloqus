@@ -1,8 +1,14 @@
-*.pro.user*
-build/*
 .gitignore.swp
-.objs_release/*
+
+*.pro.user*
 .qmake.stash
+
+build/*
+.objs_release/*
 .rcc/*
 .moc_release/*
+
 Makefile*
+CMakeFiles/*
+CMakeCache.txt
+
