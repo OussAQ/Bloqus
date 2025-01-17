@@ -39,7 +39,7 @@ $ make bloqus
 $ ./build/bloqus
 ```
 
-Run unit tests with
+Build and run unit tests with
 
 ```
 $ make test_bloqus
