@@ -3,13 +3,19 @@
 *.pro.user*
 .qmake.stash
 
+Bloqus
+bloqus
+
 build/*
+Bloqus_autogen/*
 .objs_release/*
 .rcc/*
 .moc_release/*
 .ui/*
+ui_*.h
+bloqus_*.qm
 
 Makefile*
 CMakeFiles/*
 CMakeCache.txt
-
+cmake_install.cmake
