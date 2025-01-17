@@ -15,9 +15,13 @@ set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 COMPONENTS Core Gui Widgets LinguistTools REQUIRED)
 
+# ***************************** FORMS ***********************************
+
 set(UI_FILES ${CMAKE_SOURCE_DIR}/forms/game_window.ui)
 
 qt6_wrap_ui(UI_HEADERS ${UI_FILES})
+
+# ************************** TRANSLATION ********************************
 
 set(TRANSLATIONS
     ${CMAKE_SOURCE_DIR}/i18n/bloqus_en.ts
@@ -25,6 +29,8 @@ set(TRANSLATIONS
 )
 
 qt_add_translation(QM_FILES ${TRANSLATIONS})
+
+# ************************* SOURCE FILES ********************************
 
 set(SOURCES
     src/main.cpp
@@ -65,10 +71,13 @@ set(HEADERS
     src/bloqus_game_computer_player_strength_2.h
 )
 
+# *************************** RESOURCES *********************************
+
 set(RESOURCES ressources.qrc)
 
-add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${UI_HEADERS} ${RESOURCES} ${QM_FILES})
+# ***************************** BUILD ***********************************
 
+add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${UI_HEADERS} ${RESOURCES} ${QM_FILES})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
 
