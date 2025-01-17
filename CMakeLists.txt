@@ -121,7 +121,7 @@ set(BLOQUS_GAME_SOURCES
 # ***************************** BUILD ***********************************
 
 set(GAME_EXEC bloqus)
-set(GAME_TEST_EXEC bloqus_test)
+set(GAME_TEST_EXEC test_bloqus)
 set(ARENA_EXEC bloqusArena)
 set(TOURNAMENT_EXEC bloqusTournament)
 

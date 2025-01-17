@@ -1,17 +1,19 @@
 # bloqus-arena
 
-## Usage
+## How to use?
 
-### Compiling
-
-```
-$ make
-```
-
-### Running
+### Bloqus Arena (for students)
 
 ```
-$ ./build/Bloqus
+$ make arena
+$ ./build/bloqusArena
+```
+
+### Tournament Manager (for teachers)
+
+```
+$ make tournament
+$ ./build/bloqusTournament
 ```
 
 ### Cleaning
@@ -26,6 +28,22 @@ Or deep clean with
 
 ```
 $ make distclean
+```
+
+## Testing
+
+Test the main Bloqus game with
+
+```
+$ make bloqus
+$ ./build/bloqus
+```
+
+Run unit tests with
+
+```
+$ make test_bloqus
+$ ./build/test_bloqus
 ```
 
 ## Authors
