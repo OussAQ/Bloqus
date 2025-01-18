@@ -64,7 +64,7 @@ The Qt6 Installer will require:
 $ apt install libxcb-cursor0 libxcb-cursor-dev
 ```
 
-Get Qt6 from: https://www.qt.io/product/qt6
+Get Qt6 from: https://www.qt.io/download-qt-installer-oss
 
 Finally, install the Qt6 packages:
 
