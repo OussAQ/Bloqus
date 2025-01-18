@@ -46,6 +46,33 @@ $ make test_bloqus
 $ ./build/test_bloqus
 ```
 
+## Dependencies
+
+### Make and CMake
+
+If not already installed, you will need `make` and `cmake`
+
+```
+$ apt install build-essential cmake
+```
+
+### Qt6
+
+The Qt6 Installer will require:
+
+```
+$ apt install libxcb-cursor0 libxcb-cursor-dev
+```
+
+Get Qt6 from: https://www.qt.io/product/qt6
+
+Finally, install the Qt6 packages:
+
+```
+$ apt install qt6-base-dev qt6-tools-dev qt6-tools-dev-tools libglx-dev
+libgl1-mesa-dev qt6-l10n-tools
+```
+
 ## Authors
 
 - Oussama Aqebli <oussama.aqebli@ecole.ensicaen.fr>
