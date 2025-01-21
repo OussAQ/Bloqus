@@ -1,0 +1,34 @@
+{
+	"BUILD_DIR" : "/home/r/cs_project/git_version/bloqus-arena/Bloqus_autogen",
+	"CMAKE_BINARY_DIR" : "/home/r/cs_project/git_version/bloqus-arena",
+	"CMAKE_CURRENT_BINARY_DIR" : "/home/r/cs_project/git_version/bloqus-arena",
+	"CMAKE_CURRENT_SOURCE_DIR" : "/home/r/cs_project/git_version/bloqus-arena",
+	"CMAKE_SOURCE_DIR" : "/home/r/cs_project/git_version/bloqus-arena",
+	"INCLUDE_DIR" : "/home/r/cs_project/git_version/bloqus-arena/Bloqus_autogen/include",
+	"INPUTS" : 
+	[
+		"/home/r/cs_project/git_version/bloqus-arena/images/yellow_bg.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/marble_black_128.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/us_uk.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/france.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/bloqus_icon_48.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/marble_white_64.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/marble_black_64.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/bloqus_icon_32.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/bloqus_icon_64.png",
+		"/home/r/cs_project/git_version/bloqus-arena/images/grey_bg.png",
+		"/home/r/cs_project/git_version/bloqus-arena/i18n/bloqus_fr.qm",
+		"/home/r/cs_project/git_version/bloqus-arena/i18n/bloqus_en.qm",
+		"/home/r/cs_project/git_version/bloqus-arena/fonts/FreeSerif.ttf"
+	],
+	"LOCK_FILE" : "/home/r/cs_project/git_version/bloqus-arena/CMakeFiles/Bloqus_autogen.dir/AutoRcc_ressources_EWIEGA46WW_Lock.lock",
+	"MULTI_CONFIG" : false,
+	"OPTIONS" : [ "-name", "ressources" ],
+	"OUTPUT_CHECKSUM" : "EWIEGA46WW",
+	"OUTPUT_NAME" : "qrc_ressources.cpp",
+	"RCC_EXECUTABLE" : "/home/r/Qt/6.8.1/gcc_64/libexec/rcc",
+	"RCC_LIST_OPTIONS" : [ "--list" ],
+	"SETTINGS_FILE" : "/home/r/cs_project/git_version/bloqus-arena/CMakeFiles/Bloqus_autogen.dir/AutoRcc_ressources_EWIEGA46WW_Used.txt",
+	"SOURCE" : "/home/r/cs_project/git_version/bloqus-arena/ressources.qrc",
+	"VERBOSITY" : 0
+}
