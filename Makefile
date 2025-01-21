@@ -5,7 +5,7 @@ BUILD_GAME_TEST_OPT=BUILD_BLOQUS_GAME_TESTS
 BUILD_ARENA_OPT=BUILD_BLOQUS_ARENA
 BUILD_TOURN_OPT=BUILD_TOURNAMENT_MANAGER
 
-.PHONY: all bloqus test_bloqus arena tournament clean distclean
+.PHONY: all clean distclean
 
 all: arena
 

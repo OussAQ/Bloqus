@@ -70,46 +70,41 @@ The fact that you are presently reading this means that you have had
 knowledge of the CeCIL license and that you accept its terms.
 */
 
-#include <QtDebug>
 #include <QApplication>
 #include <QGraphicsView>
-//#include <QPlastiqueStyle>
-#include <QPixmap>
+#include <QtDebug>
 #include <QFontDatabase>
 #include <QPalette>
+#include <QPixmap>
+#include <QProxyStyle>
+#include <QSettings>
+#include <QStyleFactory>
 #include <QThread>
 #include <QThreadPool>
-#include <QSettings>
-#include <QProxyStyle>
-#include <QStyleFactory>
 
-//#include "bloqus.h"
-//#include "bloqus_gui.h"
 #include "game_window.h"
+#include "bloqus_widget.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     QApplication a(argc, argv);
 
     const int ideal_thread = QThread::idealThreadCount();
-    if ( ideal_thread <= 0 ) {
+    if (ideal_thread <= 0) {
         QThreadPool::globalInstance()->setMaxThreadCount(2);
     } else {
-        QThreadPool::globalInstance()->setMaxThreadCount(ideal_thread+ideal_thread/2);
+        QThreadPool::globalInstance()->setMaxThreadCount(ideal_thread + ideal_thread / 2);
     }
 
     QFontDatabase::addApplicationFont(":/fonts/FreeSerif");
     a.setFont(QFont("FreeSerif", 14));
     a.setWindowIcon(QPixmap(":/images/bloqus_icon_32"));
 
-    // COMMENTED for QT6
-    //a.setStyle(new QPlastiqueStyle());
     QStyle* fusion = QStyleFactory::create("fusion");
     a.setStyle(fusion);
 
     QPalette pal = a.palette();
     pal.setBrush(QPalette::Button,
-               QBrush(QPixmap(":/images/marble_white_64")));
+                 QBrush(QPixmap(":/images/marble_white_64")));
     a.setPalette(pal);
 
     Bloqus::Gui::Game_Window game_window;

@@ -76,6 +76,7 @@ set(BLOQUS_HEADERS
     ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player.h
     ${INC_DIR}/${GAME_DIR}/game_window.h
     ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.h
+    ${INC_DIR}/${GAME_DIR}/bloqus_widget.h
 )
 
 set(BLOQUS_SOURCES
@@ -95,6 +96,7 @@ set(BLOQUS_SOURCES
     ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player.cpp
     ${SRC_DIR}/${GAME_DIR}/game_window.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.cpp
+    ${SRC_DIR}/${GAME_DIR}/bloqus_widget.cpp
 )
 
 # Doomed to disappear but left for testing purposes
@@ -130,7 +132,8 @@ if(BUILD_BLOQUS_GAME)
         ${BLOQUS_GAME_SOURCES} 
         ${BLOQUS_SOURCES} 
         ${BLOQUS_HEADERS} 
-        ${UI_HEADERS} ${RESOURCES} ${QM_FILES})
+        ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
+    )
     target_link_libraries(${GAME_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
     target_include_directories(${GAME_EXEC} PRIVATE 
         ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
@@ -165,3 +168,4 @@ else()
 endif()
 
 message(STATUS "Ended successfully")
+
