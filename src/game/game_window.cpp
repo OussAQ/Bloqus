@@ -168,8 +168,7 @@ namespace Bloqus
 
     void Game_Window::playerMoveAccepted(const::Bloqus::Game::Player_Move& pm)
     {
-      if ( not pm.isValid() )
-      {
+      if ( not pm.isValid() ) {
         return;
       }
       Game::Player* player = this->game_game->player(pm.player());

@@ -74,7 +74,6 @@ knowledge of the CeCIL license and that you accept its terms.
 
 #include <QtDebug>
 
-#include "bloqus.h"
 #include "bloqus_game_game.h"
 #include "bloqus_game_player.h"
 #include "bloqus_game_grid.h"
