@@ -1,2 +1,7 @@
 .gitignore.swp
 build/*
+*.user
+.cmake/*
+CMakeCache.txt*
+CMakeFiles/*
+qtcsettings.cmake
