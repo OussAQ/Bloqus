@@ -1,4 +1,0 @@
-/home/r/cs_project/git_version/bloqus-arena/CMakeFiles/bloqus.dir
-/home/r/cs_project/git_version/bloqus-arena/CMakeFiles/edit_cache.dir
-/home/r/cs_project/git_version/bloqus-arena/CMakeFiles/rebuild_cache.dir
-/home/r/cs_project/git_version/bloqus-arena/CMakeFiles/bloqus_autogen.dir
