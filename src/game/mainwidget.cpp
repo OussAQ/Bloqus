@@ -3,17 +3,35 @@
 
 #include <QWidget>
 #include <QObject>
+#include <QWidget>
+#include <QVBoxLayout>
+#include <QGridLayout>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QLabel>
+#include <QString>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QComboBox>
+#include <QButtonGroup>
 
-MainWidget::MainWidget(QWidget *parent) : QWidget(parent)
+MainWidget::MainWidget(QWidget *parent) : QMainWindow(parent)
 {
-    setGeometry(100, 100, 1500, 800);
+    setGeometry(100, 100, 800, 600);
+    showMaximized();
     setWindowTitle("Bloqus Arena");
 }
 
 void MainWidget::createBloqus()
 {
-    _bloqus_widget = new Bloqus::Gui::BloqusWidget(this);
-    _bloqus_widget->setGeometry(0, 0, 500, 500);
+    QWidget *centralWidget = new QWidget(this);
+    setCentralWidget(centralWidget);
+
+    QVBoxLayout *vBox = new QVBoxLayout(centralWidget);
+
+    _bloqus_widget = new Bloqus::Gui::BloqusWidget();
+    vBox->addWidget(_bloqus_widget);
+
     connect(_bloqus_widget, SIGNAL(errorMessage(QString)), this, SLOT(onError(QString)));
 
     _bloqus_widget->newGame(4);

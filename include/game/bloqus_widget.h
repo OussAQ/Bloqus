@@ -19,7 +19,7 @@ namespace Bloqus {
 
     namespace Gui {
 
-        class BloqusWidget : public QDialog {
+        class BloqusWidget : public QWidget {
             Q_OBJECT
 
         public:
@@ -29,12 +29,8 @@ namespace Bloqus {
             void newGame(unsigned int numberOfPlayers);
             Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
             void startGame();
-            QString getErrorMessage() const;
 
             void validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
-
-        protected:
-            void setErrorMessage(const QString& message);
 
         public slots:
             void closeWin();

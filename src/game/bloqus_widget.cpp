@@ -15,7 +15,7 @@ namespace Bloqus {
     namespace Gui {
 
         BloqusWidget::BloqusWidget(QWidget *parent):
-            QDialog(parent),
+            QWidget(parent),
             _ui(new Ui::BloqusWidget),
             _game(0)
         {
@@ -69,16 +69,6 @@ namespace Bloqus {
         {
             _game->stopGame();
             this->close();
-        }
-
-        void BloqusWidget::setErrorMessage(const QString& message)
-        {
-            _errorMessage = message;
-        }
-
-        QString BloqusWidget::getErrorMessage() const
-        {
-            return _errorMessage;
         }
 
         void BloqusWidget::validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col) {

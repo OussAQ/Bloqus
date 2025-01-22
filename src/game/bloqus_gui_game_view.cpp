@@ -73,7 +73,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QtDebug>
 #include <QResizeEvent>
 
-#include "bloqus.h"
 #include "bloqus_gui.h"
 #include "bloqus_gui_game_view.h"
 #include "bloqus_gui_game_scene.h"
@@ -87,13 +86,6 @@ namespace Bloqus
         game_game(0)
     {
       this->setStyleSheet(Defaults::gameViewStyleSheet());
-
-        /* COMMENTED FOR QT6 (QPainter::HighQualityAntialiasing is obsolete)
-         *
-        this->setRenderHints(QPainter::HighQualityAntialiasing bitor
-                             QPainter::SmoothPixmapTransform bitor
-                             QPainter::TextAntialiasing bitor
-                             QPainter::Antialiasing);*/
 
       this->setRenderHints(QPainter::SmoothPixmapTransform bitor
                            QPainter::TextAntialiasing bitor

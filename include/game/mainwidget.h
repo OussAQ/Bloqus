@@ -5,7 +5,7 @@
 
 #include "bloqus_widget.h"
 
-class MainWidget : public QWidget {
+class MainWidget : public QMainWindow {
     Q_OBJECT
 
 public:
