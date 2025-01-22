@@ -74,8 +74,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QGraphicsView>
 #include <QtDebug>
 #include <QFontDatabase>
-#include <QPalette>
-#include <QPixmap>
 #include <QProxyStyle>
 #include <QSettings>
 #include <QStyleFactory>
@@ -107,7 +105,12 @@ int main(int argc, char* argv[]) {
     a.setPalette(pal);
 
     Bloqus::Gui::BloqusWidget bloqus_widget;
-    bloqus_widget.newGame();
+    bloqus_widget.newGame(4);
+    bloqus_widget.addPlayer("Alain", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    bloqus_widget.addPlayer("Karim", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    bloqus_widget.addPlayer("Régis", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    bloqus_widget.addPlayer("Hélène", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    bloqus_widget.startGame();
 
     return a.exec();
 }

@@ -37,43 +37,55 @@ namespace Bloqus {
                          QBrush(QPixmap(":/images/grey_bg")));
         }
 
-        void BloqusWidget::newGame()
+        void BloqusWidget::newGame(unsigned int numberOfPlayers)
         {
-            // 5 minutes
-            const int allowed_time = 10 *30;
-
             if ( _game != 0 ) {
                 _game->deleteLater();
                 _game = 0;
             }
 
-            // QDialog accepted
+            _playerIndexToAdd = 0;
             _game = new Game::Game(this);
-            _game->initialize(20, 4);
-            for(int ind_player = 0; ind_player < 4; ++ind_player) {
-                Game::Player_Id pid = Game::indexToPlayerId(ind_player);
+            _game->initialize(20, numberOfPlayers);
+        }
 
-                // Always computer player
-                _game->createComputerPlayer(
-                    pid,
-                    QString("Player %1").arg(pid),
-                    allowed_time);
-
+        bool BloqusWidget::addPlayer(const QString& name, unsigned int allowed_time)
+        {
+            if (_game->nbPlayers() == _playerIndexToAdd) {
+                setErrorMessage(QString("%1 players were already added")
+                                    .arg(_playerIndexToAdd)
+                                );
+                return false;
             }
+
+            Game::Player_Id pid = Game::indexToPlayerId(_playerIndexToAdd);
+            _game->createComputerPlayer(pid, name, allowed_time);
+            _playerIndexToAdd += 1;
+            return true;
+        }
+
+        bool BloqusWidget::startGame()
+        {
+            if (_game == 0) {
+                setErrorMessage(QString("Could not start the game. Create a new game first."));
+                return false;
+            } else if (_game->nbPlayers() != _playerIndexToAdd) {
+                setErrorMessage(QString("%1 players were expected but %2 were added")
+                                    .arg(_game->nbPlayers())
+                                    .arg(_playerIndexToAdd)
+                                );
+                return false;
+            }
+
             this->setup(_game);
             this->showMaximized();
             _game->startGame();
+            return true;
         }
 
         void BloqusWidget::setup(Game::Game* g)
         {
             _ui->grid_view->setup(g);
-            _game = g;
-            _ui->splitter->setSizes(QList<int>() << 1000 << 10);
-            connect(g,
-                    SIGNAL(playerMoveAccepted(const::Bloqus::Game::Player_Move&)),
-                    this,
-                    SLOT(playerMoveAccepted(const::Bloqus::Game::Player_Move&)));
         }
 
         void BloqusWidget::closeWin()
@@ -82,54 +94,33 @@ namespace Bloqus {
             this->close();
         }
 
-        // =====================================================================
-
-        void BloqusWidget::playerMoveAccepted(const::Bloqus::Game::Player_Move& pm)
+        void BloqusWidget::setErrorMessage(const QString& message)
         {
-            if ( not pm.isValid() ) {
-                return;
-            }
-            Game::Player* player = _game->player(pm.player());
-            QString piece_name = Defaults::shapeName(pm.pieceShape());
-            QColor col = Defaults::playerColor(player->id());
-            col = col.lighter(125);
-            QChar symbol;
-
-            // player is always local
-            symbol = QChar(0x2699);
-
-            QString msg =
-                tr("<font color=%5><b>%6</b>&nbsp;%1 plays <i>%2</i> at (%3, %4)</font>",
-                   "'%1' is the player's name, "
-                   "'%2' is the piece's name (translated already), "
-                   "'%3' is the row, '%4' is the column, "
-                   "'%5' is the color, don't care about it, "
-                   "'%6' is a symbol, don't care about it.")
-                    .arg(player->nickname())
-                    .arg(piece_name)
-                    .arg(pm.row()+1)
-                    .arg(pm.col()+1)
-                    .arg(col.name())
-                    .arg(symbol);
+            _errorMessage = message;
         }
 
-        bool BloqusWidget::validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col, QString& feedback) const {
+        QString BloqusWidget::getErrorMessage() const
+        {
+            return _errorMessage;
+        }
+
+        bool BloqusWidget::validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col) {
             if (row >= _game->grid().size() || col >= _game->grid().size()) {
-                feedback = "Move out of bounds.";
+                setErrorMessage(QString("Move out of bounds."));
                 return false;
             }
 
             if (!_game->grid().isEmpty(row, col)) {
-                feedback = "Cell is already occupied.";
+                setErrorMessage(QString("Cell is already occupied."));
                 return false;
             }
 
             if (!_game->grid().allowedPlayer(pid, row, col)) {
-                feedback = "Move not allowed.";
+                setErrorMessage(QString("Move not allowed."));
                 return false;
             }
 
-            feedback = "Move is valid.";
+            setErrorMessage(QString("Move is valid."));
             return true;
         }
 
