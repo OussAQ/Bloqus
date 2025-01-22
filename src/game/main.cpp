@@ -82,7 +82,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QThread>
 #include <QThreadPool>
 
-#include "game_window.h"
 #include "bloqus_widget.h"
 
 int main(int argc, char* argv[]) {
@@ -109,9 +108,6 @@ int main(int argc, char* argv[]) {
 
     Bloqus::Gui::BloqusWidget bloqus_widget;
     bloqus_widget.newGame();
-
-    // Bloqus::Gui::Game_Window game_window;
-    // game_window.newGame();
 
     return a.exec();
 }

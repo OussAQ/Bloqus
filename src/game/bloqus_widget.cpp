@@ -9,7 +9,6 @@
 
 #include "bloqus_game_game.h"
 #include "bloqus_game_player.h"
-#include "game_window.h"
 #include "ui_bloqus_widget.h"
 #include "bloqus_gui.h"
 #include "bloqus_gui_game_scene.h"
