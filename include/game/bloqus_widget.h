@@ -19,25 +19,31 @@ namespace Bloqus {
 
     namespace Gui {
 
-        class BloqusWidget : public QDialog {
+        class BloqusWidget : public QWidget {
             Q_OBJECT
 
         public:
-            BloqusWidget(QWidget *parent = nullptr);
-            void newGame();
-            void setup(Game::Game* g);
+            static const unsigned int ALLOWED_TIME_5_MINUTES = 300;
 
-            bool validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col, QString& feedback) const;
+            BloqusWidget(QWidget *parent = nullptr);
+            void newGame(unsigned int numberOfPlayers);
+            Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
+            void startGame();
+
+            void validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
 
         public slots:
             void closeWin();
 
-        protected slots:
-            void playerMoveAccepted(const::Bloqus::Game::Player_Move&);
+        signals:
+            void errorMessage(const QString& message);
 
         private:
             Ui::BloqusWidget* _ui;
             Game::Game* _game;
+
+            unsigned int _playerIndexToAdd;
+            QString _errorMessage;
         };
 
     } // namespace Gui

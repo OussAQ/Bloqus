@@ -113,12 +113,7 @@ namespace Bloqus
       protected:
         void selectPiece(const QPointF& scene_pos);
         void placePiece(const QPointF& scene_pos);
-        QPointF computePiecePos(Piece* p,
-                                const QPointF& center);
-
-        virtual void mouseMoveEvent(QGraphicsSceneMouseEvent* qgsme);
-        virtual void mousePressEvent(QGraphicsSceneMouseEvent* qgsme);
-        virtual void wheelEvent(QGraphicsSceneWheelEvent* qgswe);
+        QPointF computePiecePos(Piece* p, const QPointF& center);
 
       private:
         Grid* gui_grid;

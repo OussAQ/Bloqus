@@ -74,15 +74,13 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QGraphicsView>
 #include <QtDebug>
 #include <QFontDatabase>
-#include <QPalette>
-#include <QPixmap>
 #include <QProxyStyle>
 #include <QSettings>
 #include <QStyleFactory>
 #include <QThread>
 #include <QThreadPool>
 
-#include "bloqus_widget.h"
+#include "mainwidget.h"
 
 int main(int argc, char* argv[]) {
     QApplication a(argc, argv);
@@ -106,8 +104,9 @@ int main(int argc, char* argv[]) {
                  QBrush(QPixmap(":/images/marble_white_64")));
     a.setPalette(pal);
 
-    Bloqus::Gui::BloqusWidget bloqus_widget;
-    bloqus_widget.newGame();
+    MainWidget main_widget;
+    main_widget.show();
+    main_widget.createBloqus();
 
     return a.exec();
 }
