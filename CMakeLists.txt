@@ -40,7 +40,9 @@ option(BUILD_TOURNAMENT_MANAGER "Build the Bloqus tournament manager" OFF)
 
 # ***************************** FORMS ***********************************
 
-set(UI_FILES ${CMAKE_SOURCE_DIR}/${FORMS_DIR}/game_window.ui)
+set(UI_FILES
+    ${CMAKE_SOURCE_DIR}/${FORMS_DIR}/bloqus_widget.ui
+)
 
 qt6_wrap_ui(UI_HEADERS ${UI_FILES})
 
@@ -74,7 +76,6 @@ set(BLOQUS_HEADERS
     ${INC_DIR}/${GAME_DIR}/bloqus_gui_game_view.h
     ${INC_DIR}/${GAME_DIR}/bloqus_gui_player.h
     ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player.h
-    ${INC_DIR}/${GAME_DIR}/game_window.h
     ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.h
     ${INC_DIR}/${GAME_DIR}/bloqus_widget.h
 )
@@ -94,7 +95,6 @@ set(BLOQUS_SOURCES
     ${SRC_DIR}/${GAME_DIR}/bloqus_gui_game_view.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_gui_player.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player.cpp
-    ${SRC_DIR}/${GAME_DIR}/game_window.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_widget.cpp
 )
