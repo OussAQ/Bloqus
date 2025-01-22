@@ -27,18 +27,20 @@ namespace Bloqus {
 
             BloqusWidget(QWidget *parent = nullptr);
             void newGame(unsigned int numberOfPlayers);
-            void setup(Game::Game* g);
-            bool addPlayer(const QString& name, unsigned int allowed_time);
-            bool startGame();
+            Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
+            void startGame();
             QString getErrorMessage() const;
 
-            bool validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
+            void validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
 
         protected:
             void setErrorMessage(const QString& message);
 
         public slots:
             void closeWin();
+
+        signals:
+            void errorMessage(const QString& message);
 
         private:
             Ui::BloqusWidget* _ui;

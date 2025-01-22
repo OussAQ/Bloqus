@@ -78,6 +78,7 @@ set(BLOQUS_HEADERS
     ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player.h
     ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.h
     ${INC_DIR}/${GAME_DIR}/bloqus_widget.h
+    ${INC_DIR}/${GAME_DIR}/mainwidget.h
 )
 
 set(BLOQUS_SOURCES
@@ -97,6 +98,7 @@ set(BLOQUS_SOURCES
     ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_widget.cpp
+    ${SRC_DIR}/${GAME_DIR}/mainwidget.cpp
 )
 
 # Doomed to disappear but left for testing purposes

@@ -80,7 +80,7 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QThread>
 #include <QThreadPool>
 
-#include "bloqus_widget.h"
+#include "mainwidget.h"
 
 int main(int argc, char* argv[]) {
     QApplication a(argc, argv);
@@ -104,13 +104,9 @@ int main(int argc, char* argv[]) {
                  QBrush(QPixmap(":/images/marble_white_64")));
     a.setPalette(pal);
 
-    Bloqus::Gui::BloqusWidget bloqus_widget;
-    bloqus_widget.newGame(4);
-    bloqus_widget.addPlayer("Alain", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    bloqus_widget.addPlayer("Karim", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    bloqus_widget.addPlayer("Régis", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    bloqus_widget.addPlayer("Hélène", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    bloqus_widget.startGame();
+    MainWidget main_widget;
+    main_widget.show();
+    main_widget.createBloqus();
 
     return a.exec();
 }
