@@ -31,12 +31,19 @@ namespace Bloqus {
             void startGame();
 
             void validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
+            void placePiece(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
+            QList<Game::PlayerRanking> getRanking();
+            
 
         public slots:
             void closeWin();
+            void onGameOver();
 
         signals:
             void errorMessage(const QString& message);
+            void piecePlaced(Game::Player_Id pid, unsigned row, unsigned col);
+            void gameOver();
+            void showFinalRanking(const QString &result);
 
         private:
             Ui::BloqusWidget* _ui;

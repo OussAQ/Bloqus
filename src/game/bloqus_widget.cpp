@@ -88,5 +88,42 @@ namespace Bloqus {
             }
         }
 
+        void BloqusWidget::placePiece(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col) {
+            if (!_game) {
+                emit errorMessage("Game not initialized.");
+                return;
+            }
+            
+            if (!_game->grid().isValidMove(pid, piece, row, col)) {
+                emit errorMessage("Invalid move.");
+                return;
+            }
+            
+            _game->grid().placePiece(pid, piece, row, col);
+            emit piecePlaced(pid, row, col);
+
+            if (_game->isGameOver()) {
+                emit gameOver();
+            }
+        }
+
+
+        QList<Game::PlayerRanking> BloqusWidget::getRanking() {
+            if (!_game) {
+                emit errorMessage("Game not initialized.");
+                return {};
+            }
+            return _game->getRanking();
+        }
+
+        void BloqusWidget::onGameOver() {
+            QList<Game::PlayerRanking> ranking = getRanking();
+            QString result;
+            for (const auto& rank : ranking) {
+                result += QString("%1: %2 points\n").arg(rank.playerName).arg(rank.score);
+            }
+            emit showFinalRanking(result);
+        }
+
     } // namespace Gui
 } // namespace Bloqus
