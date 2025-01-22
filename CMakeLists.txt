@@ -40,7 +40,10 @@ option(BUILD_TOURNAMENT_MANAGER "Build the Bloqus tournament manager" OFF)
 
 # ***************************** FORMS ***********************************
 
-set(UI_FILES ${CMAKE_SOURCE_DIR}/${FORMS_DIR}/game_window.ui)
+set(UI_FILES
+    ${CMAKE_SOURCE_DIR}/${FORMS_DIR}/game_window.ui
+    ${CMAKE_SOURCE_DIR}/${FORMS_DIR}/bloqus_widget.ui
+)
 
 qt6_wrap_ui(UI_HEADERS ${UI_FILES})
 

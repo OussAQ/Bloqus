@@ -107,8 +107,11 @@ int main(int argc, char* argv[]) {
                  QBrush(QPixmap(":/images/marble_white_64")));
     a.setPalette(pal);
 
-    Bloqus::Gui::Game_Window game_window;
-    game_window.newGame();
+    Bloqus::Gui::BloqusWidget bloqus_widget;
+    bloqus_widget.newGame();
+
+    // Bloqus::Gui::Game_Window game_window;
+    // game_window.newGame();
 
     return a.exec();
 }
