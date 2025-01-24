@@ -11,6 +11,7 @@
 #include "bloqus_game.h"
 #include "bloqus_game_grid.h"
 #include "bloqus_game_piece.h"
+#include "bloqus_game_external_player.h"
 
 using namespace Bloqus;
 
@@ -60,10 +61,19 @@ Game::Player_Id BloqusWidget::addPlayer(const QString& name, unsigned int allowe
     return pid;
 }
 
-// Game::Player_Id BloqusWidget::addExternalPlayer(const QString& name, unsigned int allowed_time)
-// {
+Game::Player_Id BloqusWidget::addExternalPlayer(const QString& name, unsigned int allowed_time)
+{
+    if (_game->nbPlayers() == _playerIndexToAdd) {
+        emit errorMessage(QString("%1 players were already added")
+                              .arg(_playerIndexToAdd));
+        return Game::Player_Id::No_Player;
+    }
 
-// }
+    Game::Player_Id pid = Game::indexToPlayerId(_playerIndexToAdd);
+    _game->createExternalPlayer(pid, name, allowed_time);
+    _playerIndexToAdd += 1;
+    return pid;
+}
 
 void BloqusWidget::startGame()
 {
@@ -114,6 +124,10 @@ void BloqusWidget::playerFlipPiece(Game::Player_Id pid, const Game::Piece_Shape 
         emit playerActionRejected(QString("Not player's turn"));
         return;
     }
+    if (not _game->player(pid)->isExternal()) {
+        emit playerMoveRejected(QString("Player cannot be controlled"));
+        return;
+    }
 
     _game->player(pid)->piece(pieceShape)->flip(orientation);
 }
@@ -128,15 +142,20 @@ void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape p
         emit playerMoveRejected(QString("Not player's turn"));
         return;
     }
+    if (not _game->player(pid)->isExternal()) {
+        emit playerMoveRejected(QString("Player cannot be controlled"));
+        return;
+    }
 
-    Game::Player_Suggest_Move_Event* psm = new Game::Player_Suggest_Move_Event(pid, pieceShape, row, col);
-    QCoreApplication::postEvent(_game, psm);
+    Game::External_Player *externalPlayer = dynamic_cast<Game::External_Player*>(_game->player(pid));
+    externalPlayer->suggestMove(pieceShape, row, col);
 }
 
 /********************************** Slots *************************************/
 
 void BloqusWidget::onCurrentPlayerChanged(Game::Player_Id newPID)
 {
+    qDebug() << "bloquswidget: Player changed " << newPID;
     emit currentPlayerChanged(newPID);
 }
 

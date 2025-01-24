@@ -13,6 +13,8 @@ namespace Bloqus
         Q_OBJECT
     public:
         External_Player(QObject* parent);
+        bool isExternal() const override;
+        void suggestMove(Piece_Shape pieceShape, int row, int col);
     };
 
     } // namespace Game

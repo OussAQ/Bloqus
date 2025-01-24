@@ -100,6 +100,8 @@ namespace Bloqus
                                 const QString& p,
                                 const unsigned max_time = 300);
 
+        virtual bool isExternal() const = 0;
+
         Game* game() const;
         Player_Id id() const;
         const QString& nickname() const;

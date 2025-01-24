@@ -85,18 +85,13 @@ namespace Bloqus
   {
     Computer_Player_Strength_2::Computer_Player_Strength_2(QObject* parent):
         Computer_Player(parent)
-    {
-    }
-
-    // =====================================================================
+    {}
 
     double Computer_Player_Strength_2::evaluateMove(Grid&, Piece&, const Computed_Move& cm) const
     {
       Piece* p = this->piece(cm.pieceShape());
       return p->value();
     }
-
-    // =====================================================================
 
     Computed_Move Computer_Player_Strength_2::findMove()
     {

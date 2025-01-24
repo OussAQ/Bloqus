@@ -113,45 +113,35 @@ namespace Bloqus
         int nb_to_evaluate;
     }; // class Move_Evaluator
 
-    // =====================================================================
+    /************************** Thinking Thread *******************************/
 
     Thinking_Thread::Thinking_Thread(QObject* parent):
         QThread(parent),
         player(0),
         found_move(No_Player, No_Shape, -1, -1, false, 0)
-    {
-    }
-
-    // =====================================================================
+    {}
 
     void Thinking_Thread::setup(Computer_Player* pl)
     {
       this->player = pl;
     }
 
-    // =====================================================================
-
     const Computed_Move& Thinking_Thread::foundMove() const
     {
       return this->found_move;
     }
-
-    // =====================================================================
 
     void Thinking_Thread::run()
     {
       found_move = player->findMove();
     }
 
-    // =====================================================================
+    /************************** Computer Player *******************************/
 
     Computer_Player::Computer_Player(QObject* parent):
         Player(parent),
         thinking(0)
-    {
-    }
-
-    // =====================================================================
+    {}
 
     Computer_Player::~Computer_Player()
     {
@@ -164,7 +154,10 @@ namespace Bloqus
       }
     }
 
-    // =====================================================================
+    bool Computer_Player::isExternal() const
+    {
+        return false;
+    }
 
     void Computer_Player::evaluatesMoves(QVector<Computed_Move>& moves,
                                          const int ind_first,
@@ -188,6 +181,8 @@ namespace Bloqus
       // sort in reverse order
       return m2.value() < m1.value();
     }
+
+    // =====================================================================
 
     void Computer_Player::evaluatesAndSortMoves(QVector<Computed_Move>& moves)
     {
@@ -213,8 +208,6 @@ namespace Bloqus
       std::sort(moves.begin(), moves.end(), cmp_moves);
     }
 
-    // =====================================================================
-
     void Computer_Player::setCurrent(bool c)
     {
       Player::setCurrent(c);
@@ -229,8 +222,6 @@ namespace Bloqus
         this->thinking->start();
       }
     }
-
-    // =====================================================================
 
     void Computer_Player::stop()
     {
@@ -247,8 +238,6 @@ namespace Bloqus
         this->thinking = 0;
       }
     }
-
-    // =====================================================================
 
     void Computer_Player::thinkingDone()
     {

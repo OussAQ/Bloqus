@@ -22,7 +22,7 @@ public:
     void displayWaitingBoard(unsigned int numberOfPlayers);
     void newGame(unsigned int numberOfPlayers);
     Bloqus::Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
-    // Bloqus::Game::Player_Id addExternalPlayer(const QString& name, unsigned int allowed_time);
+    Bloqus::Game::Player_Id addExternalPlayer(const QString& name, unsigned int allowed_time);
     void startGame();
 
     void playerRotatePieceClockwise(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned int numberOfRotations);

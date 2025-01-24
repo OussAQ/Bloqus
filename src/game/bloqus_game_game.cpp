@@ -78,6 +78,7 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "bloqus_game_player.h"
 #include "bloqus_game_grid.h"
 #include "bloqus_game_piece.h"
+#include "bloqus_game_external_player.h"
 
 #include "bloqus_game_computer_player_strength_2.h"
 
@@ -105,6 +106,21 @@ namespace Bloqus
     }
 
     // =====================================================================
+
+    Player* Game::createExternalPlayer(Player_Id pid,
+                                       const QString& pseudo,
+                                       const unsigned max_time)
+    {
+        int idx = playerIdToIndex(pid);
+        if (this->players[idx] != 0) {
+            delete this->players[idx];
+            this->players[idx] = 0;
+        }
+        this->players[idx] = new External_Player(this);
+        this->can_play[idx] = true;
+        this->players[idx]->initialize(this, pid, pseudo, max_time);
+        return this->players[idx];
+    }
 
     Player* Game::createComputerPlayer(Player_Id pid,
                                        const QString& pseudo,
