@@ -10,10 +10,10 @@ class MainWidget : public QMainWindow {
 
 public:
     MainWidget(QWidget *parent = nullptr);
-    void createBloqus();
 
 public slots:
     void onError(QString message);
+    void onStartGameButtonClicked();
 
 private:
     Bloqus::Gui::BloqusWidget *_bloqus_widget;

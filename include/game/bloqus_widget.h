@@ -26,6 +26,7 @@ namespace Bloqus {
             static const unsigned int ALLOWED_TIME_5_MINUTES = 300;
 
             BloqusWidget(QWidget *parent = nullptr);
+            void displayWaitingBoard(unsigned int numberOfPlayers);
             void newGame(unsigned int numberOfPlayers);
             Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
             void startGame();

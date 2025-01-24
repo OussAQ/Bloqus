@@ -121,32 +121,44 @@ namespace Bloqus
 
     void Player::setup(Game::Player* p)
     {
-      this->game_player = p;
-      if ( this->game_player == 0 ) {
+      game_player = p;
+      if ( game_player == 0 ) {
         return;
       }
-      const Game::Player_Id pid = this->game_player->id();
+
+      const Game::Player_Id pid = game_player->id();
       const QPointF dir = Defaults::playerDirection(pid);
       QFont fnt("FreeSerif", 12);
+      QTransform *transform;
+
       // the name
-      this->the_name = new QGraphicsSimpleTextItem(this->game_player->nickname(), this);
-      this->the_name->setFont(fnt);
-      this->the_name->setPen(QPen(Defaults::playerColor(pid), 0.2));
-      this->the_name->setBrush(Defaults::playerBrush(pid));
+      if (game_player->nickname() != "") {
+          the_name = new QGraphicsSimpleTextItem(game_player->nickname(), this);
+          the_name->setFont(fnt);
+          the_name->setPen(QPen(Defaults::playerColor(pid), 0.2));
+          the_name->setBrush(Defaults::playerBrush(pid));
 
-      const QRectF name_br = this->the_name->boundingRect();
+          const QRectF name_br = the_name->boundingRect();
+          the_name->setScale(0.13);
 
-      // COMMENTED for QT6
-      //this->the_name->scale( 4.0 / name_br.height(), 13.0 / name_br.width());
-      this->the_name->setScale(13.0 / name_br.width());
+          qreal posx = 0.0;
+          qreal posy = 0.0;
+          if (dir.x() < 0.0 && dir.y() < 0.0) {         // Bottom-right
+              posx = -13.0;
+              posy = -0.25;
+          } else if (dir.x() < 0.0 && dir.y() > 0.0) {  // Top-right
+              posx = -13.0;
+              posy = -2.5;
+          } else if (dir.x() > 0.0 && dir.y() < 0.0) {  // Bottom-left
+              posx = 0.0;
+              posy = -0.25;
+          } else {                                      // Top-left
+              posx = 0.0;
+              posy = -2.5;
+          }
+          the_name->setPos(posx, posy);
+      }
 
-      //this->the_name->rotate((dir.x() < 0.0) ? 90.0 : -90.0);
-      this->the_name->setRotation((dir.x() < 0.0) ? -90.0 : 90.0);
-
-      this->the_name->setPos((dir.x() < 0.0) ? 3.75 : -3.75,
-                             (dir.x() < 0.0) ?
-                                ((dir.y() < 0.0) ? -13.0 : 0.0) :
-                                ((dir.y() < 0.0) ? 0.0 : 13.0));
       // the pieces
       QPainterPath pieces_path;
       pieces_path.moveTo( 0.0,  0.0);
@@ -221,10 +233,7 @@ namespace Bloqus
       this->the_pieces->setBrush(Qt::NoBrush);
       this->the_pieces->setPath(pieces_path);
 
-      // COMMENTED FOR QT6
-      //this->the_pieces->scale((dir.x() < 0.0) ? -1.0 : 1.0,
-      //                         (dir.y() < 0.0) ? -1.0 : 1.0);
-      QTransform *transform = new QTransform();
+      transform = new QTransform();
       transform->scale((dir.x() < 0.0) ? -1.0 : 1.0, (dir.y() < 0.0) ? -1.0 : 1.0);
       this->the_pieces->setTransform(*transform, false);
 
@@ -247,15 +256,10 @@ namespace Bloqus
 
       const QRectF points_br = this->the_points->boundingRect();
 
-      // COMMENTED FOR QT6
-      // this->the_points->scale(1.75 / points_br.height(),
-      //                         4.0 / points_br.width());
       transform = new QTransform();
       transform->scale(1.75 / points_br.height(), 4.0 / points_br.width());
       this->the_points->setTransform(*transform, false);
 
-      // REPLACED FOR QT6
-      //this->the_points->rotate((dir.x() < 0.0) ? -90.0 : 90.0);
       this->the_points->setRotation((dir.x() < 0.0) ? -90.0 : 90.0);
 
       this->the_points->setPos((dir.x() < 0.0) ? -14.5 : 14.5,
@@ -270,9 +274,6 @@ namespace Bloqus
 
       const QRectF time_br = this->the_time->boundingRect();
 
-      // COMMENTED FOR QT6
-      // this->the_time->scale(4.0 / time_br.width(),
-      //                       1.5 / time_br.height());
       transform = new QTransform();
       transform->scale(4.0 / time_br.width(), 1.5 / time_br.height());
       this->the_time->setTransform(*transform, false);
@@ -280,7 +281,7 @@ namespace Bloqus
       this->the_time->setPos((dir.x() < 0.0) ? -4.0 : 0.0,
                              (dir.y() < 0.0) ? -14.25 : 13.0);
       this->playerTimeChanged();
-      //
+
       connect(this->game_player,
               SIGNAL(pointsChanged()),
               this,
@@ -304,37 +305,6 @@ namespace Bloqus
     Game::Player* Player::player() const
     {
       return this->game_player;
-    }
-
-    // =====================================================================
-
-    void Player::setNameOnSide(bool nos)
-    {
-      if ( nos == this->name_on_side ) {
-        return;
-      }
-      this->name_on_side = nos;
-      const QPointF dir = Defaults::playerDirection(this->player()->id());
-      QTransform trans;
-      this->prepareGeometryChange();
-      this->the_name->setTransform(trans, false);
-      const QRectF name_br = this->the_name->boundingRect();
-      if ( this->name_on_side ) {
-        trans.scale( 4.0 / name_br.height(),
-                    13.0 / name_br.width());
-        trans.rotate((dir.x() < 0.0) ? 90.0 : -90.0);
-        this->the_name->setTransform(trans, false);
-        this->the_name->setPos((dir.x() < 0.0) ? 3.75 : -3.75,
-                               (dir.x() < 0.0) ?
-                                  ((dir.y() < 0.0) ? -13.0 : 0.0) :
-                                  ((dir.y() < 0.0) ? 0.0 : 13.0));
-      } else {
-        trans.scale(13.0 / name_br.width(),
-                     4.0 / name_br.height());
-        this->the_name->setTransform(trans, false);
-        this->the_name->setPos((dir.x() < 0.0) ? -13.0 : 0.0,
-                               (dir.y() < 0.0) ? -0.5 : -3.5);
-      }
     }
 
     // =====================================================================

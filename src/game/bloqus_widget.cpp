@@ -22,6 +22,16 @@ namespace Bloqus {
             _ui->setupUi(this);
         }
 
+        void BloqusWidget::displayWaitingBoard(unsigned int numberOfPlayers)
+        {
+            newGame(numberOfPlayers);
+            for (int i = 0; i < numberOfPlayers; i++) {
+                addPlayer(QString("Player "), ALLOWED_TIME_5_MINUTES);
+            }
+            _ui->grid_view->setup(_game);
+            this->showMaximized();
+        }
+
         void BloqusWidget::newGame(unsigned int numberOfPlayers)
         {
             if ( _game != 0 ) {

@@ -191,14 +191,6 @@ namespace Bloqus {
       return this->game_game;
     }
 
-    // =====================================================================
-
-    void Game_Scene::setNamesOnSides(bool nos)
-    {
-      for(unsigned ind_player = 0; ind_player < this->game()->nbPlayers(); ++ind_player) {
-        this->gui_players[ind_player]->setNameOnSide(nos);
-      }
-    }
 
     // =====================================================================
 

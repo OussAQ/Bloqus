@@ -20,20 +20,23 @@ MainWidget::MainWidget(QWidget *parent) : QMainWindow(parent)
     setGeometry(100, 100, 800, 600);
     showMaximized();
     setWindowTitle("Bloqus Arena");
-}
-
-void MainWidget::createBloqus()
-{
     QWidget *centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
 
     QVBoxLayout *vBox = new QVBoxLayout(centralWidget);
 
     _bloqus_widget = new Bloqus::Gui::BloqusWidget();
+    _bloqus_widget->displayWaitingBoard(4);
     vBox->addWidget(_bloqus_widget);
-
     connect(_bloqus_widget, SIGNAL(errorMessage(QString)), this, SLOT(onError(QString)));
 
+    QPushButton *startGameButton = new QPushButton("Start game");
+    vBox->addWidget(startGameButton);
+    connect(startGameButton, &QPushButton::clicked, this, &MainWidget::onStartGameButtonClicked);
+}
+
+void MainWidget::onStartGameButtonClicked()
+{
     _bloqus_widget->newGame(4);
     _bloqus_widget->addPlayer("Alain", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
     _bloqus_widget->addPlayer("Karim", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
