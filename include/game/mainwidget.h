@@ -14,10 +14,11 @@ public:
 public slots:
     void onError(QString message);
     void onStartGameButtonClicked();
+    void onStepByStepGameButtonClicked();
     void onCloseBloqusButtonClicked();
 
 private:
-    Bloqus::Gui::BloqusWidget *_bloqus_widget;
+    BloqusWidget *_bloqus_widget;
 };
 
 #endif // MAINWIDGET_H

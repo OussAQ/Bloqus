@@ -105,7 +105,7 @@ namespace Bloqus
       this->nick = p;
       this->pieces.resize(nb_pieces_shapes);
       this->played_pieces.fill(false, nb_pieces_shapes);
-      for(int ind_piece_shape = 0; ind_piece_shape < nb_pieces_shapes; ++ind_piece_shape) {
+      for (int ind_piece_shape = 0; ind_piece_shape < nb_pieces_shapes; ++ind_piece_shape) {
         Piece_Shape ps = indexToPieceShape(ind_piece_shape);
         Piece* p = Piece::generate(this, ps);
         this->pieces[ind_piece_shape] = p;

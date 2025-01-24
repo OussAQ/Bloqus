@@ -25,7 +25,7 @@ MainWidget::MainWidget(QWidget *parent) : QMainWindow(parent)
 
     QVBoxLayout *vBox = new QVBoxLayout(centralWidget);
 
-    _bloqus_widget = new Bloqus::Gui::BloqusWidget();
+    _bloqus_widget = new BloqusWidget();
     _bloqus_widget->displayWaitingBoard(4);
     vBox->addWidget(_bloqus_widget);
     connect(_bloqus_widget, SIGNAL(errorMessage(QString)), this, SLOT(onError(QString)));
@@ -33,6 +33,10 @@ MainWidget::MainWidget(QWidget *parent) : QMainWindow(parent)
     QPushButton *startGameButton = new QPushButton("Start game");
     vBox->addWidget(startGameButton);
     connect(startGameButton, &QPushButton::clicked, this, &MainWidget::onStartGameButtonClicked);
+
+    QPushButton *stepByStepGameButton = new QPushButton("Step by step game");
+    vBox->addWidget(stepByStepGameButton);
+    connect(stepByStepGameButton, &QPushButton::clicked, this, &MainWidget::onStepByStepGameButtonClicked);
 
     QPushButton *closeBloqusButton = new QPushButton("Close Bloqus");
     vBox->addWidget(closeBloqusButton);
@@ -42,11 +46,16 @@ MainWidget::MainWidget(QWidget *parent) : QMainWindow(parent)
 void MainWidget::onStartGameButtonClicked()
 {
     _bloqus_widget->newGame(4);
-    _bloqus_widget->addPlayer("Alain", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    _bloqus_widget->addPlayer("Karim", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    _bloqus_widget->addPlayer("Régis", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    _bloqus_widget->addPlayer("Hélène", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    _bloqus_widget->addPlayer("Alain", BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    _bloqus_widget->addPlayer("Karim", BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    _bloqus_widget->addPlayer("Régis", BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    _bloqus_widget->addPlayer("Hélène", BloqusWidget::ALLOWED_TIME_5_MINUTES);
     _bloqus_widget->startGame();
+}
+
+void MainWidget::onStepByStepGameButtonClicked()
+{
+
 }
 
 void MainWidget::onCloseBloqusButtonClicked()

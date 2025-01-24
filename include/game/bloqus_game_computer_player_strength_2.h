@@ -85,9 +85,7 @@ namespace Bloqus
       public:
         Computer_Player_Strength_2(QObject* parent = 0);
 
-        virtual double evaluateMove(Grid&,
-                                    Piece&,
-                                    const Computed_Move&) const;
+        virtual double evaluateMove(Grid&, Piece&, const Computed_Move&) const;
         virtual Computed_Move findMove();
 
     }; // class Computer_Player_Strength_2

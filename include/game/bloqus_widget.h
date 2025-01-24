@@ -9,56 +9,45 @@
 
 namespace Ui {
     class BloqusWidget;
-} // namespace Ui
+}
 
-namespace Bloqus {
+class BloqusWidget : public QWidget {
+    Q_OBJECT
 
-    namespace Game {
-        class Game;
-    } // namespace Game
+public:
+    static const unsigned int ALLOWED_TIME_5_MINUTES = 300;
 
-    namespace Gui {
+    BloqusWidget(QWidget *parent = nullptr);
 
-        class BloqusWidget : public QWidget {
-            Q_OBJECT
+    void displayWaitingBoard(unsigned int numberOfPlayers);
+    void newGame(unsigned int numberOfPlayers);
+    Bloqus::Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
+    // Bloqus::Game::Player_Id addExternalPlayer(const QString& name, unsigned int allowed_time);
+    void startGame();
 
-        public:
-            static const unsigned int ALLOWED_TIME_5_MINUTES = 300;
+    void playerRotatePieceClockwise(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned int numberOfRotations);
+    void playerFlipPiece(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, Qt::Orientation orientation);
+    void playerPlayMove(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned row, unsigned col);
 
-            BloqusWidget(QWidget *parent = nullptr);
+    void closeWin();
 
-            void displayWaitingBoard(unsigned int numberOfPlayers);
-            void newGame(unsigned int numberOfPlayers);
-            Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
-            void startGame();
+public slots:
+    void onCurrentPlayerChanged(Bloqus::Game::Player_Id newPID);
+    void onGameEnds();
 
-            void playerRotatePieceClockwise(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned int numberOfRotations);
-            void playerFlipPiece(Game::Player_Id pid, const Game::Piece_Shape pieceShape, Qt::Orientation orientation);
-            void playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned row, unsigned col);
-            // void validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
+signals:
+    void playerActionRejected(const QString& message);
+    void playerMoveRejected(const QString& message);
+    void errorMessage(const QString& message);
+    void currentPlayerChanged(Bloqus::Game::Player_Id pid);
+    void gameEnds();
 
-            void closeWin();
+private:
+    Ui::BloqusWidget* _ui;
+    Bloqus::Game::Game* _game;
 
-        public slots:
-            void onCurrentPlayerChanged(Game::Player_Id newPID);
-            void onGameEnds();
-
-        signals:
-            void playerActionRejected(const QString& message);
-            void playerMoveRejected(const QString& message);
-            void errorMessage(const QString& message);
-            void currentPlayerChanged(Game::Player_Id pid);
-            void gameEnds();
-
-        private:
-            Ui::BloqusWidget* _ui;
-            Game::Game* _game;
-
-            unsigned int _playerIndexToAdd;
-            QString _errorMessage;
-        };
-
-    } // namespace Gui
-} // namespace Bloqus
+    unsigned int _playerIndexToAdd;
+    QString _errorMessage;
+};
 
 #endif // BLOQUS_WIDGET_H

@@ -70,7 +70,6 @@ The fact that you are presently reading this means that you have had
 knowledge of the CeCIL license and that you accept its terms.
 */
 
-#include <limits>
 #include <algorithm>
 
 #include <QCoreApplication>
@@ -100,8 +99,7 @@ namespace Bloqus
           moves(mvs),
           index_begin(idx_begin),
           nb_to_evaluate(nb)
-        {
-        }
+        {}
 
         virtual void run()
         {
