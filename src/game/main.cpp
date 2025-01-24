@@ -92,21 +92,20 @@ int main(int argc, char* argv[]) {
         QThreadPool::globalInstance()->setMaxThreadCount(ideal_thread + ideal_thread / 2);
     }
 
-    QFontDatabase::addApplicationFont(":/fonts/FreeSerif");
-    a.setFont(QFont("FreeSerif", 14));
-    a.setWindowIcon(QPixmap(":/images/bloqus_icon_32"));
+    // QFontDatabase::addApplicationFont(":/fonts/FreeSerif");
+    // a.setFont(QFont("FreeSerif", 14));
+    // a.setWindowIcon(QPixmap(":/images/bloqus_icon_32"));
 
-    QStyle* fusion = QStyleFactory::create("fusion");
-    a.setStyle(fusion);
+    // QStyle* fusion = QStyleFactory::create("fusion");
+    // a.setStyle(fusion);
 
-    QPalette pal = a.palette();
-    pal.setBrush(QPalette::Button,
-                 QBrush(QPixmap(":/images/marble_white_64")));
-    a.setPalette(pal);
+    // QPalette pal = a.palette();
+    // pal.setBrush(QPalette::Button,
+    //              QBrush(QPixmap(":/images/marble_white_64")));
+    // a.setPalette(pal);
 
     MainWidget main_widget;
     main_widget.show();
-    main_widget.createBloqus();
 
     return a.exec();
 }

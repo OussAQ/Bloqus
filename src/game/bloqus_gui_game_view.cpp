@@ -112,13 +112,6 @@ namespace Bloqus
     {
       QGraphicsView::resizeEvent(qre);
       Game_Scene* sc = dynamic_cast<Game_Scene*>(this->scene());
-      if ( sc != 0 ) {
-        if ( qre->size().width() <= (qre->size().height()+100) ) {
-          sc->setNamesOnSides(false);
-        } else {
-          sc->setNamesOnSides(true);
-        }
-      }
       this->scene()->setSceneRect(this->scene()->itemsBoundingRect());
       QRectF r = this->scene()->sceneRect();
       r.moveTopLeft(QPointF(-0.5, -0.5));

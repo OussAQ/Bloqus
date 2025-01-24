@@ -107,35 +107,32 @@ namespace Bloqus {
           this->gui_players[3] = 0;
     }
 
-    // =====================================================================
-
     void Game_Scene::setup(Game::Game* g)
     {
       this->game_game = g;
       this->clear();
       this->gui_grid = 0;
-      if ( this->game() != 0 ) {
+      if (this->game() != 0) {
         // creating the grid
         this->gui_grid = new Grid(0);
         this->gui_grid->setup(this->game());
         this->addItem(this->gui_grid);
         this->gui_grid->setZValue(0.0);
-        for(unsigned ind_player = 0; ind_player < this->game()->nbPlayers(); ++ind_player) {
+        for (unsigned ind_player = 0; ind_player < this->game()->nbPlayers(); ++ind_player) {
           Game::Player_Id pid = Game::indexToPlayerId(ind_player);
           Game::Player* player = this->game()->player(pid);
           QPointF player_dir = Defaults::playerDirection(pid);
           QPointF player_loc = Defaults::initialLocation(pid);
 
           // creating the players pieces
-          for(int ind_piece = 0; ind_piece < 21; ++ind_piece) {
+          for (int ind_piece = 0; ind_piece < 21; ++ind_piece) {
             Game::Piece_Shape ps = Game::indexToPieceShape(ind_piece);
             Game::Piece* piece = player->piece(ps);
             QPointF piece_loc = Defaults::initialLocation(ps);
-            if ( player_dir.x() < 0 ) {
+            if (player_dir.x() < 0) {
               piece->flip(Qt::Horizontal);
               piece_loc.rx() *= player_dir.x();
               piece_loc.rx() -= piece->nbCols();
-
             }
             if ( player_dir.y() < 0 ) {
               piece->flip(Qt::Vertical);
@@ -184,23 +181,10 @@ namespace Bloqus {
       }
     } // Game_Scene::setup
 
-    // =====================================================================
-
     Game::Game* Game_Scene::game() const
     {
       return this->game_game;
     }
-
-    // =====================================================================
-
-    void Game_Scene::setNamesOnSides(bool nos)
-    {
-      for(unsigned ind_player = 0; ind_player < this->game()->nbPlayers(); ++ind_player) {
-        this->gui_players[ind_player]->setNameOnSide(nos);
-      }
-    }
-
-    // =====================================================================
 
     void Game_Scene::setHighlightHovered(bool s)
     {
@@ -213,7 +197,6 @@ namespace Bloqus {
             }
           }
         }
-
       } else {
         for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
           for(unsigned ind_piece = 0; ind_piece < 21; ++ind_piece) {
@@ -229,15 +212,9 @@ namespace Bloqus {
       }
     }
 
-    // =====================================================================
-
     void Game_Scene::gameEnds() {}
 
-    // =====================================================================
-
     void Game_Scene::playerMoveRejected(const Game::Player_Move& pm) {}
-
-    // =====================================================================
 
     void Game_Scene::playerMoveAccepted(const Game::Player_Move& pm)
     {
@@ -257,8 +234,6 @@ namespace Bloqus {
       QCoreApplication::postEvent(this->game_game, rnpe);
     }
 
-    // =====================================================================
-
     void Game_Scene::playerCantPlay(::Bloqus::Game::Player_Id pid)
     {
       if ( pid == Game::No_Player ) {
@@ -275,25 +250,13 @@ namespace Bloqus {
       }
     }
 
-    // =====================================================================
-
     void Game_Scene::currentPlayerChanged(::Bloqus::Game::Player_Id pid)
     {
       this->current_player = pid;
       this->update(0.0, 0.0, 20.0, 20.0);
     }
 
-    // =====================================================================
-
-    void Game_Scene::selectPiece(const QPointF& scene_pos)
-    {
-      // QGraphicsItem* item = this->itemAt(scene_pos);
-      // if ( item != 0 )
-      // {
-      // }
-    }
-
-    // =====================================================================
+    void Game_Scene::selectPiece(const QPointF& scene_pos) {}
 
     void Game_Scene::placePiece(const QPointF& /*scene_pos*/)
     {
@@ -315,8 +278,6 @@ namespace Bloqus {
         this->selected_piece = 0;
       }
     }
-
-    // =====================================================================
 
     QPointF Game_Scene::computePiecePos(Piece* p,
                                         const QPointF& center)

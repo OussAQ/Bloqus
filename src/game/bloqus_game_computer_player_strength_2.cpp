@@ -74,7 +74,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <cmath>
 
 #include "bloqus_game_computer_player_strength_2.h"
-#include "bloqus.h"
 #include "bloqus_game.h"
 #include "bloqus_game_game.h"
 #include "bloqus_game_grid.h"
@@ -86,30 +85,20 @@ namespace Bloqus
   {
     Computer_Player_Strength_2::Computer_Player_Strength_2(QObject* parent):
         Computer_Player(parent)
-    {
-    }
+    {}
 
-    // =====================================================================
-
-    double Computer_Player_Strength_2::evaluateMove(Grid&,
-                                                    Piece&,
-                                                    const Computed_Move& cm) const
+    double Computer_Player_Strength_2::evaluateMove(Grid&, Piece&, const Computed_Move& cm) const
     {
       Piece* p = this->piece(cm.pieceShape());
       return p->value();
     }
 
-    // =====================================================================
-
     Computed_Move Computer_Player_Strength_2::findMove()
     {
       const Grid& grid = this->game()->grid();
       QVector<Computed_Move> moves;
-      grid.findAllMoves(this->id(),
-                        this->availablePieces(),
-                        moves);
-      if ( moves.empty() )
-      {
+      grid.findAllMoves(this->id(), this->availablePieces(), moves);
+      if ( moves.empty() ) {
         Computed_Move cm(No_Player, No_Shape, -1, -1, false, 0);
         cm.setValid(false);
         return cm;

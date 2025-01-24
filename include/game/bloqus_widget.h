@@ -9,44 +9,45 @@
 
 namespace Ui {
     class BloqusWidget;
-} // namespace Ui
+}
 
-namespace Bloqus {
+class BloqusWidget : public QWidget {
+    Q_OBJECT
 
-    namespace Game {
-        class Game;
-    } // namespace Game
+public:
+    static const unsigned int ALLOWED_TIME_5_MINUTES = 300;
 
-    namespace Gui {
+    BloqusWidget(QWidget *parent = nullptr);
 
-        class BloqusWidget : public QWidget {
-            Q_OBJECT
+    void displayWaitingBoard(unsigned int numberOfPlayers);
+    void newGame(unsigned int numberOfPlayers);
+    Bloqus::Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
+    Bloqus::Game::Player_Id addExternalPlayer(const QString& name, unsigned int allowed_time);
+    void startGame();
 
-        public:
-            static const unsigned int ALLOWED_TIME_5_MINUTES = 300;
+    void playerRotatePieceClockwise(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned int numberOfRotations);
+    void playerFlipPiece(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, Qt::Orientation orientation);
+    void playerPlayMove(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned row, unsigned col);
 
-            BloqusWidget(QWidget *parent = nullptr);
-            void newGame(unsigned int numberOfPlayers);
-            Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
-            void startGame();
+    void closeWin();
 
-            void validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
+public slots:
+    void onCurrentPlayerChanged(Bloqus::Game::Player_Id newPID);
+    void onGameEnds();
 
-        public slots:
-            void closeWin();
+signals:
+    void playerActionRejected(const QString& message);
+    void playerMoveRejected(const QString& message);
+    void errorMessage(const QString& message);
+    void currentPlayerChanged(Bloqus::Game::Player_Id pid);
+    void gameEnds();
 
-        signals:
-            void errorMessage(const QString& message);
+private:
+    Ui::BloqusWidget* _ui;
+    Bloqus::Game::Game* _game;
 
-        private:
-            Ui::BloqusWidget* _ui;
-            Game::Game* _game;
-
-            unsigned int _playerIndexToAdd;
-            QString _errorMessage;
-        };
-
-    } // namespace Gui
-} // namespace Bloqus
+    unsigned int _playerIndexToAdd;
+    QString _errorMessage;
+};
 
 #endif // BLOQUS_WIDGET_H

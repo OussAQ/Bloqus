@@ -79,15 +79,13 @@ knowledge of the CeCIL license and that you accept its terms.
 
 class QGraphicsPathItem;
 
-namespace Bloqus
-{
-  namespace Game
-  {
-    class Game;
-  } // namespace Game
+namespace Bloqus {
 
-  namespace Gui
-  {
+  namespace Game {
+    class Game;
+  }
+
+  namespace Gui {
     class Grid;
     class Piece;
     class Player;
@@ -100,7 +98,6 @@ namespace Bloqus
 
         void setup(Game::Game* g);
         Game::Game* game() const;
-        void setNamesOnSides(bool nos);
         void setHighlightHovered(bool s);
 
       protected slots:

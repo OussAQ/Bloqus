@@ -78,6 +78,7 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "bloqus_game_player.h"
 #include "bloqus_game_grid.h"
 #include "bloqus_game_piece.h"
+#include "bloqus_game_external_player.h"
 
 #include "bloqus_game_computer_player_strength_2.h"
 
@@ -105,6 +106,21 @@ namespace Bloqus
     }
 
     // =====================================================================
+
+    Player* Game::createExternalPlayer(Player_Id pid,
+                                       const QString& pseudo,
+                                       const unsigned max_time)
+    {
+        int idx = playerIdToIndex(pid);
+        if (this->players[idx] != 0) {
+            delete this->players[idx];
+            this->players[idx] = 0;
+        }
+        this->players[idx] = new External_Player(this);
+        this->can_play[idx] = true;
+        this->players[idx]->initialize(this, pid, pseudo, max_time);
+        return this->players[idx];
+    }
 
     Player* Game::createComputerPlayer(Player_Id pid,
                                        const QString& pseudo,
@@ -255,14 +271,12 @@ namespace Bloqus
                 break;
               }
             }
-            this->history.push_back(
-                QPoint(psme->col(), psme->row())+corner_square);
+            this->history.push_back(QPoint(psme->col(), psme->row())+corner_square);
+
             // signals
             emit playerMoveAccepted(*psme);
             emit currentPlayerChanged(this->current_player);
-          }
-          else
-          {
+          } else {
             emit playerMoveRejected(*psme);
           }
           psme->setAccepted(true);
@@ -314,10 +328,10 @@ namespace Bloqus
         this->the_grid = 0;
       }
 
-      for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
-        if ( this->players[ind_player] != 0 ) {
-          delete this->players[ind_player];
-          this->players[ind_player] = 0;
+      for(unsigned i = 0; i < 4; ++i) {
+        if ( this->players[i] != 0 ) {
+          delete this->players[i];
+          this->players[i] = 0;
         }
       }
     }
