@@ -169,8 +169,7 @@ namespace Bloqus
 
     QPoint rightHandCorner(Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case North_West_Player:
           return QPoint(0, 20);
           break;
@@ -192,8 +191,7 @@ namespace Bloqus
 
     QPoint playerDirection(Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case North_West_Player:
           return QPoint(1, 1);
           break;

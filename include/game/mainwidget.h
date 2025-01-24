@@ -14,6 +14,7 @@ public:
 public slots:
     void onError(QString message);
     void onStartGameButtonClicked();
+    void onCloseBloqusButtonClicked();
 
 private:
     Bloqus::Gui::BloqusWidget *_bloqus_widget;

@@ -72,7 +72,6 @@ knowledge of the CeCIL license and that you accept its terms.
 
 #include <QTimer>
 
-#include "bloqus.h"
 #include "bloqus_game_piece.h"
 #include "bloqus_game_player.h"
 
@@ -93,10 +92,7 @@ namespace Bloqus
       countdown(0),
       chrono(),
       rem_time(300)
-    {
-    }
-
-    // =====================================================================
+    {}
 
     void Player::initialize(Game* g,
                             Player_Id pid,
@@ -105,83 +101,59 @@ namespace Bloqus
     {
       this->the_game = g;
       this->player_id = pid;
-      const int nb_pieces_shapes = static_cast<int>(Penta_Z) -
-                                   static_cast<int>(Mono) + 1;
+      const int nb_pieces_shapes = static_cast<int>(Penta_Z) - static_cast<int>(Mono) + 1;
       this->nick = p;
       this->pieces.resize(nb_pieces_shapes);
       this->played_pieces.fill(false, nb_pieces_shapes);
-      for(int ind_piece_shape = 0;
-          ind_piece_shape < nb_pieces_shapes;
-          ++ind_piece_shape)
-      {
+      for(int ind_piece_shape = 0; ind_piece_shape < nb_pieces_shapes; ++ind_piece_shape) {
         Piece_Shape ps = indexToPieceShape(ind_piece_shape);
         Piece* p = Piece::generate(this, ps);
         this->pieces[ind_piece_shape] = p;
       }
       this->pts = 0;
       this->rem_time = max_time;
-      if ( this->countdown == 0 )
-      {
+      if ( this->countdown == 0 ) {
         this->countdown = new QTimer(this);
         this->countdown->setSingleShot(false);
-        connect(this->countdown,
-                SIGNAL(timeout()),
-                this,
-                SLOT(countdownTimeout()));
+        connect(this->countdown, SIGNAL(timeout()), this, SLOT(countdownTimeout()));
       }
     }
-
-    // =====================================================================
 
     Game* Player::game() const
     {
       return this->the_game;
     }
 
-    // =====================================================================
-
     Player_Id Player::id() const
     {
       return this->player_id;
     }
-
-    // =====================================================================
 
     const QString& Player::nickname() const
     {
       return this->nick;
     }
 
-    // =====================================================================
-
     unsigned Player::points() const
     {
       return this->pts;
     }
-
-    // =====================================================================
 
     unsigned Player::remainingTime() const
     {
       return this->rem_time;
     }
 
-    // =====================================================================
-
     bool Player::isCurrent() const
     {
       return this->is_current;
     }
-
-    // =====================================================================
 
     Piece* Player::piece(Piece_Shape pc) const
     {
       int idx = pieceShapeToIndex(pc);
       return this->pieces[idx];
     }
-
-    // =====================================================================
 
     void Player::playPiece(Piece_Shape pc)
     {
@@ -193,25 +165,19 @@ namespace Bloqus
       emit pointsChanged();
     }
 
-    // =====================================================================
-
     bool Player::pieceAvailable(Piece_Shape pc) const
     {
       int idx = pieceShapeToIndex(pc);
       return (not this->played_pieces.testBit(idx));
     }
 
-    // =====================================================================
-
     QVector<Piece*> Player::availablePieces() const
     {
       QVector<Piece*> av;
       av.reserve(this->pieces.size()/2);
       Piece_Shape ps = Mono;
-      while ( ps != Unknown_Shape )
-      {
-        if ( this->pieceAvailable(ps) )
-        {
+      while ( ps != Unknown_Shape ) {
+        if ( this->pieceAvailable(ps) ) {
           av.append(this->piece(ps));
         }
         ps = static_cast<Piece_Shape>(static_cast<int>(ps)+1);
@@ -219,26 +185,20 @@ namespace Bloqus
       return av;
     }
 
-    // =====================================================================
-
     void Player::setCurrent(bool c)
     {
-      if ( c != this->is_current )
-      {
-        if ( this->is_current )
-        {
+      if ( c != this->is_current ) {
+        if ( this->is_current ) {
           this->countdown->stop();
           this->countdownTimeout();
-          if ( this->rem_time == this->saved_rem_time )
-          {
+          if ( this->rem_time == this->saved_rem_time ) {
             --(this->rem_time);
             emit timeChanged();
           }
           emit leaveCurrentPlayer();
         }
         this->is_current = c;
-        if ( this->is_current )
-        {
+        if ( this->is_current ) {
           this->countdown->start(1000);
           this->chrono.restart();
           this->saved_rem_time = this->rem_time;
@@ -247,18 +207,12 @@ namespace Bloqus
       }
     }
 
-    // =====================================================================
-
-    void Player::stop()
-    {
-    }
-
-    // =====================================================================
+    void Player::stop() {}
 
     void Player::countdownTimeout()
     {
-      int nb_sec = qRound(
-          static_cast<double>(this->chrono.elapsed()) / 1000.0);
+      int nb_sec = qRound(static_cast<double>(this->chrono.elapsed()) / 1000.0);
+
       if ( nb_sec > 0 ) {
         if ( static_cast<unsigned>(nb_sec) > this->rem_time ) {
           this->rem_time = 0;

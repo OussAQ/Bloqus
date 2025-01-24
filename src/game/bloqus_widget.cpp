@@ -10,6 +10,7 @@
 #include "bloqus_widget.h"
 #include "bloqus_game.h"
 #include "bloqus_game_grid.h"
+#include "bloqus_game_piece.h"
 
 namespace Bloqus {
     namespace Gui {
@@ -26,7 +27,7 @@ namespace Bloqus {
         {
             newGame(numberOfPlayers);
             for (int i = 0; i < numberOfPlayers; i++) {
-                addPlayer(QString("Player "), ALLOWED_TIME_5_MINUTES);
+                addPlayer(QString(" "), ALLOWED_TIME_5_MINUTES);
             }
             _ui->grid_view->setup(_game);
             this->showMaximized();
@@ -42,6 +43,8 @@ namespace Bloqus {
             _playerIndexToAdd = 0;
             _game = new Game::Game(this);
             _game->initialize(20, numberOfPlayers);
+            connect(_game, &Game::Game::currentPlayerChanged, this, &BloqusWidget::onCurrentPlayerChanged);
+            connect(_game, &Game::Game::gameEnds, this, &BloqusWidget::onGameEnds);
         }
 
         Game::Player_Id BloqusWidget::addPlayer(const QString& name, unsigned int allowed_time)
@@ -81,21 +84,61 @@ namespace Bloqus {
             this->close();
         }
 
-        void BloqusWidget::validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col) {
-            if (row >= _game->grid().size() || col >= _game->grid().size()) {
-                emit errorMessage(QString("Move out of bounds."));
+        void BloqusWidget::playerRotatePieceClockwise(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned int numberOfRotations)
+        {
+            if (not _game->player(pid)->pieceAvailable(pieceShape)) {
+                emit playerActionRejected(QString("Piece not available"));
+                return;
+            }
+            if (not _game->player(pid)->isCurrent()) {
+                emit playerActionRejected(QString("Not player's turn"));
                 return;
             }
 
-            if (!_game->grid().isEmpty(row, col)) {
-                emit errorMessage(QString("Cell is already occupied."));
+            for (int i = 0; i < numberOfRotations; i++) {
+                _game->player(pid)->piece(pieceShape)->rotate(Rotation_Direction::Rotate_Clockwise);
+            }
+        }
+
+        void BloqusWidget::playerFlipPiece(Game::Player_Id pid, const Game::Piece_Shape pieceShape, Qt::Orientation orientation)
+        {
+            if (not _game->player(pid)->pieceAvailable(pieceShape)) {
+                emit playerActionRejected(QString("Piece not available"));
+                return;
+            }
+            if (not _game->player(pid)->isCurrent()) {
+                emit playerActionRejected(QString("Not player's turn"));
                 return;
             }
 
-            if (!_game->grid().allowedPlayer(pid, row, col)) {
-                emit errorMessage(QString("Move not allowed."));
+            _game->player(pid)->piece(pieceShape)->flip(orientation);
+        }
+
+        void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned row, unsigned col)
+        {
+            if (not _game->player(pid)->pieceAvailable(pieceShape)) {
+                emit playerMoveRejected(QString("Piece not available"));
                 return;
             }
+            if (not _game->player(pid)->isCurrent()) {
+                emit playerMoveRejected(QString("Not player's turn"));
+                return;
+            }
+
+            Game::Player_Suggest_Move_Event* psm = new Game::Player_Suggest_Move_Event(pid, pieceShape, row, col);
+            QCoreApplication::postEvent(_game, psm);
+        }
+
+        /********************************** Slots *************************************/
+
+        void BloqusWidget::onCurrentPlayerChanged(Game::Player_Id newPID)
+        {
+            emit currentPlayerChanged(newPID);
+        }
+
+        void BloqusWidget::onGameEnds()
+        {
+            emit gameEnds();
         }
 
     } // namespace Gui

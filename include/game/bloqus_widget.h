@@ -26,18 +26,29 @@ namespace Bloqus {
             static const unsigned int ALLOWED_TIME_5_MINUTES = 300;
 
             BloqusWidget(QWidget *parent = nullptr);
+
             void displayWaitingBoard(unsigned int numberOfPlayers);
             void newGame(unsigned int numberOfPlayers);
             Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
             void startGame();
 
-            void validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
+            void playerRotatePieceClockwise(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned int numberOfRotations);
+            void playerFlipPiece(Game::Player_Id pid, const Game::Piece_Shape pieceShape, Qt::Orientation orientation);
+            void playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned row, unsigned col);
+            // void validateMove(Game::Player_Id pid, const Game::Piece* piece, unsigned row, unsigned col);
 
-        public slots:
             void closeWin();
 
+        public slots:
+            void onCurrentPlayerChanged(Game::Player_Id newPID);
+            void onGameEnds();
+
         signals:
+            void playerActionRejected(const QString& message);
+            void playerMoveRejected(const QString& message);
             void errorMessage(const QString& message);
+            void currentPlayerChanged(Game::Player_Id pid);
+            void gameEnds();
 
         private:
             Ui::BloqusWidget* _ui;

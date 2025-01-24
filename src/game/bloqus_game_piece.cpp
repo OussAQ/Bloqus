@@ -99,31 +99,21 @@ namespace Bloqus
         val(0),
         is_available(true)
     {
-      if ( m[0] != '\0' )
-      {
+      if ( m[0] != '\0' ) {
         this->nb_rows = 1;
         unsigned m_pos = 0;
-        while ( m[m_pos] != '\0' )
-        {
-          if ( m[m_pos] == '\n' )
-          {
-            if ( m[m_pos+1] != '\0' )
-            {
+        while ( m[m_pos] != '\0' ) {
+          if ( m[m_pos] == '\n' ) {
+            if ( m[m_pos+1] != '\0' ) {
               ++this->nb_rows;
             }
-          }
-          else
-          {
-            if ( this->nb_rows == 1 )
-            {
+          } else {
+            if ( this->nb_rows == 1 ) {
               ++this->nb_cols;
             }
-            if ( QChar(m[m_pos]).isSpace() )
-            {
+            if ( QChar(m[m_pos]).isSpace() ) {
               this->squares.append(' ');
-            }
-            else
-            {
+            } else {
               this->squares.append('@');
               ++(this->val);
             }
@@ -189,8 +179,7 @@ namespace Bloqus
 
     // =====================================================================
 
-    bool Piece::contains(int row,
-                         int col) const
+    bool Piece::contains(int row, int col) const
     {
       if ( row < 0 )
         return false;
@@ -240,81 +229,64 @@ namespace Bloqus
     {
       const QByteArray patt = this->pattern();
 
-      if ( Piece::filled_cache == 0 )
-      {
+      if ( Piece::filled_cache == 0 ) {
         Piece::filled_cache = new Piece::Squares_Map_Cache;
       }
-      if ( Piece::adjacent_cache == 0 )
-      {
+      if ( Piece::adjacent_cache == 0 ) {
         Piece::adjacent_cache = new Piece::Squares_Map_Cache;
       }
-      if ( Piece::corners_cache == 0 )
-      {
+      if ( Piece::corners_cache == 0 ) {
         Piece::corners_cache = new Piece::Squares_Map_Cache;
       }
 
-      Piece::Squares_Map_Cache::const_iterator filled_iter =
-          Piece::filled_cache->find(patt);
-      if ( filled_iter == Piece::filled_cache->end() )
-      {
+      Piece::Squares_Map_Cache::const_iterator filled_iter = Piece::filled_cache->find(patt);
+      if ( filled_iter == Piece::filled_cache->end() ) {
         adjacent.reserve(this->nbCols()+this->nbRows());
         filled.reserve((this->nbCols()+this->nbRows())/2);
         corners.reserve(4);
-        for(int r = 0; r < this->nbRows(); ++r)
-        {
-          for(int c = 0; c < this->nbCols(); ++c)
-          {
-            if ( this->squareFilled(r, c) )
-            {
+        for(int r = 0; r < this->nbRows(); ++r) {
+          for(int c = 0; c < this->nbCols(); ++c) {
+            if ( this->squareFilled(r, c) ) {
               const QPoint pt(c, r);
               filled.append(pt);
               Compass_Dir dir(Compass_Dir::North_West);
-              do
-              {
+              do {
                 const Compass_Dir prev_dir = Previous_Direction(dir, true);
                 const Compass_Dir next_dir = Next_Direction(dir, true);
                 const QPoint prev_pt = Translate(pt, prev_dir);
                 const QPoint next_pt = Translate(pt, next_dir);
                 bool adjacent_empty = true;
-                if ( this->contains(prev_pt) )
-                {
-                  if ( this->squareFilled(prev_pt) )
-                  {
+                if ( this->contains(prev_pt) ) {
+                  if ( this->squareFilled(prev_pt) ) {
                     adjacent_empty = false;
+                  } else {
+                      if ( adjacent.indexOf(prev_pt) < 0 ) {
+                          adjacent.append(prev_pt);
+                      }
                   }
-                  else
-                  {
-                    if ( adjacent.indexOf(prev_pt) < 0 )
-                      adjacent.append(prev_pt);
-                  }
+                } else {
+                    if ( adjacent.indexOf(prev_pt) < 0 ) {
+                        adjacent.append(prev_pt);
+                    }
                 }
-                else
-                {
-                  if ( adjacent.indexOf(prev_pt) < 0 )
-                    adjacent.append(prev_pt);
-                }
-                if ( this->contains(next_pt) )
-                {
+                if ( this->contains(next_pt) ) {
                   adjacent_empty and_eq (not this->squareFilled(next_pt));
                 }
-                if ( adjacent_empty )
-                {
+                if ( adjacent_empty ) {
                   const QPoint corner_pt = Translate(pt, dir);
-                  if ( corners.indexOf(corner_pt) < 0 )
-                    corners.append(corner_pt);
+                    if ( corners.indexOf(corner_pt) < 0 ) {
+                      corners.append(corner_pt);
+                    }
                 }
                 dir = Next_Direction(next_dir, true);
-              }
-              while ( dir != Compass_Dir::North_West);
+              } while ( dir != Compass_Dir::North_West);
             }
           }
         }
         Piece::filled_cache->insert(patt, filled);
         Piece::adjacent_cache->insert(patt, adjacent);
         Piece::corners_cache->insert(patt, corners);
-      }
-      else
-      {
+      } else {
         filled = filled_iter.value();
         adjacent = Piece::adjacent_cache->value(patt);
         corners = Piece::corners_cache->value(patt);
@@ -334,14 +306,11 @@ namespace Bloqus
 
     void Piece::flip(Qt::Orientation orient)
     {
-      switch ( orient )
-      {
+      switch ( orient ) {
         case Qt::Horizontal:
           {
-            for(int row = 0; row < this->nb_rows; ++row)
-            {
-              for(int col = 0; col < this->nb_cols/2; ++col)
-              {
+            for(int row = 0; row < this->nb_rows; ++row) {
+              for(int col = 0; col < this->nb_cols/2; ++col) {
                 std::swap(this->squares.data()[row*this->nb_cols+col],
                           this->squares.data()[row*this->nb_cols+(this->nb_cols-col-1)]);
               }
@@ -350,10 +319,8 @@ namespace Bloqus
           break;
         case Qt::Vertical:
           {
-            for(int col = 0; col < this->nb_cols; ++col)
-            {
-              for(int row = 0; row < this->nb_rows/2; ++row)
-              {
+            for(int col = 0; col < this->nb_cols; ++col) {
+              for(int row = 0; row < this->nb_rows/2; ++row) {
                 std::swap(this->squares.data()[row*this->nb_cols+col],
                           this->squares.data()[(this->nb_rows-row-1)*this->nb_cols+col]);
               }
@@ -369,8 +336,7 @@ namespace Bloqus
     {
       QByteArray tmp;
       tmp.resize(this->squares.size());
-      switch ( dir )
-      {
+      switch ( dir ) {
         case Rotate_Clockwise:
           {
             for(int row = 0; row < this->nb_rows; ++row)
@@ -436,8 +402,7 @@ namespace Bloqus
     Piece* Piece::generate(QObject* parent,
                            Piece_Shape ps)
     {
-      switch ( ps )
-      {
+      switch ( ps ) {
         case Mono:
           // 0
           return new Piece(parent, ps, "@");

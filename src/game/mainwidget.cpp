@@ -33,6 +33,10 @@ MainWidget::MainWidget(QWidget *parent) : QMainWindow(parent)
     QPushButton *startGameButton = new QPushButton("Start game");
     vBox->addWidget(startGameButton);
     connect(startGameButton, &QPushButton::clicked, this, &MainWidget::onStartGameButtonClicked);
+
+    QPushButton *closeBloqusButton = new QPushButton("Close Bloqus");
+    vBox->addWidget(closeBloqusButton);
+    connect(closeBloqusButton, &QPushButton::clicked, this, &MainWidget::onCloseBloqusButtonClicked);
 }
 
 void MainWidget::onStartGameButtonClicked()
@@ -43,6 +47,11 @@ void MainWidget::onStartGameButtonClicked()
     _bloqus_widget->addPlayer("Régis", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
     _bloqus_widget->addPlayer("Hélène", Bloqus::Gui::BloqusWidget::ALLOWED_TIME_5_MINUTES);
     _bloqus_widget->startGame();
+}
+
+void MainWidget::onCloseBloqusButtonClicked()
+{
+    _bloqus_widget->closeWin();
 }
 
 void MainWidget::onError(QString message) {

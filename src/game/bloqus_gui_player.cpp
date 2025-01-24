@@ -145,16 +145,16 @@ namespace Bloqus
           qreal posy = 0.0;
           if (dir.x() < 0.0 && dir.y() < 0.0) {         // Bottom-right
               posx = -13.0;
-              posy = -0.25;
+              posy = -0.1;
           } else if (dir.x() < 0.0 && dir.y() > 0.0) {  // Top-right
               posx = -13.0;
-              posy = -2.5;
+              posy = -2.4;
           } else if (dir.x() > 0.0 && dir.y() < 0.0) {  // Bottom-left
               posx = 0.0;
-              posy = -0.25;
+              posy = -0.1;
           } else {                                      // Top-left
               posx = 0.0;
-              posy = -2.5;
+              posy = -2.4;
           }
           the_name->setPos(posx, posy);
       }

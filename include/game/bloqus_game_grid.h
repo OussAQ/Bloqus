@@ -177,9 +177,7 @@ namespace Bloqus
         void findAllMoves(Player_Id pid,
                           const QVector<Piece*>& pieces,
                           QVector<Computed_Move>& to) const;
-        QVector<Computed_Move> findAllMoves(
-            Player_Id pid,
-            const QVector<Piece*>& pieces) const;
+        QVector<Computed_Move> findAllMoves( Player_Id pid, const QVector<Piece*>& pieces) const;
 
         bool canPlay(Player_Id pid) const;
 
@@ -189,8 +187,7 @@ namespace Bloqus
                    const unsigned col);
 
       private:
-        QVarLengthArray<QVarLengthArray<quint32, MAX_GRID_SIZE>, MAX_GRID_SIZE>
-            squares;
+        QVarLengthArray<QVarLengthArray<quint32, MAX_GRID_SIZE>, MAX_GRID_SIZE> squares;
         unsigned actual_size;
         mutable Grid_Stats stats;
         mutable bool stats_dirty;

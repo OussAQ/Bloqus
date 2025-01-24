@@ -255,14 +255,12 @@ namespace Bloqus
                 break;
               }
             }
-            this->history.push_back(
-                QPoint(psme->col(), psme->row())+corner_square);
+            this->history.push_back(QPoint(psme->col(), psme->row())+corner_square);
+
             // signals
             emit playerMoveAccepted(*psme);
             emit currentPlayerChanged(this->current_player);
-          }
-          else
-          {
+          } else {
             emit playerMoveRejected(*psme);
           }
           psme->setAccepted(true);
@@ -314,10 +312,10 @@ namespace Bloqus
         this->the_grid = 0;
       }
 
-      for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
-        if ( this->players[ind_player] != 0 ) {
-          delete this->players[ind_player];
-          this->players[ind_player] = 0;
+      for(unsigned i = 0; i < 4; ++i) {
+        if ( this->players[i] != 0 ) {
+          delete this->players[i];
+          this->players[i] = 0;
         }
       }
     }

@@ -105,9 +105,7 @@ namespace Bloqus
 
         virtual void run()
         {
-          this->player.evaluatesMoves(this->moves,
-                                      this->index_begin,
-                                      this->nb_to_evaluate);
+          this->player.evaluatesMoves(this->moves, this->index_begin, this->nb_to_evaluate);
         }
 
       private:
@@ -159,8 +157,7 @@ namespace Bloqus
 
     Computer_Player::~Computer_Player()
     {
-      if ( thinking != 0 )
-      {
+      if ( thinking != 0 ) {
         disconnect(this->thinking,
                    SIGNAL(finished()),
                    this,
@@ -182,16 +179,13 @@ namespace Bloqus
         tmp_grid.cloneFrom(this->game()->grid());
         tmp_piece.cloneFrom(*(this->piece(cm.pieceShape())));
         cm.applyOnPiece(&tmp_piece);
-        cm.setValue(this->evaluateMove(tmp_grid,
-                                       tmp_piece,
-                                       cm));
+        cm.setValue(this->evaluateMove(tmp_grid, tmp_piece, cm));
       }
     }
 
     // =====================================================================
 
-    bool cmp_moves(const Computed_Move& m1,
-                   const Computed_Move& m2)
+    bool cmp_moves(const Computed_Move& m1, const Computed_Move& m2)
     {
       // sort in reverse order
       return m2.value() < m1.value();
