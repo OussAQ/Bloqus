@@ -220,6 +220,7 @@ namespace Bloqus
 
     const QEvent::Type Player_Suggest_Move_Event_Type =
         static_cast<QEvent::Type>(static_cast<int>(QEvent::User) + 1);
+
     class Player_Suggest_Move_Event: public QEvent, public Player_Move
     {
       public:
@@ -231,6 +232,7 @@ namespace Bloqus
 
     const QEvent::Type Request_Next_Player_Event_Type =
         static_cast<QEvent::Type>(static_cast<int>(QEvent::User) + 2);
+
     class Request_Next_Player_Event: public QEvent
     {
       public:

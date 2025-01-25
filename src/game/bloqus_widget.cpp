@@ -44,6 +44,7 @@ void BloqusWidget::newGame(unsigned int numberOfPlayers)
     _game = new Game::Game(this);
     _game->initialize(20, numberOfPlayers);
     connect(_game, &Game::Game::currentPlayerChanged, this, &BloqusWidget::onCurrentPlayerChanged);
+    connect(_game, &Game::Game::playerMoveRejected, this, &BloqusWidget::onMoveRejected);
     connect(_game, &Game::Game::gameEnds, this, &BloqusWidget::onGameEnds);
 }
 
@@ -88,7 +89,7 @@ void BloqusWidget::startGame()
     }
 
     _ui->grid_view->setup(_game);
-    this->showMaximized();
+    // this->showMaximized();
     _game->startGame();
 }
 
@@ -153,8 +154,17 @@ void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape p
 
 /********************************** Slots *************************************/
 
+void BloqusWidget::onMoveRejected(const ::Bloqus::Game::Player_Move& pm)
+{
+    emit playerMoveRejected(QString("Player %1 move rejected").arg(pm.player()));
+}
+
 void BloqusWidget::onCurrentPlayerChanged(Game::Player_Id newPID)
 {
+    if (newPID == 0) {
+        return;
+    }
+
     qDebug() << "bloquswidget: Player changed " << newPID;
     emit currentPlayerChanged(newPID);
 }
