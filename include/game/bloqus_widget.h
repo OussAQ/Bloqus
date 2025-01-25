@@ -32,6 +32,7 @@ public:
     void closeWin();
 
 public slots:
+    void onMoveRejected(const Bloqus::Game::Player_Move& pm);
     void onCurrentPlayerChanged(Bloqus::Game::Player_Id newPID);
     void onGameEnds();
 
