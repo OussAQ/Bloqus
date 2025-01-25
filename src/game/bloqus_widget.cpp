@@ -89,7 +89,7 @@ void BloqusWidget::startGame()
     }
 
     _ui->grid_view->setup(_game);
-    // this->showMaximized();
+    this->showMaximized();
     _game->startGame();
 }
 

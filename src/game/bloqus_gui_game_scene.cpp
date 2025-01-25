@@ -214,7 +214,16 @@ namespace Bloqus {
 
     void Game_Scene::gameEnds() {}
 
-    void Game_Scene::playerMoveRejected(const Game::Player_Move& pm) {}
+    void Game_Scene::playerMoveRejected(const Game::Player_Move& pm)
+    {
+        /* Added code to change player when the move is rejected */
+
+        if ( this->selected_piece != 0 ) {
+            this->selected_piece = 0;
+        }
+        Game::Request_Next_Player_Event* rnpe = new Game::Request_Next_Player_Event();
+        QCoreApplication::postEvent(this->game_game, rnpe);
+    }
 
     void Game_Scene::playerMoveAccepted(const Game::Player_Move& pm)
     {
@@ -236,14 +245,14 @@ namespace Bloqus {
 
     void Game_Scene::playerCantPlay(::Bloqus::Game::Player_Id pid)
     {
-      if ( pid == Game::No_Player ) {
+      if (pid == Game::No_Player) {
         return;
       }
 
       int player_idx = Game::playerIdToIndex(pid);
-      for(int ind_piece = 0; ind_piece < 21; ++ind_piece) {
+      for (int ind_piece = 0; ind_piece < 21; ++ind_piece) {
         Piece* gui_piece = this->gui_pieces[player_idx][ind_piece];
-        if ( gui_piece->gamePiece()->isAvailable() ) {
+        if (gui_piece->gamePiece()->isAvailable()) {
           gui_piece->disable();
           this->update(gui_piece->boundingRect());
         }
