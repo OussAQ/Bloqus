@@ -95,17 +95,21 @@ void MainWidget::onPlayerChanged(Bloqus::Game::Player_Id newPID)
         break;
     case 3:
         qDebug() << "Clara plays";
-        _bloqus_widget->playerRotatePieceClockwise(_clara, Bloqus::Game::Penta_I, 1);
-        _bloqus_widget->playerPlayMove(_clara, Bloqus::Game::Penta_I, 19, 0);
+        /* Bottom-left player applies by default a Vertical flip on its pieces */
+        _bloqus_widget->playerFlipPiece(_clara, Bloqus::Game::Penta_W, Qt::Vertical);
+        _bloqus_widget->playerPlayMove(_clara, Bloqus::Game::Penta_W, 17, 0);
         break;
     case 4:
         qDebug() << "Alain plays";
-        // The given position refers to the coordinates of the of the first square of the
-        // piece on the first row (see bloqus_game_piece.cpp)
+        /* The given position refers to the coordinates of the of the first square of the
+         * piece on the first row (see bloqus_game_piece.cpp) */
         _bloqus_widget->playerPlayMove(_alain, Bloqus::Game::Tetra_L, 2, 1);
         break;
     case 5:
         qDebug() << "Karim plays";
+        /* Top-right player applies by default a Horizontal flip on its pieces */
+        _bloqus_widget->playerFlipPiece(_karim, Bloqus::Game::Penta_F, Qt::Horizontal);
+        _bloqus_widget->playerPlayMove(_karim, Bloqus::Game::Penta_F, 2, 16);
         break;
     case 6:
         qDebug() << "Regis plays";
