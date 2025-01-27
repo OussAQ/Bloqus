@@ -6,3 +6,4 @@ CMakeCache.txt*
 CMakeFiles/*
 qtcsettings.cmake
 .qmake.stash
+bin/*
