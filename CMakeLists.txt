@@ -103,6 +103,18 @@ set(BLOQUS_SOURCES
     ${SRC_DIR}/${GAME_DIR}/mainwidget.cpp
 )
 
+set(ARENA_HEADERS
+    ${INC_DIR}/${ARENA_DIR}/arena_manager.h
+    ${BLOQUS_HEADERS} 
+)
+
+set(ARENA_SOURCES
+    ${SRC_DIR}/${ARENA_DIR}/arena_manager.cpp
+    ${SRC_DIR}/${ARENA_DIR}/main.cpp
+    ${BLOQUS_SOURCES} 
+)
+
+
 # Doomed to disappear but left for testing purposes
 set(BLOQUS_GAME_SOURCES
     ${SRC_DIR}/${GAME_DIR}/main.cpp
@@ -161,7 +173,15 @@ elseif(BUILD_BLOQUS_GAME_TESTS)
     message(NOTICE "INFO: No test for the Bloqus game to build. Nothing be done.")
 
 elseif(BUILD_BLOQUS_ARENA)
-    message(NOTICE "INFO: Bloqus Arena is not implemented yet. Nothing be done.")
+    add_executable(${ARENA_EXEC} 
+        ${ARENA_SOURCES} 
+        ${ARENA_HEADERS} 
+    )
+    target_link_libraries(${ARENA_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
+    target_include_directories(${ARENA_EXEC} PRIVATE 
+        ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${ARENA_DIR}
+    )
 
 elseif(BUILD_TOURNAMENT_MANAGER)
     message(NOTICE "INFO: Bloqus Tournament manager is not implemented yet. Nothing be done.")
