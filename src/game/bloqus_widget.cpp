@@ -99,26 +99,17 @@ void BloqusWidget::closeWin()
     this->close();
 }
 
-bool BloqusWidget::isPlayerActionValid(Game::Player_Id pid, const Game::Piece_Shape pieceShape, bool requireExternal)
-{
-    if (!_game->player(pid)->pieceAvailable(pieceShape)) {
-        emit playerMoveRejected(QString("Piece not available"));
-        return false;
-    }
-    if (!_game->player(pid)->isCurrent()) {
-        emit playerMoveRejected(QString("Not player's turn"));
-        return false;
-    }
-    if (requireExternal && !_game->player(pid)->isExternal()) {
-        emit playerMoveRejected(QString("Player cannot be controlled"));
-        return false;
-    }
-    return true;
-}
-
 void BloqusWidget::playerRotatePieceClockwise(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned int numberOfRotations)
 {
-    if (!isPlayerActionValid(pid, pieceShape, false)) return;
+    if (not _game->player(pid)->pieceAvailable(pieceShape)) {
+        emit playerActionRejected(QString("Piece not available"));
+        return;
+    }
+
+    if (not _game->player(pid)->isCurrent()) {
+        emit playerActionRejected(QString("Not player's turn"));
+        return;
+    }
 
     for (unsigned int i = 0; i < numberOfRotations; i++) {
         _game->player(pid)->piece(pieceShape)->rotate(Rotation_Direction::Rotate_Clockwise);
@@ -127,14 +118,36 @@ void BloqusWidget::playerRotatePieceClockwise(Game::Player_Id pid, const Game::P
 
 void BloqusWidget::playerFlipPiece(Game::Player_Id pid, const Game::Piece_Shape pieceShape, Qt::Orientation orientation)
 {
-    if (!isPlayerActionValid(pid, pieceShape, true)) return;
-
+    if (not _game->player(pid)->pieceAvailable(pieceShape)) {
+        emit playerActionRejected(QString("Piece not available"));
+        return;
+    }
+    if (not _game->player(pid)->isCurrent()) {
+        emit playerActionRejected(QString("Not player's turn"));
+        return;
+    }
+    if (not _game->player(pid)->isExternal()) {
+        emit playerMoveRejected(QString("Player cannot be controlled"));
+        return;
+    }
     _game->player(pid)->piece(pieceShape)->flip(orientation);
 }
 
 void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned row, unsigned col)
 {
-    if (!isPlayerActionValid(pid, pieceShape, true)) return;
+    if (not _game->player(pid)->pieceAvailable(pieceShape)) {
+        emit playerMoveRejected(QString("Piece not available"));
+        return;
+    }
+    if (not _game->player(pid)->isCurrent()) {
+        emit playerMoveRejected(QString("Not player's turn"));
+        return;
+    }
+    if (not _game->player(pid)->isExternal()) {
+        emit playerMoveRejected(QString("Player cannot be controlled"));
+        return;
+    }
+
 
     Game::External_Player* externalPlayer = dynamic_cast<Game::External_Player*>(_game->player(pid));
     externalPlayer->suggestMove(pieceShape, row, col);
