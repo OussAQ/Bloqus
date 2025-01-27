@@ -21,10 +21,12 @@ public:
 
     void displayWaitingBoard(unsigned int numberOfPlayers);
     void newGame(unsigned int numberOfPlayers);
+    Bloqus::Game::Player_Id addGenericPlayer(const QString& name, unsigned int allowed_time, bool isExternal);
     Bloqus::Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
     Bloqus::Game::Player_Id addExternalPlayer(const QString& name, unsigned int allowed_time);
     void startGame();
 
+    bool isPlayerActionValid(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, bool requireExternal);
     void playerRotatePieceClockwise(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned int numberOfRotations);
     void playerFlipPiece(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, Qt::Orientation orientation);
     void playerPlayMove(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned row, unsigned col);

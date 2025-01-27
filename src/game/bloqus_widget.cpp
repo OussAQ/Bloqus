@@ -48,33 +48,33 @@ void BloqusWidget::newGame(unsigned int numberOfPlayers)
     connect(_game, &Game::Game::gameEnds, this, &BloqusWidget::onGameEnds);
 }
 
-Game::Player_Id BloqusWidget::addPlayer(const QString& name, unsigned int allowed_time)
+Game::Player_Id BloqusWidget::addGenericPlayer(const QString& name, unsigned int allowed_time, bool isExternal)
 {
     if (_game->nbPlayers() == _playerIndexToAdd) {
-        emit errorMessage(QString("%1 players were already added")
-                              .arg(_playerIndexToAdd));
+        emit errorMessage(QString("%1 players were already added").arg(_playerIndexToAdd));
         return Game::Player_Id::No_Player;
     }
 
     Game::Player_Id pid = Game::indexToPlayerId(_playerIndexToAdd);
-    _game->createComputerPlayer(pid, name, allowed_time);
-    _playerIndexToAdd += 1;
+    if (isExternal) {
+        _game->createExternalPlayer(pid, name, allowed_time);
+    } else {
+        _game->createComputerPlayer(pid, name, allowed_time);
+    }
+    _playerIndexToAdd++;
     return pid;
+}
+
+Game::Player_Id BloqusWidget::addPlayer(const QString& name, unsigned int allowed_time)
+{
+    return addGenericPlayer(name, allowed_time, false);
 }
 
 Game::Player_Id BloqusWidget::addExternalPlayer(const QString& name, unsigned int allowed_time)
 {
-    if (_game->nbPlayers() == _playerIndexToAdd) {
-        emit errorMessage(QString("%1 players were already added")
-                              .arg(_playerIndexToAdd));
-        return Game::Player_Id::No_Player;
-    }
-
-    Game::Player_Id pid = Game::indexToPlayerId(_playerIndexToAdd);
-    _game->createExternalPlayer(pid, name, allowed_time);
-    _playerIndexToAdd += 1;
-    return pid;
+    return addGenericPlayer(name, allowed_time, true);
 }
+
 
 void BloqusWidget::startGame()
 {
@@ -99,56 +99,44 @@ void BloqusWidget::closeWin()
     this->close();
 }
 
+bool BloqusWidget::isPlayerActionValid(Game::Player_Id pid, const Game::Piece_Shape pieceShape, bool requireExternal)
+{
+    if (!_game->player(pid)->pieceAvailable(pieceShape)) {
+        emit playerMoveRejected(QString("Piece not available"));
+        return false;
+    }
+    if (!_game->player(pid)->isCurrent()) {
+        emit playerMoveRejected(QString("Not player's turn"));
+        return false;
+    }
+    if (requireExternal && !_game->player(pid)->isExternal()) {
+        emit playerMoveRejected(QString("Player cannot be controlled"));
+        return false;
+    }
+    return true;
+}
+
 void BloqusWidget::playerRotatePieceClockwise(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned int numberOfRotations)
 {
-    if (not _game->player(pid)->pieceAvailable(pieceShape)) {
-        emit playerActionRejected(QString("Piece not available"));
-        return;
-    }
-    if (not _game->player(pid)->isCurrent()) {
-        emit playerActionRejected(QString("Not player's turn"));
-        return;
-    }
+    if (!isPlayerActionValid(pid, pieceShape, false)) return;
 
-    for (int i = 0; i < numberOfRotations; i++) {
+    for (unsigned int i = 0; i < numberOfRotations; i++) {
         _game->player(pid)->piece(pieceShape)->rotate(Rotation_Direction::Rotate_Clockwise);
     }
 }
 
 void BloqusWidget::playerFlipPiece(Game::Player_Id pid, const Game::Piece_Shape pieceShape, Qt::Orientation orientation)
 {
-    if (not _game->player(pid)->pieceAvailable(pieceShape)) {
-        emit playerActionRejected(QString("Piece not available"));
-        return;
-    }
-    if (not _game->player(pid)->isCurrent()) {
-        emit playerActionRejected(QString("Not player's turn"));
-        return;
-    }
-    if (not _game->player(pid)->isExternal()) {
-        emit playerMoveRejected(QString("Player cannot be controlled"));
-        return;
-    }
+    if (!isPlayerActionValid(pid, pieceShape, true)) return;
 
     _game->player(pid)->piece(pieceShape)->flip(orientation);
 }
 
 void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned row, unsigned col)
 {
-    if (not _game->player(pid)->pieceAvailable(pieceShape)) {
-        emit playerMoveRejected(QString("Piece not available"));
-        return;
-    }
-    if (not _game->player(pid)->isCurrent()) {
-        emit playerMoveRejected(QString("Not player's turn"));
-        return;
-    }
-    if (not _game->player(pid)->isExternal()) {
-        emit playerMoveRejected(QString("Player cannot be controlled"));
-        return;
-    }
+    if (!isPlayerActionValid(pid, pieceShape, true)) return;
 
-    Game::External_Player *externalPlayer = dynamic_cast<Game::External_Player*>(_game->player(pid));
+    Game::External_Player* externalPlayer = dynamic_cast<Game::External_Player*>(_game->player(pid));
     externalPlayer->suggestMove(pieceShape, row, col);
 }
 
