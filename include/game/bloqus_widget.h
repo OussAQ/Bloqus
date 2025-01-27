@@ -21,8 +21,7 @@ public:
 
     void displayWaitingBoard(unsigned int numberOfPlayers);
     void newGame(unsigned int numberOfPlayers);
-    Bloqus::Game::Player_Id addGenericPlayer(const QString& name, unsigned int allowed_time, bool isExternal);
-    Bloqus::Game::Player_Id addPlayer(const QString& name, unsigned int allowed_time);
+    Bloqus::Game::Player_Id addComputerPlayer(const QString& name, unsigned int allowed_time);
     Bloqus::Game::Player_Id addExternalPlayer(const QString& name, unsigned int allowed_time);
     void startGame();
 
@@ -31,7 +30,7 @@ public:
     void playerPlayMove(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned row, unsigned col);
     unsigned int getPoints(Bloqus::Game::Player_Id pid);
 
-    void closeWin();
+    void closeWidget();
 
 public slots:
     void onMoveRejected(const Bloqus::Game::Player_Move& pm);
@@ -46,9 +45,11 @@ signals:
     void gameEnds();
 
 private:
+    Bloqus::Game::Player_Id addGenericPlayer(const QString& name, unsigned int allowed_time, bool isExternal);
+    bool checkPlayerAction(Bloqus::Game::Player_Id pid, Bloqus::Game::Piece_Shape pieceShape);
+
     Ui::BloqusWidget* _ui;
     Bloqus::Game::Game* _game;
-
     unsigned int _playerIndexToAdd;
     QString _errorMessage;
 };
