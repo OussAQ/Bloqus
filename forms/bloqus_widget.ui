@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>BloqusWidget</class>
+ <widget class="QWidget" name="BloqusWidget">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>516</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string notr="true">Bloqus</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="Bloqus::Gui::Game_View" name="grid_view"/>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>Bloqus::Gui::Game_View</class>
+   <extends>QGraphicsView</extends>
+   <header>bloqus_gui_game_view.h</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

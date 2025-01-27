@@ -169,8 +169,7 @@ namespace Bloqus
 
     QPoint rightHandCorner(Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case North_West_Player:
           return QPoint(0, 20);
           break;
@@ -192,8 +191,7 @@ namespace Bloqus
 
     QPoint playerDirection(Player_Id pid)
     {
-      switch ( pid )
-      {
+      switch ( pid ) {
         case North_West_Player:
           return QPoint(1, 1);
           break;
@@ -247,9 +245,7 @@ namespace Bloqus
            (idx > pieceShapeToIndex(Last_Piece_Shape)) )
       {
         return No_Shape;
-      }
-      else
-      {
+      } else {
         return static_cast<Piece_Shape>(static_cast<int>(First_Piece_Shape) + idx);
       }
     }
@@ -346,8 +342,7 @@ namespace Bloqus
       the_col(-1),
       is_valid(false),
       move_feedback("")
-    {
-    }
+    {}
 
     // =====================================================================
 
@@ -361,8 +356,7 @@ namespace Bloqus
       the_col(col),
       is_valid(false),
       move_feedback("")
-    {
-    }
+    {}
 
     // =====================================================================
 
@@ -427,8 +421,7 @@ namespace Bloqus
         with_flip(false),
         nb_rotations(0),
         val(-std::numeric_limits<double>::max())
-    {
-    }
+    {}
 
     // =====================================================================
 
@@ -477,16 +470,13 @@ namespace Bloqus
 
     void Computed_Move::applyOnPiece(Piece* p) const
     {
-      if ( p == 0 )
-      {
+      if ( p == 0 ) {
         return;
       }
-      if ( this->withHorizontalFlip() )
-      {
+      if ( this->withHorizontalFlip() ) {
         p->flip(Qt::Horizontal);
       }
-      for(unsigned rot = 0; rot < this->nbTrigoRotations(); ++rot)
-      {
+      for(unsigned rot = 0; rot < this->nbTrigoRotations(); ++rot) {
         p->rotate(Rotate_Trigo);
       }
     }
@@ -499,15 +489,13 @@ namespace Bloqus
                                                          int col):
       QEvent(Player_Suggest_Move_Event_Type),
       Player_Move(pid, ps, row, col)
-    {
-    }
+    {}
 
     // =====================================================================
 
     Request_Next_Player_Event::Request_Next_Player_Event():
         QEvent(Request_Next_Player_Event_Type)
-    {
-    }
+    {}
 
   } // namespace Game
 } // namespace Bloqus

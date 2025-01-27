@@ -80,7 +80,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QMessageBox>
 #include <QGraphicsView>
 
-#include "bloqus.h"
 #include "bloqus_gui_game_scene.h"
 #include "bloqus_gui.h"
 #include "bloqus_game_game.h"
@@ -92,10 +91,9 @@ knowledge of the CeCIL license and that you accept its terms.
 #include "bloqus_gui_grid_square.h"
 #include "bloqus_gui_player.h"
 
-namespace Bloqus
-{
-  namespace Gui
-  {
+namespace Bloqus {
+  namespace Gui {
+
     Game_Scene::Game_Scene(QObject* parent):
         QGraphicsScene(parent),
         gui_grid(0),
@@ -109,43 +107,34 @@ namespace Bloqus
           this->gui_players[3] = 0;
     }
 
-    // =====================================================================
-
     void Game_Scene::setup(Game::Game* g)
     {
       this->game_game = g;
       this->clear();
       this->gui_grid = 0;
-      if ( this->game() != 0 )
-      {
+      if (this->game() != 0) {
         // creating the grid
         this->gui_grid = new Grid(0);
         this->gui_grid->setup(this->game());
         this->addItem(this->gui_grid);
         this->gui_grid->setZValue(0.0);
-        for(unsigned ind_player = 0;
-            ind_player < this->game()->nbPlayers();
-            ++ind_player)
-        {
+        for (unsigned ind_player = 0; ind_player < this->game()->nbPlayers(); ++ind_player) {
           Game::Player_Id pid = Game::indexToPlayerId(ind_player);
           Game::Player* player = this->game()->player(pid);
           QPointF player_dir = Defaults::playerDirection(pid);
           QPointF player_loc = Defaults::initialLocation(pid);
+
           // creating the players pieces
-          for(int ind_piece = 0; ind_piece < 21; ++ind_piece)
-          {
+          for (int ind_piece = 0; ind_piece < 21; ++ind_piece) {
             Game::Piece_Shape ps = Game::indexToPieceShape(ind_piece);
             Game::Piece* piece = player->piece(ps);
             QPointF piece_loc = Defaults::initialLocation(ps);
-            if ( player_dir.x() < 0 )
-            {
+            if (player_dir.x() < 0) {
               piece->flip(Qt::Horizontal);
               piece_loc.rx() *= player_dir.x();
               piece_loc.rx() -= piece->nbCols();
-
             }
-            if ( player_dir.y() < 0 )
-            {
+            if ( player_dir.y() < 0 ) {
               piece->flip(Qt::Vertical);
               piece_loc.ry() *= player_dir.y();
               piece_loc.ry() -= piece->nbRows();
@@ -158,6 +147,7 @@ namespace Bloqus
             gui_piece->storeDefault();
             this->addItem(gui_piece);
           }
+
           // creating the GUI players
           Player* p = new Player(0);
           p->setup(player);
@@ -191,54 +181,28 @@ namespace Bloqus
       }
     } // Game_Scene::setup
 
-    // =====================================================================
-
     Game::Game* Game_Scene::game() const
     {
       return this->game_game;
     }
 
-    // =====================================================================
-
-    void Game_Scene::setNamesOnSides(bool nos)
-    {
-      for(unsigned ind_player = 0;
-          ind_player < this->game()->nbPlayers();
-          ++ind_player)
-      {
-        this->gui_players[ind_player]->setNameOnSide(nos);
-      }
-    }
-
-    // =====================================================================
-
     void Game_Scene::setHighlightHovered(bool s)
     {
-      if ( s )
-      {
-        for(unsigned ind_player = 0; ind_player < 4; ++ind_player)
-        {
-          for(unsigned ind_piece = 0; ind_piece < 21; ++ind_piece)
-          {
+      if ( s ) {
+        for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
+          for(unsigned ind_piece = 0; ind_piece < 21; ++ind_piece) {
             Piece* p = this->gui_pieces[ind_player][ind_piece];
-            if ( p != 0 )
-            {
+            if ( p != 0 ) {
               p->setAcceptHoverEvents(true);
             }
           }
         }
-      }
-      else
-      {
-        for(unsigned ind_player = 0; ind_player < 4; ++ind_player)
-        {
-          for(unsigned ind_piece = 0; ind_piece < 21; ++ind_piece)
-          {
+      } else {
+        for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
+          for(unsigned ind_piece = 0; ind_piece < 21; ++ind_piece) {
             Piece* p = this->gui_pieces[ind_player][ind_piece];
-            if ( p != 0 )
-            {
-              if ( p->isHovered() )
-              {
+            if ( p != 0 ) {
+              if ( p->isHovered() ) {
                 p->setHovered(false);
               }
               p->setAcceptHoverEvents(false);
@@ -248,36 +212,18 @@ namespace Bloqus
       }
     }
 
-    // =====================================================================
-
-    void Game_Scene::mouseMoveEvent(QGraphicsSceneMouseEvent* qgsme)
-    {
-      if ( this->selected_piece != 0 )
-      {
-        this->selected_piece->setPos(
-            this->computePiecePos(this->selected_piece,
-                                  qgsme->scenePos()));
-        qgsme->accept();
-      }
-      if ( not qgsme->isAccepted() )
-      {
-        QGraphicsScene::mouseMoveEvent(qgsme);
-      }
-    } // Game_Scene::mouseMoveEvent
-
-    // =====================================================================
-
-    void Game_Scene::gameEnds()
-    {
-    } // Game_Scene::gameEnds
-
-    // =====================================================================
+    void Game_Scene::gameEnds() {}
 
     void Game_Scene::playerMoveRejected(const Game::Player_Move& pm)
     {
-    } // Game_Scene::playerMoveRejected
+        /* Added code to change player when the move is rejected */
 
-    // =====================================================================
+        if ( this->selected_piece != 0 ) {
+            this->selected_piece = 0;
+        }
+        Game::Request_Next_Player_Event* rnpe = new Game::Request_Next_Player_Event();
+        QCoreApplication::postEvent(this->game_game, rnpe);
+    }
 
     void Game_Scene::playerMoveAccepted(const Game::Player_Move& pm)
     {
@@ -297,25 +243,21 @@ namespace Bloqus
       QCoreApplication::postEvent(this->game_game, rnpe);
     }
 
-    // =====================================================================
-
     void Game_Scene::playerCantPlay(::Bloqus::Game::Player_Id pid)
     {
-      if ( pid == Game::No_Player ) {
+      if (pid == Game::No_Player) {
         return;
       }
 
       int player_idx = Game::playerIdToIndex(pid);
-      for(int ind_piece = 0; ind_piece < 21; ++ind_piece) {
+      for (int ind_piece = 0; ind_piece < 21; ++ind_piece) {
         Piece* gui_piece = this->gui_pieces[player_idx][ind_piece];
-        if ( gui_piece->gamePiece()->isAvailable() ) {
+        if (gui_piece->gamePiece()->isAvailable()) {
           gui_piece->disable();
           this->update(gui_piece->boundingRect());
         }
       }
     }
-
-    // =====================================================================
 
     void Game_Scene::currentPlayerChanged(::Bloqus::Game::Player_Id pid)
     {
@@ -323,17 +265,7 @@ namespace Bloqus
       this->update(0.0, 0.0, 20.0, 20.0);
     }
 
-    // =====================================================================
-
-    void Game_Scene::selectPiece(const QPointF& scene_pos)
-    {
-      // QGraphicsItem* item = this->itemAt(scene_pos);
-      // if ( item != 0 )
-      // {
-      // }
-    }
-
-    // =====================================================================
+    void Game_Scene::selectPiece(const QPointF& scene_pos) {}
 
     void Game_Scene::placePiece(const QPointF& /*scene_pos*/)
     {
@@ -349,14 +281,12 @@ namespace Bloqus
         if ( square == 0 ){
           this->selected_piece->restoreDefault();
         }
-      }else {
+      } else {
         this->selected_piece->setAllowTransform(false);
         this->selected_piece->restoreDefault();
         this->selected_piece = 0;
       }
     }
-
-    // =====================================================================
 
     QPointF Game_Scene::computePiecePos(Piece* p,
                                         const QPointF& center)
@@ -375,67 +305,6 @@ namespace Bloqus
       pos.ry() = std::max(pos.y(), good_rect.top());
       pos.ry() = std::min(pos.y(), good_rect.bottom());
       return pos;
-    }
-
-    // =====================================================================
-
-    void Game_Scene::mousePressEvent(QGraphicsSceneMouseEvent* qgsme)
-    {
-      if ( qgsme->button() == Qt::LeftButton ) {
-        if ( this->selected_piece == 0 ) {
-          this->selectPiece(qgsme->scenePos());
-          if ( this->selected_piece != 0 ) {
-            qgsme->accept();
-          }
-        } else {
-          this->placePiece(qgsme->scenePos());
-          qgsme->accept();
-        }
-      }
-      else if ( qgsme->button() == Qt::RightButton ) {
-        if ( this->selected_piece != 0 ) {
-          if ( this->selected_piece->allowTransform() ) {
-            if ( this->selected_piece->gamePiece() != 0 ) {
-              this->selected_piece->setPos(10.0, 10.0);
-              this->selected_piece->gamePiece()->flip(Qt::Horizontal);
-              this->selected_piece->updateImage();
-              this->selected_piece->setPos(
-                  this->computePiecePos(this->selected_piece,
-                                        qgsme->scenePos()));
-              qgsme->accept();
-            }
-          }
-        }
-      }
-      if ( not qgsme->isAccepted() ) {
-        QGraphicsScene::mousePressEvent(qgsme);
-      }
-    }
-
-    // =====================================================================
-
-    void Game_Scene::wheelEvent(QGraphicsSceneWheelEvent* qgswe)
-    {
-      if ( this->selected_piece != 0 ) {
-        if ( this->selected_piece->allowTransform() ) {
-          if ( this->selected_piece->gamePiece() != 0 ) {
-            this->selected_piece->setPos(10.0, 10.0);
-            if ( qgswe->delta() < 0 ) {
-              this->selected_piece->gamePiece()->rotate(Rotate_Clockwise);
-            } else {
-              this->selected_piece->gamePiece()->rotate(Rotate_Trigo);
-            }
-            this->selected_piece->updateImage();
-            this->selected_piece->setPos(
-                        this->computePiecePos(this->selected_piece,
-                                      qgswe->scenePos()));
-            qgswe->accept();
-          }
-        }
-      }
-      if ( not qgswe->isAccepted() ){
-        QGraphicsScene::wheelEvent(qgswe);
-      }
     }
 
   } // namespace Gui

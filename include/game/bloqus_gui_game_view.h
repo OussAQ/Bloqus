@@ -75,18 +75,16 @@ knowledge of the CeCIL license and that you accept its terms.
 
 #include <QGraphicsView>
 
-namespace Bloqus
-{
-  namespace Game
-  {
+namespace Bloqus {
+
+  namespace Game {
     class Game;
   } // namespace Game
 
-  namespace Gui
-  {
-    class Game_View: public QGraphicsView
-    {
+  namespace Gui {
+    class Game_View: public QGraphicsView {
       Q_OBJECT
+
       public:
         Game_View(QWidget* parent = 0);
 

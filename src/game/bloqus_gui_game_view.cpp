@@ -73,7 +73,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QtDebug>
 #include <QResizeEvent>
 
-#include "bloqus.h"
 #include "bloqus_gui.h"
 #include "bloqus_gui_game_view.h"
 #include "bloqus_gui_game_scene.h"
@@ -87,13 +86,6 @@ namespace Bloqus
         game_game(0)
     {
       this->setStyleSheet(Defaults::gameViewStyleSheet());
-
-        /* COMMENTED FOR QT6 (QPainter::HighQualityAntialiasing is obsolete)
-         *
-        this->setRenderHints(QPainter::HighQualityAntialiasing bitor
-                             QPainter::SmoothPixmapTransform bitor
-                             QPainter::TextAntialiasing bitor
-                             QPainter::Antialiasing);*/
 
       this->setRenderHints(QPainter::SmoothPixmapTransform bitor
                            QPainter::TextAntialiasing bitor
@@ -120,13 +112,6 @@ namespace Bloqus
     {
       QGraphicsView::resizeEvent(qre);
       Game_Scene* sc = dynamic_cast<Game_Scene*>(this->scene());
-      if ( sc != 0 ) {
-        if ( qre->size().width() <= (qre->size().height()+100) ) {
-          sc->setNamesOnSides(false);
-        } else {
-          sc->setNamesOnSides(true);
-        }
-      }
       this->scene()->setSceneRect(this->scene()->itemsBoundingRect());
       QRectF r = this->scene()->sceneRect();
       r.moveTopLeft(QPointF(-0.5, -0.5));

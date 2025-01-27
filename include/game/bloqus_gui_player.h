@@ -103,7 +103,6 @@ namespace Bloqus
 
         void setup(Game::Player* p);
         Game::Player* player() const;
-        void setNameOnSide(bool nos);
 
       public slots:
         void playerPointsChanged();

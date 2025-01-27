@@ -74,11 +74,11 @@ knowledge of the CeCIL license and that you accept its terms.
 
 #include <QtDebug>
 
-#include "bloqus.h"
 #include "bloqus_game_game.h"
 #include "bloqus_game_player.h"
 #include "bloqus_game_grid.h"
 #include "bloqus_game_piece.h"
+#include "bloqus_game_external_player.h"
 
 #include "bloqus_game_computer_player_strength_2.h"
 
@@ -98,14 +98,25 @@ namespace Bloqus
       std::fill(this->players, this->players+4, (Player*)0);
     }
 
-    // =====================================================================
-
     Game::~Game()
     {
       this->clear();
     }
 
-    // =====================================================================
+    Player* Game::createExternalPlayer(Player_Id pid,
+                                       const QString& pseudo,
+                                       const unsigned max_time)
+    {
+        int idx = playerIdToIndex(pid);
+        if (this->players[idx] != 0) {
+            delete this->players[idx];
+            this->players[idx] = 0;
+        }
+        this->players[idx] = new External_Player(this);
+        this->can_play[idx] = true;
+        this->players[idx]->initialize(this, pid, pseudo, max_time);
+        return this->players[idx];
+    }
 
     Player* Game::createComputerPlayer(Player_Id pid,
                                        const QString& pseudo,
@@ -123,8 +134,6 @@ namespace Bloqus
       return this->players[idx];
     }
 
-    // =====================================================================
-
     void Game::initialize(const unsigned grid_sz,
                           const unsigned nb_plyrs)
     {
@@ -136,73 +145,52 @@ namespace Bloqus
       this->current_player = No_Player;
     }
 
-    // =====================================================================
-
     const Grid& Game::grid() const
     {
       return *(this->the_grid);
     }
-
-    // =====================================================================
 
     unsigned Game::nbPlayers() const
     {
       return this->nb_players;
     }
 
-    // =====================================================================
-
     Player* Game::player(Player_Id pid) const
     {
       int index = playerIdToIndex(pid);
-      if ( (index < 0) or (index > 3) )
-      {
+      if ( (index < 0) or (index > 3) ) {
         return 0;
-      }
-      else
-      {
+      } else {
         return this->players[index];
       }
     }
 
-    // =====================================================================
-
     bool Game::canPlay(Player_Id pid) const
     {
       Player* pl = this->player(pid);
-      if ( pl == 0 )
-      {
+      if ( pl == 0 ) {
         return false;
       }
       int idx = playerIdToIndex(pid);
       bool newly_cant_play = false;
-      if ( this->can_play[idx] )
-      {
-        if ( pl->remainingTime() == 0 )
-        {
+      if ( this->can_play[idx] ) {
+        if ( pl->remainingTime() == 0 ) {
           this->can_play[idx] = false;
-        }
-        else
-        {
+        } else {
           this->can_play[idx] = this->the_grid->canPlay(pid);
         }
         newly_cant_play = (not this->can_play[idx]);
       }
-      if ( newly_cant_play )
-      {
+      if ( newly_cant_play ) {
         emit playerCantPlay(pid);
       }
       return this->can_play[idx];
     }
 
-    // =====================================================================
-
     Player_Id Game::currentPlayer() const
     {
       return this->current_player;
     }
-
-    // =====================================================================
 
     void Game::startGame()
     {
@@ -210,21 +198,15 @@ namespace Bloqus
       this->has_been_stopped = false;
       this->current_player = First_Player;
       Player* pl = this->player(this->current_player);
-      if ( pl != 0 )
-      {
+      if ( pl != 0 ) {
         pl->setCurrent(true);
       }
       emit currentPlayerChanged(this->current_player);
-    } // Game::startGame
-
-    // =====================================================================
+    }
 
     void Game::stopGame()
     {
-      for(unsigned ind_player = 0;
-          ind_player < 4;
-          ++ind_player)
-      {
+      for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
         this->players[ind_player]->stop();
       }
       this->game_running = false;
@@ -233,120 +215,107 @@ namespace Bloqus
       emit gameStopped();
     }
 
-    // =====================================================================
+    /**********************************************************************/
 
     const QVector<QPoint>& Game::movesHistory() const
     {
       return this->history;
     }
 
-    // =====================================================================
+    /**********************************************************************/
 
     void Game::customEvent(QEvent* qe)
     {
-      if ( qe->type() == Player_Suggest_Move_Event_Type )
-      {
-        Player_Suggest_Move_Event* psme =
-            dynamic_cast<Player_Suggest_Move_Event*>(qe);
-        if ( psme != 0 )
-        {
-          this->the_grid->checkPlayerMove(*psme);
-          if ( psme->isValid() )
-          {
-            Player* move_player = this->player(psme->player());
-            Piece* move_piece = move_player->piece(psme->pieceShape());
-            this->the_grid->place(move_player->id(),
-                                  move_piece,
-                                  psme->row(),
-                                  psme->col());
-            move_player->playPiece(move_piece->pieceShape());
-            this->prev_current_player = this->current_player;
-            this->current_player = No_Player;
-            move_player->setCurrent(false);
-            // history record a filled square
-            QPoint corner_square;
-            const int diag = std::min(move_piece->nbCols(),
-                                      move_piece->nbRows());
-            for(int k = 0; k < diag; ++k)
-            {
-              corner_square.rx() = k;
-              corner_square.ry() = k;
-              if ( move_piece->squareFilled(corner_square) )
-              {
-                break;
-              }
-            }
-            this->history.push_back(
-                QPoint(psme->col(), psme->row())+corner_square);
-            // signals
-            emit playerMoveAccepted(*psme);
-            emit currentPlayerChanged(this->current_player);
-          }
-          else
-          {
-            emit playerMoveRejected(*psme);
-          }
-          psme->setAccepted(true);
-        }
-      }
-      else if ( qe->type() == Request_Next_Player_Event_Type )
-      {
-        Player* pl = this->player(this->current_player);
-        if ( pl != 0 )
-        {
-          pl->setCurrent(false);
-        }
-        int player_idx = playerIdToIndex(this->prev_current_player);
-        if ( player_idx < 0 )
-        {
-          player_idx = 0;
-        }
-        else
-        {
-          player_idx = (player_idx+1) % 4;
-        }
-        int nb_tries = 0;
-        while ( (nb_tries < 4) and
-                (not this->canPlay(indexToPlayerId(player_idx))) )
-        {
-          player_idx = (player_idx+1) % 4;
-          ++nb_tries;
-        }
-        if ( nb_tries >= 4 )
-        {
-          this->current_player = No_Player;
-          emit gameEnds();
-        }
-        else
-        {
-          this->current_player = indexToPlayerId(player_idx);
-          pl = this->player(this->current_player);
-          pl->setCurrent(true);
-          emit currentPlayerChanged(this->current_player);
-        }
-        qe->setAccepted(true);
-      }
-      if ( not qe->isAccepted() )
-      {
-        QObject::customEvent(qe);
-      }
-    } // Game::customEvent
+        if (qe->type() == Player_Suggest_Move_Event_Type) {
+            Player_Suggest_Move_Event* psme = dynamic_cast<Player_Suggest_Move_Event*>(qe);
 
-    // =====================================================================
+            if (psme != 0) {
+                this->the_grid->checkPlayerMove(*psme);
+                Player* move_player = this->player(psme->player());
+                Piece* move_piece = move_player->piece(psme->pieceShape());
+                bool is_psme_valid = false;
+
+                if (psme->isValid()) {
+                    is_psme_valid = true;
+                    this->the_grid->place(move_player->id(), move_piece, psme->row(), psme->col());
+                    move_player->playPiece(move_piece->pieceShape());
+
+                    /* /!\ History might be broken now that skipping player is possible (if the move
+                     * is rejected, the game changes player anyway */
+                    // history record a filled square
+                    QPoint corner_square;
+                    const int diag = std::min(move_piece->nbCols(), move_piece->nbRows());
+                    for (int k = 0; k < diag; ++k) {
+                        corner_square.rx() = k;
+                        corner_square.ry() = k;
+                        if ( move_piece->squareFilled(corner_square) ) {
+                            break;
+                        }
+                    }
+                    this->history.push_back(QPoint(psme->col(), psme->row())+corner_square);
+                }
+
+                this->prev_current_player = this->current_player;
+                this->current_player = No_Player;
+                move_player->setCurrent(false);
+
+                // Send signals once the work is done
+                if (is_psme_valid) {
+                    emit playerMoveAccepted(*psme);
+                } else {
+                    emit playerMoveRejected(*psme);
+                }
+                emit currentPlayerChanged(this->current_player);
+                psme->setAccepted(true);
+            }
+        } else if (qe->type() == Request_Next_Player_Event_Type) {
+            Player* pl = this->player(this->current_player);
+
+            if (pl != 0) {
+                pl->setCurrent(false);
+            }
+
+            int player_idx = playerIdToIndex(this->prev_current_player);
+            if (player_idx < 0) {
+                player_idx = 0;
+            } else {
+                player_idx = (player_idx+1) % 4;
+            }
+
+            int nb_tries = 0;
+            while ((nb_tries < 4) and (not this->canPlay(indexToPlayerId(player_idx)))) {
+                player_idx = (player_idx+1) % 4;
+                ++nb_tries;
+            }
+
+            if (nb_tries >= 4) {
+                this->current_player = No_Player;
+                emit gameEnds();
+            } else {
+                this->current_player = indexToPlayerId(player_idx);
+                pl = this->player(this->current_player);
+                pl->setCurrent(true);
+                emit currentPlayerChanged(this->current_player);
+            }
+            qe->setAccepted(true);
+        }
+
+        if ( not qe->isAccepted() ) {
+            QObject::customEvent(qe);
+        }
+    } // Game::customEvent
 
     void Game::clear()
     {
-      if ( this->the_grid != 0 )
-      {
+      if ( this->the_grid != 0 ) {
         delete this->the_grid;
         this->the_grid = 0;
       }
-      for(unsigned ind_player = 0; ind_player < 4; ++ind_player)
-      {
-        if ( this->players[ind_player] != 0 )
-        {
-          delete this->players[ind_player];
-          this->players[ind_player] = 0;
+
+      for(unsigned i = 0; i < 4; ++i) {
+        if ( this->players[i] != 0 ) {
+          delete this->players[i];
+          this->players[i] = 0;
         }
       }
     }

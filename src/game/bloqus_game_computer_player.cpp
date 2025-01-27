@@ -70,7 +70,6 @@ The fact that you are presently reading this means that you have had
 knowledge of the CeCIL license and that you accept its terms.
 */
 
-#include <limits>
 #include <algorithm>
 
 #include <QCoreApplication>
@@ -100,14 +99,11 @@ namespace Bloqus
           moves(mvs),
           index_begin(idx_begin),
           nb_to_evaluate(nb)
-        {
-        }
+        {}
 
         virtual void run()
         {
-          this->player.evaluatesMoves(this->moves,
-                                      this->index_begin,
-                                      this->nb_to_evaluate);
+          this->player.evaluatesMoves(this->moves, this->index_begin, this->nb_to_evaluate);
         }
 
       private:
@@ -117,50 +113,39 @@ namespace Bloqus
         int nb_to_evaluate;
     }; // class Move_Evaluator
 
-    // =====================================================================
+    /************************** Thinking Thread *******************************/
 
     Thinking_Thread::Thinking_Thread(QObject* parent):
         QThread(parent),
         player(0),
         found_move(No_Player, No_Shape, -1, -1, false, 0)
-    {
-    }
-
-    // =====================================================================
+    {}
 
     void Thinking_Thread::setup(Computer_Player* pl)
     {
       this->player = pl;
     }
 
-    // =====================================================================
-
     const Computed_Move& Thinking_Thread::foundMove() const
     {
       return this->found_move;
     }
-
-    // =====================================================================
 
     void Thinking_Thread::run()
     {
       found_move = player->findMove();
     }
 
-    // =====================================================================
+    /************************** Computer Player *******************************/
 
     Computer_Player::Computer_Player(QObject* parent):
         Player(parent),
         thinking(0)
-    {
-    }
-
-    // =====================================================================
+    {}
 
     Computer_Player::~Computer_Player()
     {
-      if ( thinking != 0 )
-      {
+      if ( thinking != 0 ) {
         disconnect(this->thinking,
                    SIGNAL(finished()),
                    this,
@@ -169,7 +154,10 @@ namespace Bloqus
       }
     }
 
-    // =====================================================================
+    bool Computer_Player::isExternal() const
+    {
+        return false;
+    }
 
     void Computer_Player::evaluatesMoves(QVector<Computed_Move>& moves,
                                          const int ind_first,
@@ -182,20 +170,19 @@ namespace Bloqus
         tmp_grid.cloneFrom(this->game()->grid());
         tmp_piece.cloneFrom(*(this->piece(cm.pieceShape())));
         cm.applyOnPiece(&tmp_piece);
-        cm.setValue(this->evaluateMove(tmp_grid,
-                                       tmp_piece,
-                                       cm));
+        cm.setValue(this->evaluateMove(tmp_grid, tmp_piece, cm));
       }
     }
 
     // =====================================================================
 
-    bool cmp_moves(const Computed_Move& m1,
-                   const Computed_Move& m2)
+    bool cmp_moves(const Computed_Move& m1, const Computed_Move& m2)
     {
       // sort in reverse order
       return m2.value() < m1.value();
     }
+
+    // =====================================================================
 
     void Computer_Player::evaluatesAndSortMoves(QVector<Computed_Move>& moves)
     {
@@ -221,8 +208,6 @@ namespace Bloqus
       std::sort(moves.begin(), moves.end(), cmp_moves);
     }
 
-    // =====================================================================
-
     void Computer_Player::setCurrent(bool c)
     {
       Player::setCurrent(c);
@@ -237,8 +222,6 @@ namespace Bloqus
         this->thinking->start();
       }
     }
-
-    // =====================================================================
 
     void Computer_Player::stop()
     {
@@ -255,8 +238,6 @@ namespace Bloqus
         this->thinking = 0;
       }
     }
-
-    // =====================================================================
 
     void Computer_Player::thinkingDone()
     {

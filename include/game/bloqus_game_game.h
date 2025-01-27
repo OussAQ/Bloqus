@@ -93,12 +93,9 @@ namespace Bloqus
         explicit Game(QObject* parent = 0);
         virtual ~Game();
 
-        void initialize(const unsigned grid_sz,
-                        const unsigned nb_plyrs);
-
-        Player* createComputerPlayer(Player_Id,
-                                     const QString& pseudo,
-                                     const unsigned max_time = 300);
+        void initialize(const unsigned grid_sz, const unsigned nb_plyrs);
+        Player* createExternalPlayer(Player_Id pid, const QString& pseudo, const unsigned max_time = 300);
+        Player* createComputerPlayer(Player_Id, const QString& pseudo, const unsigned max_time = 300);
 
         const Grid& grid() const;
         unsigned nbPlayers() const;

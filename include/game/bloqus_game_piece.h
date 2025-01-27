@@ -92,9 +92,7 @@ namespace Bloqus
       Q_OBJECT
       public:
         explicit Piece(QObject* parent = 0);
-        Piece(QObject* parent,
-              Piece_Shape ps,
-              const char* m);
+        Piece(QObject* parent, Piece_Shape ps, const char* m);
 
         void cloneFrom(const Piece& other);
         Piece_Shape pieceShape() const;
@@ -102,13 +100,11 @@ namespace Bloqus
         int nbRows() const;
         int nbCols() const;
         unsigned value() const;
-        bool contains(int row,
-                      int col) const;
+        bool contains(int row, int col) const;
         bool contains(const QPoint& p) const;
         bool squareFilled(int pos) const;
         bool squareFilled(const QPoint& p) const;
-        bool squareFilled(int row,
-                          int col) const;
+        bool squareFilled(int row, int col) const;
         void getSquares(QVector<QPoint>& filled,
                         QVector<QPoint>& adjacent,
                         QVector<QPoint>& corners) const;
@@ -123,8 +119,7 @@ namespace Bloqus
         bool isAvailable() const;
         void setAvailable(bool v);
 
-        static Piece* generate(QObject* parent,
-                               Piece_Shape ps);
+        static Piece* generate(QObject* parent, Piece_Shape ps);
 
       private:
         Piece_Shape shape;
