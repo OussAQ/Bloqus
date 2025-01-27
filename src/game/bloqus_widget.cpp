@@ -152,6 +152,11 @@ void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape p
     externalPlayer->suggestMove(pieceShape, row, col);
 }
 
+unsigned int BloqusWidget::getPoints(Game::Player_Id pid)
+{
+    return _game->player(pid)->points();
+}
+
 /********************************** Slots *************************************/
 
 void BloqusWidget::onMoveRejected(const ::Bloqus::Game::Player_Move& pm)

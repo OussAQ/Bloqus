@@ -100,6 +100,11 @@ void MainWidget::onPlayerChanged(Bloqus::Game::Player_Id newPID)
         _bloqus_widget->playerPlayMove(_clara, Bloqus::Game::Penta_W, 17, 0);
         break;
     case 4:
+        qDebug() << QString("Scores: 1:%1, 2:%2, 3:%3, 4:%4")
+                        .arg(_bloqus_widget->getPoints(_alain))
+                        .arg(_bloqus_widget->getPoints(_karim))
+                        .arg(_bloqus_widget->getPoints(_regis))
+                        .arg(_bloqus_widget->getPoints(_clara));
         qDebug() << "> Alain plays";
         /* The given position ((2, 1) here) refers to the top-left corner of the
          * piece shape (once flip and rotations applied), even if the corner is
@@ -136,6 +141,11 @@ void MainWidget::onPlayerChanged(Bloqus::Game::Player_Id newPID)
         _bloqus_widget->playerPlayMove(_regis, Bloqus::Game::Penta_N, 16, 14);
         break;
     case 11:
+        qDebug() << QString("Scores: 1:%1, 2:%2, 3:%3, 4:%4")
+                        .arg(_bloqus_widget->getPoints(_alain))
+                        .arg(_bloqus_widget->getPoints(_karim))
+                        .arg(_bloqus_widget->getPoints(_regis))
+                        .arg(_bloqus_widget->getPoints(_clara));
         qDebug() << "> Clara plays";
         break;
     default:
