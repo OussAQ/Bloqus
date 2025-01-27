@@ -53,10 +53,10 @@ void MainWidget::onStartGameButtonClicked()
     _step_by_step_game = false;
 
     _bloqus_widget->newGame(4);
-    _bloqus_widget->addPlayer("Alain", BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    _bloqus_widget->addPlayer("Karim", BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    _bloqus_widget->addPlayer("Régis", BloqusWidget::ALLOWED_TIME_5_MINUTES);
-    _bloqus_widget->addPlayer("Hélène", BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    _bloqus_widget->addComputerPlayer("Alain", BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    _bloqus_widget->addComputerPlayer("Karim", BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    _bloqus_widget->addComputerPlayer("Régis", BloqusWidget::ALLOWED_TIME_5_MINUTES);
+    _bloqus_widget->addComputerPlayer("Hélène", BloqusWidget::ALLOWED_TIME_5_MINUTES);
     _bloqus_widget->startGame();
 }
 
@@ -157,7 +157,7 @@ void MainWidget::onPlayerChanged(Bloqus::Game::Player_Id newPID)
 
 void MainWidget::onCloseBloqusButtonClicked()
 {
-    _bloqus_widget->closeWin();
+    _bloqus_widget->closeWidget();
 }
 
 void MainWidget::onError(QString message) {
