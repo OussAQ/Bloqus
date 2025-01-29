@@ -105,13 +105,15 @@ set(BLOQUS_SOURCES
 
 set(ARENA_HEADERS
     ${INC_DIR}/${ARENA_DIR}/arena_manager.h
-    ${BLOQUS_HEADERS} 
+    ${INC_DIR}/${GAME_DIR}/bloqus_widget.h
+    ${BLOQUS_HEADERS}
 )
 
 set(ARENA_SOURCES
     ${SRC_DIR}/${ARENA_DIR}/arena_manager.cpp
     ${SRC_DIR}/${ARENA_DIR}/main.cpp
-    ${BLOQUS_SOURCES} 
+    ${SRC_DIR}/${GAME_DIR}/bloqus_widget.cpp  
+    ${BLOQUS_SOURCES}
 )
 
 
@@ -176,11 +178,13 @@ elseif(BUILD_BLOQUS_ARENA)
     add_executable(${ARENA_EXEC} 
         ${ARENA_SOURCES} 
         ${ARENA_HEADERS} 
+        ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
     )
     target_link_libraries(${ARENA_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
     target_include_directories(${ARENA_EXEC} PRIVATE 
         ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
         ${CMAKE_SOURCE_DIR}/${INC_DIR}/${ARENA_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}  
     )
 
 elseif(BUILD_TOURNAMENT_MANAGER)
