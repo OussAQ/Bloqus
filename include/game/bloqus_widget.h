@@ -31,6 +31,12 @@ public:
     void playerFlipPiece(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, Qt::Orientation orientation);
     void playerPlayMove(Bloqus::Game::Player_Id pid, const Bloqus::Game::Piece_Shape pieceShape, unsigned row, unsigned col);
     unsigned int getPoints(Bloqus::Game::Player_Id pid);
+    int getNumberOfPlayers() const;
+    Bloqus::Game::Player* getPlayer(Bloqus::Game::Player_Id pid) const;
+    void stopGame();
+    Bloqus::Game::Game* getGame() const;
+
+
 
     void closeWin();
 

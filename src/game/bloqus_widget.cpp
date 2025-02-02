@@ -142,8 +142,55 @@ void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape p
 
 unsigned int BloqusWidget::getPoints(Game::Player_Id pid)
 {
-    return _game->player(pid)->points();
+    if (!_game) {
+        qDebug() << "Error: _game is NULL when getting points!";
+        return 0;
+    }
+
+    if (pid == Game::Player_Id::No_Player || pid < 0 || pid >= _game->nbPlayers()) {
+        qDebug() << "Error: Invalid Player ID:" << pid;
+        return 0;
+    }
+
+    Game::Player* player = _game->player(pid);
+    if (!player) {
+        qDebug() << "Error: player() returned NULL for Player ID:" << pid;
+        return 0;
+    }
+
+    return player->points();
 }
+
+int BloqusWidget::getNumberOfPlayers() const {
+    if (!_game) {
+        qDebug() << "Error: _game is NULL when fetching number of players!";
+        return 0;
+    }
+    return _game->nbPlayers();
+}
+
+
+Bloqus::Game::Player* BloqusWidget::getPlayer(Bloqus::Game::Player_Id pid) const {
+    if (!_game) {
+        qDebug() << "Error: _game is NULL when fetching player!";
+        return nullptr;
+    }
+
+    return _game->player(pid);
+}
+
+void BloqusWidget::stopGame() {
+    if (_game) {
+        _game->stopGame();  // Call internal stop function
+        emit gameEnds();  // Signal that game ended
+    }
+}
+
+Bloqus::Game::Game* BloqusWidget::getGame() const {
+    return _game;
+}
+
+
 
 /********************************** Slots *************************************/
 

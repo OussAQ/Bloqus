@@ -1,4 +1,4 @@
-#ifndef ARENA_MANAGER_H 
+#ifndef ARENA_MANAGER_H
 #define ARENA_MANAGER_H
 
 #include <QMainWindow>
@@ -8,7 +8,9 @@
 #include <QListWidget>
 #include <QTextEdit>
 #include <QLabel>
-#include <QFileDialog> 
+#include <QMap>
+#include <QProcess>  // ✅ Fix: Include QProcess
+
 #include "bloqus_widget.h"
 
 class ArenaManager : public QMainWindow {
@@ -18,11 +20,19 @@ public:
     explicit ArenaManager(QWidget *parent = nullptr);
 
 private slots:
-    void onAddPlayerButtonClicked();  
+    void onAddPlayerButtonClicked();
+    void onStartMatchButtonClicked();
+    void onStopMatchButtonClicked();
+    void onGameEnded();
+    void onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId);
+    void onExternalPlayerMoveReceived();
 
 private:
-    BloqusWidget *_bloqus_widget;
-    QListWidget *playerList;
+    BloqusWidget* _bloqus_widget;
+    QListWidget* playerList;
+    QMap<QString, QString> playerExecutables;
+    QMap<Bloqus::Game::Player_Id, QProcess*> externalPlayerProcesses;   
+
 };
 
 #endif // ARENA_MANAGER_H
