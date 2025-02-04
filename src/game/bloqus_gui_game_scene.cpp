@@ -189,7 +189,7 @@ namespace Bloqus {
     void Game_Scene::setHighlightHovered(bool s)
     {
       if ( s ) {
-        for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
+        for(unsigned ind_player = 0; ind_player < game_game->nbPlayers(); ++ind_player) {
           for(unsigned ind_piece = 0; ind_piece < 21; ++ind_piece) {
             Piece* p = this->gui_pieces[ind_player][ind_piece];
             if ( p != 0 ) {
@@ -198,7 +198,7 @@ namespace Bloqus {
           }
         }
       } else {
-        for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
+        for(unsigned ind_player = 0; ind_player < game_game->nbPlayers(); ++ind_player) {
           for(unsigned ind_piece = 0; ind_piece < 21; ++ind_piece) {
             Piece* p = this->gui_pieces[ind_player][ind_piece];
             if ( p != 0 ) {
