@@ -9,12 +9,14 @@
 #include <QTextEdit>
 #include <QLabel>
 #include <QMap>
-#include <QProcess>  // ✅ Fix: Include QProcess
+#include <QProcess> 
+#include <QTimer>
+
 
 #include "bloqus_widget.h"
 
 class ArenaManager : public QMainWindow {
-    Q_OBJECT  
+    Q_OBJECT
 
 public:
     explicit ArenaManager(QWidget *parent = nullptr);
@@ -32,6 +34,7 @@ private:
     QListWidget* playerList;
     QMap<QString, QString> playerExecutables;
     QMap<Bloqus::Game::Player_Id, QProcess*> externalPlayerProcesses;   
+    QTimer moveTimer;
 
 };
 

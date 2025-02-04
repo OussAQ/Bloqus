@@ -161,6 +161,9 @@ unsigned int BloqusWidget::getPoints(Game::Player_Id pid)
     return player->points();
 }
 
+
+// added these
+
 int BloqusWidget::getNumberOfPlayers() const {
     if (!_game) {
         qDebug() << "Error: _game is NULL when fetching number of players!";
@@ -181,15 +184,10 @@ Bloqus::Game::Player* BloqusWidget::getPlayer(Bloqus::Game::Player_Id pid) const
 
 void BloqusWidget::stopGame() {
     if (_game) {
-        _game->stopGame();  // Call internal stop function
-        emit gameEnds();  // Signal that game ended
+        _game->stopGame();  
+        emit gameEnds();  
     }
 }
-
-Bloqus::Game::Game* BloqusWidget::getGame() const {
-    return _game;
-}
-
 
 
 /********************************** Slots *************************************/
