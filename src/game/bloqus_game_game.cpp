@@ -103,9 +103,7 @@ namespace Bloqus
       this->clear();
     }
 
-    Player* Game::createExternalPlayer(Player_Id pid,
-                                       const QString& pseudo,
-                                       const unsigned max_time)
+    Player* Game::createExternalPlayer(Player_Id pid, const QString& pseudo, const unsigned max_time)
     {
         int idx = playerIdToIndex(pid);
         if (this->players[idx] != 0) {
@@ -118,9 +116,7 @@ namespace Bloqus
         return this->players[idx];
     }
 
-    Player* Game::createComputerPlayer(Player_Id pid,
-                                       const QString& pseudo,
-                                       const unsigned max_time)
+    Player* Game::createComputerPlayer(Player_Id pid, const QString& pseudo, const unsigned max_time)
     {
       int idx = playerIdToIndex(pid);
       if ( this->players[idx] != 0 ) {
@@ -134,8 +130,7 @@ namespace Bloqus
       return this->players[idx];
     }
 
-    void Game::initialize(const unsigned grid_sz,
-                          const unsigned nb_plyrs)
+    void Game::initialize(const unsigned grid_sz, const unsigned nb_plyrs)
     {
       this->clear();
       this->the_grid = new Grid(this);
@@ -206,7 +201,7 @@ namespace Bloqus
 
     void Game::stopGame()
     {
-      for(unsigned ind_player = 0; ind_player < 4; ++ind_player) {
+      for(unsigned ind_player = 0; ind_player < nb_players; ++ind_player) {
         this->players[ind_player]->stop();
       }
       this->game_running = false;
@@ -279,16 +274,16 @@ namespace Bloqus
             if (player_idx < 0) {
                 player_idx = 0;
             } else {
-                player_idx = (player_idx+1) % 4;
+                player_idx = (player_idx+1) % nb_players;
             }
 
             int nb_tries = 0;
-            while ((nb_tries < 4) and (not this->canPlay(indexToPlayerId(player_idx)))) {
-                player_idx = (player_idx+1) % 4;
+            while ((nb_tries < nb_players) and (not this->canPlay(indexToPlayerId(player_idx)))) {
+                player_idx = (player_idx+1) % nb_players;
                 ++nb_tries;
             }
 
-            if (nb_tries >= 4) {
+            if (nb_tries >= nb_players) {
                 this->current_player = No_Player;
                 emit gameEnds();
             } else {
@@ -312,7 +307,7 @@ namespace Bloqus
         this->the_grid = 0;
       }
 
-      for(unsigned i = 0; i < 4; ++i) {
+      for(unsigned i = 0; i < nb_players; ++i) {
         if ( this->players[i] != 0 ) {
           delete this->players[i];
           this->players[i] = 0;

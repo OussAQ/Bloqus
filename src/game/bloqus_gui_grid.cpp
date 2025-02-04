@@ -73,7 +73,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QGraphicsSimpleTextItem>
 #include <QFont>
 
-#include "bloqus.h"
 #include "bloqus_gui_grid.h"
 #include "bloqus_game_grid.h"
 #include "bloqus_game_game.h"
