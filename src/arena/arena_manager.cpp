@@ -15,8 +15,7 @@
 ArenaManager::ArenaManager(QWidget *parent) : QMainWindow(parent) {
     QWidget *centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
-
-    QHBoxLayout *mainLayout = new QHBoxLayout(centralWidget);
+    mainLayout = new QHBoxLayout(centralWidget);
 
     _bloqus_widget = new BloqusWidget();
     _bloqus_widget->displayWaitingBoard(4);
@@ -131,19 +130,24 @@ void ArenaManager::onStartMatchButtonClicked() {
 }
 
 
-
 void ArenaManager::onStopMatchButtonClicked() {
     qDebug() << "Arrêt du match demandé...";
 
-    if (_bloqus_widget) {
-        _bloqus_widget->stopGame();  
-        qDebug() << "Le jeu a été arrêté.";
+    if (!_bloqus_widget) {
+        qDebug() << "_bloqus_widget est NULL, impossible d'arrêter le match.";
+        return;
     }
+
+    disconnect(_bloqus_widget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
+
+    _bloqus_widget->stopGame();
+    qDebug() << "Le jeu a été arrêté.";
 
     for (auto process : externalPlayerProcesses) {
         if (process) {
             process->kill();
             process->waitForFinished();
+            delete process;  
         }
     }
     externalPlayerProcesses.clear();
@@ -153,12 +157,17 @@ void ArenaManager::onStopMatchButtonClicked() {
     playerExecutables.clear();
     qDebug() << "Liste des joueurs réinitialisée.";
 
-    _bloqus_widget->displayWaitingBoard(4);
-    qDebug() << "Plateau de jeu réinitialisé.";
+    delete _bloqus_widget;  
+    _bloqus_widget = new BloqusWidget();  
+    _bloqus_widget->displayWaitingBoard(4);  
+
+    mainLayout->addWidget(_bloqus_widget, 3);  
+    qDebug() << "🎲 Plateau de jeu réinitialisé.";
+
+    connect(_bloqus_widget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
 
     QMessageBox::information(this, "Match Stopped", "Le match a été arrêté et le jeu a été réinitialisé.");
 }
-
 
 
 
