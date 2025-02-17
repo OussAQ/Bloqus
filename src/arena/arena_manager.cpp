@@ -17,42 +17,41 @@ ArenaManager::ArenaManager(QWidget *parent) : QMainWindow(parent) {
     setCentralWidget(centralWidget);
     mainLayout = new QHBoxLayout(centralWidget);
 
-    _bloqus_widget = new BloqusWidget();
-    _bloqus_widget->displayWaitingBoard(4);
-    mainLayout->addWidget(_bloqus_widget, 3);
-
-    QVBoxLayout *rightLayout = new QVBoxLayout();
-    mainLayout->addLayout(rightLayout, 1);
+    QVBoxLayout *leftLayout = new QVBoxLayout();
+    mainLayout->addLayout(leftLayout, 1);
 
     QLabel *playerLabel = new QLabel("Player selection:");
-    rightLayout->addWidget(playerLabel);
+    leftLayout->addWidget(playerLabel);
 
     playerList = new QListWidget();
-    rightLayout->addWidget(playerList);
+    leftLayout->addWidget(playerList);
 
     QPushButton *addPlayerBtn = new QPushButton("Add Player");
     addPlayerBtn->setStyleSheet("background-color: green; color: white;");
-    rightLayout->addWidget(addPlayerBtn);
+    leftLayout->addWidget(addPlayerBtn);
     connect(addPlayerBtn, &QPushButton::clicked, this, &ArenaManager::onAddPlayerButtonClicked);
 
     QLabel *logLabel = new QLabel("Log output:");
-    rightLayout->addWidget(logLabel);
+    leftLayout->addWidget(logLabel);
 
     QTextEdit *logOutput = new QTextEdit();
     logOutput->setReadOnly(true);
     logOutput->setText("player1.exe did something...\nplayer1.exe did something...\n");
-    rightLayout->addWidget(logOutput);
+    leftLayout->addWidget(logOutput);
 
     QPushButton *startMatchBtn = new QPushButton("Start Match");
     startMatchBtn->setStyleSheet("background-color: blue; color: white; font-size: 16px;");
-    rightLayout->addWidget(startMatchBtn);
+    leftLayout->addWidget(startMatchBtn);
     connect(startMatchBtn, &QPushButton::clicked, this, &ArenaManager::onStartMatchButtonClicked);
 
     QPushButton *stopMatchBtn = new QPushButton("Stop Match");
     stopMatchBtn->setStyleSheet("background-color: red; color: white; font-size: 16px;");
-    rightLayout->addWidget(stopMatchBtn);
+    leftLayout->addWidget(stopMatchBtn);
     connect(stopMatchBtn, &QPushButton::clicked, this, &ArenaManager::onStopMatchButtonClicked);
 
+    _bloqus_widget = new BloqusWidget();
+    _bloqus_widget->displayWaitingBoard(4);
+    mainLayout->addWidget(_bloqus_widget, 3);
 
     connect(_bloqus_widget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
 }
@@ -162,7 +161,7 @@ void ArenaManager::onStopMatchButtonClicked() {
     _bloqus_widget->displayWaitingBoard(4);  
 
     mainLayout->addWidget(_bloqus_widget, 3);  
-    qDebug() << "🎲 Plateau de jeu réinitialisé.";
+    qDebug() << "Plateau de jeu réinitialisé.";
 
     connect(_bloqus_widget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
 
