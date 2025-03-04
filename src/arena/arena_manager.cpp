@@ -111,9 +111,9 @@ void ArenaManager::onStartMatchButtonClicked() {
 
                 connect(process, &QProcess::readyRead, this, &ArenaManager::onExternalPlayerMoveReceived);
 
-                qDebug() << "Démarré joueur externe:" << playerName << " (ID:" << playerId << ")";
+                qDebug() << "External player started:" << playerName << " (ID:" << playerId << ")";
             } else {
-                qDebug() << "Échec d'ajout du joueur externe:" << playerName;
+                qDebug() << "Failed to add external player:" << playerName;
             }
         }
     }
@@ -121,12 +121,23 @@ void ArenaManager::onStartMatchButtonClicked() {
     for (int i = externalPlayerCount; i < 4; i++) {
         QString aiPlayerName = "AI_Player_" + QString::number(i + 1);
         _bloqus_widget->addPlayer(aiPlayerName, BloqusWidget::ALLOWED_TIME_5_MINUTES);
-        qDebug() << "Ajout du joueur IA:" << aiPlayerName;
+        qDebug() << "AI Player added:" << aiPlayerName;
     }
 
     _bloqus_widget->startGame();
-    qDebug() << "Match démarré avec" << externalPlayerCount << "joueur(s) externe(s) et" << (4 - externalPlayerCount) << "IA(s)";
+    qDebug() << "Match started with" << externalPlayerCount << "external players and" << (4 - externalPlayerCount) << "AI players.";
+
+    QTimer::singleShot(1000, this, [this]() {
+        Bloqus::Game::Player_Id currentPID = _bloqus_widget->getGame()->currentPlayer();
+        qDebug() << "First player turn: " << currentPID;
+        
+        if (_bloqus_widget->getGame()->player(currentPID)->isExternal()) {
+            qDebug() << "Requesting move for first external player.";
+            onExternalPlayerMoveRequested(currentPID);
+        }
+    });
 }
+
 
 
 void ArenaManager::onStopMatchButtonClicked() {
@@ -216,6 +227,7 @@ void ArenaManager::onGameEnded() {
 
 
 void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId) {
+    qDebug("player about to playy");
     if (!externalPlayerProcesses.contains(playerId)) {
         qDebug() << "Error: Move requested for non-existent external player!";
         return;
@@ -225,7 +237,13 @@ void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerI
     if (process) {
         QString moveRequest = "MOVE_REQUEST\n";
         process->write(moveRequest.toUtf8());
-        process->waitForBytesWritten();  
+        process->waitForBytesWritten();
+
+        // Set a shorter timeout for process response (e.g., 10 seconds)
+        if (!process->waitForReadyRead(10000)) {  // 10 second timeout
+            qDebug() << "Player" << playerId << "failed to respond in time";
+            return;
+        }
         qDebug() << "Sent MOVE_REQUEST to external player:" << process->program();
     }
 }
@@ -249,7 +267,7 @@ void ArenaManager::onExternalPlayerMoveReceived() {
 
     QStringList moveData = response.split(" ");
     if (moveData.size() < 3) {
-        qDebug() << "Error: Invalid move format!";
+        qDebug() << "Error: Invalid move format! Expected format: ID Row Col";
         return;
     }
 
@@ -270,3 +288,4 @@ void ArenaManager::onExternalPlayerMoveReceived() {
     qDebug() << "Applying move for Player ID:" << playerId << " at (" << row << "," << col << ")";
     _bloqus_widget->playerPlayMove(playerId, Bloqus::Game::Tetra_O, row, col);
 }
+

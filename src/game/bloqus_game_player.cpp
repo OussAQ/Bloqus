@@ -209,19 +209,21 @@ namespace Bloqus
 
     void Player::stop() {}
 
-    void Player::countdownTimeout()
+    void Player::countdownTimeout() 
     {
       int nb_sec = qRound(static_cast<double>(this->chrono.elapsed()) / 1000.0);
-
-      if ( nb_sec > 0 ) {
-        if ( static_cast<unsigned>(nb_sec) > this->rem_time ) {
-          this->rem_time = 0;
-        } else {
-          this->rem_time -= nb_sec;
-        }
-        this->chrono.restart();
-        emit timeChanged();
+  
+      if (nb_sec > 0) {
+          if (static_cast<unsigned>(nb_sec) > this->rem_time) {
+              this->rem_time = 0;
+              emit playerTimedOut();  // Emit when time runs out
+          } else {
+              this->rem_time -= nb_sec;
+          }
+          this->chrono.restart();
+          emit timeChanged();
       }
+  
     }
 
   } // namespace Game
