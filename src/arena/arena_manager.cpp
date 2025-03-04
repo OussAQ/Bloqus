@@ -239,8 +239,7 @@ void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerI
         process->write(moveRequest.toUtf8());
         process->waitForBytesWritten();
 
-        // Set a shorter timeout for process response (e.g., 10 seconds)
-        if (!process->waitForReadyRead(10000)) {  // 10 second timeout
+        if (!process->waitForReadyRead(10000)) {  
             qDebug() << "Player" << playerId << "failed to respond in time";
             return;
         }
