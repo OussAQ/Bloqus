@@ -12,7 +12,6 @@
 #include <QProcess> 
 #include <QTimer>
 
-
 #include "bloqus_widget.h"
 
 class ArenaManager : public QMainWindow {
@@ -37,9 +36,6 @@ private:
     QTimer moveTimer;
     QHBoxLayout *mainLayout;  
     QPushButton *addPlayerBtn;  
-
-
-
 };
 
 #endif // ARENA_MANAGER_H
