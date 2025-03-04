@@ -118,7 +118,7 @@ void ArenaManager::onStartMatchButtonClicked() {
 
     for (int i = externalPlayerCount; i < 4; i++) {
         QString aiPlayerName = "AI_Player_" + QString::number(i + 1);
-        _bloqus_widget->addPlayer(aiPlayerName, BloqusWidget::ALLOWED_TIME_5_MINUTES);
+        _bloqus_widget->addComputerPlayer(aiPlayerName, BloqusWidget::ALLOWED_TIME_5_MINUTES);
         qDebug() << "AI Player added:" << aiPlayerName;
     }
 
