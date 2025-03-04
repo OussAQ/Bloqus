@@ -34,7 +34,8 @@ private:
     QMap<QString, QString> playerExecutables;
     QMap<Bloqus::Game::Player_Id, QProcess*> externalPlayerProcesses;   
     QTimer moveTimer;
-    QHBoxLayout *mainLayout;
+    QHBoxLayout *mainLayout;  
+    QPushButton *addPlayerBtn;  
 };
 
 #endif // ARENA_MANAGER_H

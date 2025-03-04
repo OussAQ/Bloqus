@@ -126,6 +126,7 @@ namespace Bloqus
         void timeChanged();
         void enterCurrentPlayer();
         void leaveCurrentPlayer();
+        void playerTimedOut();
 
       private:
         Game* the_game;

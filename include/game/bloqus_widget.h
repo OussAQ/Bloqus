@@ -36,6 +36,7 @@ public:
     int getNumberOfPlayers() const;
     Bloqus::Game::Player* getPlayer(Bloqus::Game::Player_Id pid) const;
     void stopGame();
+    Bloqus::Game::Game* getGame() const { return _game; }
 
 
 
@@ -45,6 +46,7 @@ public slots:
     void onMoveRejected(const Bloqus::Game::Player_Move& pm);
     void onCurrentPlayerChanged(Bloqus::Game::Player_Id newPID);
     void onGameEnds();
+    void onPlayerTimeout();
 
 signals:
     void playerActionRejected(const QString& message);
