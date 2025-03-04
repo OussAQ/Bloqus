@@ -26,7 +26,7 @@ ArenaManager::ArenaManager(QWidget *parent) : QMainWindow(parent) {
     playerList = new QListWidget();
     leftLayout->addWidget(playerList);
 
-    QPushButton *addPlayerBtn = new QPushButton("Add Player");
+    addPlayerBtn = new QPushButton("Add Player");
     addPlayerBtn->setStyleSheet("background-color: green; color: white;");
     leftLayout->addWidget(addPlayerBtn);
     connect(addPlayerBtn, &QPushButton::clicked, this, &ArenaManager::onAddPlayerButtonClicked);
@@ -89,6 +89,7 @@ void ArenaManager::onAddPlayerButtonClicked() {
 
 
 void ArenaManager::onStartMatchButtonClicked() {
+    addPlayerBtn->setEnabled(false);
     _bloqus_widget->newGame(4);  
 
     int playerCount = playerList->count();
@@ -142,6 +143,7 @@ void ArenaManager::onStartMatchButtonClicked() {
 
 void ArenaManager::onStopMatchButtonClicked() {
     qDebug() << "Arrêt du match demandé...";
+    addPlayerBtn->setEnabled(true);
 
     if (!_bloqus_widget) {
         qDebug() << "_bloqus_widget est NULL, impossible d'arrêter le match.";
@@ -183,6 +185,7 @@ void ArenaManager::onStopMatchButtonClicked() {
 
 void ArenaManager::onGameEnded() {
     qDebug() << "onGameEnded() triggered";
+    addPlayerBtn->setEnabled(true);
 
     if (!_bloqus_widget) {
         qDebug() << "Error: _bloqus_widget is NULL!";

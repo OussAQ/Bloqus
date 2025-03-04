@@ -36,6 +36,8 @@ private:
     QMap<Bloqus::Game::Player_Id, QProcess*> externalPlayerProcesses;   
     QTimer moveTimer;
     QHBoxLayout *mainLayout;  
+    QPushButton *addPlayerBtn;  
+
 
 
 };
