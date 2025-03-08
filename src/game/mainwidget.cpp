@@ -65,7 +65,7 @@ void MainWidget::onStepByStepGameButtonClicked()
     _step_by_step_game = true;
     _test_round = 0;
 
-    _bloqus_widget->newGame(1);
+    _bloqus_widget->newGame(3);
     _alain = _bloqus_widget->addExternalPlayer("Alain", BloqusWidget::ALLOWED_TIME_5_MINUTES);
     _karim = _bloqus_widget->addExternalPlayer("Karim", BloqusWidget::ALLOWED_TIME_5_MINUTES);
     _regis = _bloqus_widget->addExternalPlayer("Régis", BloqusWidget::ALLOWED_TIME_5_MINUTES);
