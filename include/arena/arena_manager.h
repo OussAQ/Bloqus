@@ -26,6 +26,8 @@ private slots:
     void onStartMatchButtonClicked();
     void onStopMatchButtonClicked();
     void onGameEnded();
+    void sendInitialGameDataToPlayer(Bloqus::Game::Player_Id playerId);
+    void sendDataToPlayer(Bloqus::Game::Player_Id playerId, const QString &data);
     void onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId);
     void onExternalPlayerMoveReceived();
     void onExternalPlayerDebugMessageReceived();
