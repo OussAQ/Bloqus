@@ -95,7 +95,11 @@ namespace Bloqus
         prev_current_player(No_Player),
         has_been_stopped(false)
     {
-      std::fill(this->players, this->players+4, (Player*)0);
+      std::fill(this->players, this->players + 4, (Player*)0);
+
+      _currentPlayerTurnTimer = new QTimer(this);
+      _currentPlayerTurnTimer->setSingleShot(true);
+      connect(_currentPlayerTurnTimer, &QTimer::timeout, this, &Game::onCurrentPlayerTurnTimeElapsed);
     }
 
     Game::~Game()
@@ -204,6 +208,7 @@ namespace Bloqus
       for(unsigned ind_player = 0; ind_player < nb_players; ++ind_player) {
         this->players[ind_player]->stop();
       }
+      _currentPlayerTurnTimer->stop();
       this->game_running = false;
       this->has_been_stopped = true;
       this->current_player = No_Player;
@@ -218,6 +223,18 @@ namespace Bloqus
     }
 
     /**********************************************************************/
+
+    void Game::onCurrentPlayerTurnTimeElapsed()
+    {
+        _currentPlayerTurnTimer->stop();
+        Player* player = this->player(this->current_player);
+        this->prev_current_player = this->current_player;
+        this->current_player = No_Player;
+        player->setCurrent(false);
+
+        emit playerTurnTimedOut();
+        emit currentPlayerChanged(this->current_player);
+    }
 
     void Game::customEvent(QEvent* qe)
     {
@@ -265,6 +282,7 @@ namespace Bloqus
             }
         } else if (qe->type() == Request_Next_Player_Event_Type) {
             Player* pl = this->player(this->current_player);
+            _currentPlayerTurnTimer->stop();
 
             if (pl != 0) {
                 pl->setCurrent(false);
@@ -290,6 +308,7 @@ namespace Bloqus
                 this->current_player = indexToPlayerId(player_idx);
                 pl = this->player(this->current_player);
                 pl->setCurrent(true);
+                _currentPlayerTurnTimer->start(ONE_SECOND_IN_MILISECONDS);
                 emit currentPlayerChanged(this->current_player);
             }
             qe->setAccepted(true);

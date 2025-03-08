@@ -491,8 +491,6 @@ namespace Bloqus
       Player_Move(pid, ps, row, col)
     {}
 
-    // =====================================================================
-
     Request_Next_Player_Event::Request_Next_Player_Event():
         QEvent(Request_Next_Player_Event_Type)
     {}

@@ -25,12 +25,12 @@ int main(void) {
 
         fgets(received, BUFFER_SIZE, stdin);  // Read positions of pilots
 
-        int piece_id = 0;
+        int piece_id = 1;
         int x = 0;
         int y = 0;
 
         // Write the acceleration request to the race manager (stdout)
-        sprintf(send, "%d %d %d", piece_id, x, y);
+        sprintf(send, "%d %d %d 0 0", piece_id, x, y);
         fprintf(stdout, "%s", send);
         fflush(stdout);  // CAUTION : This is necessary
 

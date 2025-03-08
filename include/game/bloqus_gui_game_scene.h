@@ -104,6 +104,7 @@ namespace Bloqus {
         void gameEnds();
         void playerMoveRejected(const ::Bloqus::Game::Player_Move& pm);
         void playerMoveAccepted(const ::Bloqus::Game::Player_Move& pm);
+        void playerTurnTimedOut();
         void playerCantPlay(::Bloqus::Game::Player_Id pid);
         void currentPlayerChanged(::Bloqus::Game::Player_Id pid);
 

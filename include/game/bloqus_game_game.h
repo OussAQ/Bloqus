@@ -76,6 +76,7 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QObject>
 #include <QVector>
 #include <QPoint>
+#include <QTimer>
 
 #include "bloqus_game.h"
 
@@ -113,6 +114,7 @@ namespace Bloqus
         void gameEnds();
         void playerMoveRejected(const ::Bloqus::Game::Player_Move& pm);
         void playerMoveAccepted(const ::Bloqus::Game::Player_Move& pm);
+        void playerTurnTimedOut();
         void playerCantPlay(::Bloqus::Game::Player_Id pid) const;
         void currentPlayerChanged(::Bloqus::Game::Player_Id pid);
         void gameStopped();
@@ -122,6 +124,10 @@ namespace Bloqus
         virtual void customEvent(QEvent* qe);
 
       private:
+        const unsigned int ONE_SECOND_IN_MILISECONDS = 1000;
+        QTimer *_currentPlayerTurnTimer;
+        void onCurrentPlayerTurnTimeElapsed();
+
         Grid* the_grid;
         Player* players[4];
         mutable bool can_play[4];
