@@ -228,10 +228,10 @@ namespace Bloqus
     {
         qDebug() << "onCurrentPlayerTurnTimeElapsed begin";
         _currentPlayerTurnTimer->stop();
+        Player* player = this->player(this->current_player);
         this->prev_current_player = this->current_player;
         this->current_player = No_Player;
-        // Player* player = this->player(this->current_player);
-        // player->setCurrent(false);
+        player->setCurrent(false);
         qDebug() << "onCurrentPlayerTurnTimeElapsed before emits";
 
         emit playerTurnTimedOut();
