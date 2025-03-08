@@ -321,4 +321,3 @@ void ArenaManager::onExternalPlayerDebugMessageReceived() {
 
     _logOutput->append(process->readAllStandardError());
 }
-
