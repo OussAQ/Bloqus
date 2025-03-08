@@ -7,6 +7,9 @@ CMakeFiles/*
 qtcsettings.cmake
 .qmake.stash
 bin/*
+moc/*
+obj/*
+
 
 players/advanced/main
 players/basic_player/basic
