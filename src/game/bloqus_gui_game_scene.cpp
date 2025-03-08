@@ -170,6 +170,10 @@ namespace Bloqus {
                 this,
                 SLOT(playerMoveAccepted(const::Bloqus::Game::Player_Move&)));
         connect(this->game_game,
+                SIGNAL(playerTurnTimedOut()),
+                this,
+                SLOT(playerTurnTimedOut()));
+        connect(this->game_game,
                 SIGNAL(currentPlayerChanged(::Bloqus::Game::Player_Id)),
                 this,
                 SLOT(currentPlayerChanged(::Bloqus::Game::Player_Id)));
@@ -213,6 +217,17 @@ namespace Bloqus {
     }
 
     void Game_Scene::gameEnds() {}
+
+    void Game_Scene::playerTurnTimedOut()
+    {
+        /* Added code to change player when the current player ran out of time for its turn */
+
+        if ( this->selected_piece != 0 ) {
+            this->selected_piece = 0;
+        }
+        Game::Request_Next_Player_Event* rnpe = new Game::Request_Next_Player_Event();
+        QCoreApplication::postEvent(this->game_game, rnpe);
+    }
 
     void Game_Scene::playerMoveRejected(const Game::Player_Move& pm)
     {

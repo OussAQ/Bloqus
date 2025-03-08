@@ -11,6 +11,7 @@
 #include <QMap>
 #include <QProcess> 
 #include <QTimer>
+#include <QElapsedTimer>
 
 #include "bloqus_widget.h"
 
@@ -29,11 +30,13 @@ private slots:
     void onExternalPlayerMoveReceived();
 
 private:
+    QTimer *_timer;
+    QElapsedTimer *_chronometer;
+
     BloqusWidget* _bloqus_widget;
     QListWidget* playerList;
     QMap<QString, QString> playerExecutables;
     QMap<Bloqus::Game::Player_Id, QProcess*> externalPlayerProcesses;   
-    QTimer moveTimer;
     QHBoxLayout *mainLayout;  
     QPushButton *addPlayerBtn;  
 };

@@ -223,6 +223,10 @@ void ArenaManager::onGameEnded() {
 }
 
 void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId) {
+    if (!_bloqus_widget->getPlayer(playerId)->isExternal()) {
+        return;
+    }
+
     qDebug("player about to playy");
     if (!externalPlayerProcesses.contains(playerId)) {
         qDebug() << "Error: Move requested for non-existent external player!";
@@ -235,11 +239,11 @@ void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerI
         process->write(moveRequest.toUtf8());
         process->waitForBytesWritten();
 
-        if (!process->waitForReadyRead(10000)) {  
-            qDebug() << "Player" << playerId << "failed to respond in time";
+        if (process->waitForReadyRead(10000)) {
+            qDebug() << "Sent MOVE_REQUEST to external player:" << process->program();
             return;
         }
-        qDebug() << "Sent MOVE_REQUEST to external player:" << process->program();
+        qDebug() << "Player" << playerId << "failed to respond in time";
     }
 }
 

@@ -95,7 +95,11 @@ namespace Bloqus
         prev_current_player(No_Player),
         has_been_stopped(false)
     {
-      std::fill(this->players, this->players+4, (Player*)0);
+      std::fill(this->players, this->players + 4, (Player*)0);
+
+      _currentPlayerTurnTimer = new QTimer(this);
+      _currentPlayerTurnTimer->setSingleShot(true);
+      connect(_currentPlayerTurnTimer, &QTimer::timeout, this, &Game::onCurrentPlayerTurnTimeElapsed);
     }
 
     Game::~Game()
@@ -219,6 +223,19 @@ namespace Bloqus
 
     /**********************************************************************/
 
+    void Game::onCurrentPlayerTurnTimeElapsed()
+    {
+        qDebug() << "onCurrentPlayerTurnTimeElapsed called";
+        _currentPlayerTurnTimer->stop();
+        this->prev_current_player = this->current_player;
+        this->current_player = No_Player;
+        Player* player = this->player(this->current_player);
+        player->setCurrent(false);
+
+        emit playerTurnTimedOut();
+        emit currentPlayerChanged(this->current_player);
+    }
+
     void Game::customEvent(QEvent* qe)
     {
         if (qe->type() == Player_Suggest_Move_Event_Type) {
@@ -290,6 +307,7 @@ namespace Bloqus
                 this->current_player = indexToPlayerId(player_idx);
                 pl = this->player(this->current_player);
                 pl->setCurrent(true);
+                _currentPlayerTurnTimer->start(ONE_SECOND_IN_MILISECONDS);
                 emit currentPlayerChanged(this->current_player);
             }
             qe->setAccepted(true);
