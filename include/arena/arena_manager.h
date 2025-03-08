@@ -28,11 +28,10 @@ private slots:
     void onGameEnded();
     void onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId);
     void onExternalPlayerMoveReceived();
+    void onExternalPlayerDebugMessageReceived();
 
 private:
-    QTimer *_timer;
-    QElapsedTimer *_chronometer;
-
+    QTextEdit *_logOutput;
     BloqusWidget* _bloqus_widget;
     QListWidget* playerList;
     QMap<QString, QString> playerExecutables;

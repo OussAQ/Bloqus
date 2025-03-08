@@ -3,12 +3,12 @@
 #include <QMessageBox>
 #include <QFileInfo>
 #include <QDebug>
-#include <QProcess>  
-#include <algorithm> 
-#include <QFileDialog>  
-#include <QDir>         
-#include <QInputDialog>  
-#include <QLineEdit>     
+#include <QProcess>
+#include <algorithm>
+#include <QFileDialog>
+#include <QDir>
+#include <QInputDialog>
+#include <QLineEdit>
 
 #include "bloqus_game_player.h"  
 
@@ -34,10 +34,9 @@ ArenaManager::ArenaManager(QWidget *parent) : QMainWindow(parent) {
     QLabel *logLabel = new QLabel("Log output:");
     leftLayout->addWidget(logLabel);
 
-    QTextEdit *logOutput = new QTextEdit();
-    logOutput->setReadOnly(true);
-    logOutput->setText("player1.exe did something...\nplayer1.exe did something...\n");
-    leftLayout->addWidget(logOutput);
+    _logOutput = new QTextEdit();
+    _logOutput->setReadOnly(true);
+    leftLayout->addWidget(_logOutput);
 
     QPushButton *startMatchBtn = new QPushButton("Start Match");
     startMatchBtn->setStyleSheet("background-color: blue; color: white; font-size: 16px;");
@@ -107,7 +106,8 @@ void ArenaManager::onStartMatchButtonClicked() {
                 externalPlayerProcesses[playerId] = process;
                 externalPlayerCount++;
 
-                connect(process, &QProcess::readyRead, this, &ArenaManager::onExternalPlayerMoveReceived);
+                connect(process, &QProcess::readyReadStandardError, this, &ArenaManager::onExternalPlayerDebugMessageReceived);
+                connect(process, &QProcess::readyReadStandardOutput, this, &ArenaManager::onExternalPlayerMoveReceived);
 
                 qDebug() << "External player started:" << playerName << " (ID:" << playerId << ")";
             } else {
@@ -261,14 +261,12 @@ void ArenaManager::onExternalPlayerMoveReceived() {
         qDebug() << "Error: Empty move response!";
         return;
     }
-    qDebug() << "1";
 
     QStringList moveData = response.split(" ");
     if (moveData.size() < 5) {
         qDebug() << "Error: Invalid move format! Expected format: ID Row Col Rotations Flips";
         return;
     }
-    qDebug() << "2";
 
     bool ok0, ok1, ok2, ok3, ok4;
     int piece_id = moveData[0].toInt(&ok0);
@@ -312,5 +310,15 @@ void ArenaManager::onExternalPlayerMoveReceived() {
 
     _bloqus_widget->playerRotatePieceClockwise(playerId, (Bloqus::Game::Piece_Shape)piece_id, rotations);
     _bloqus_widget->playerPlayMove(playerId, (Bloqus::Game::Piece_Shape)piece_id, row, col);
+}
+
+void ArenaManager::onExternalPlayerDebugMessageReceived() {
+    QProcess *process = qobject_cast<QProcess*>(sender());
+    if (!process) {
+        qDebug() << "Error: Received move from NULL process!";
+        return;
+    }
+
+    _logOutput->append(process->readAllStandardError());
 }
 

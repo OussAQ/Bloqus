@@ -89,6 +89,9 @@ int main(void) {
         fprintf(stdout, "%d %d %d %d %d", 2, 1, 1, 0, 0);
         fflush(stdout);  // CAUTION : This is necessary
 
+        fprintf(stderr, "stderr output");
+        fflush(stderr);
+
         round++;
 
         // fprintf(stderr, "    Action: %s   Gas remaining: %d\n", action, gasLevel);
