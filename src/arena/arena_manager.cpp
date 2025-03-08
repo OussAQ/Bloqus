@@ -261,29 +261,56 @@ void ArenaManager::onExternalPlayerMoveReceived() {
         qDebug() << "Error: Empty move response!";
         return;
     }
+    qDebug() << "1";
 
     QStringList moveData = response.split(" ");
-    if (moveData.size() < 3) {
-        qDebug() << "Error: Invalid move format! Expected format: ID Row Col";
+    if (moveData.size() < 5) {
+        qDebug() << "Error: Invalid move format! Expected format: ID Row Col Rotations Flips";
         return;
     }
+    qDebug() << "2";
 
-    bool ok1, ok2;
+    bool ok0, ok1, ok2, ok3, ok4;
+    int piece_id = moveData[0].toInt(&ok0);
+    if (piece_id == 0) {
+        qDebug() << "Invalid piece id";
+        return;
+    }
     int row = moveData[1].toInt(&ok1);
     int col = moveData[2].toInt(&ok2);
-    if (!ok1 || !ok2) {
-        qDebug() << "Error: Invalid move coordinates!";
+    int rotations = moveData[3].toInt(&ok3);
+    int flips = moveData[4].toInt(&ok4);
+    if (!ok0 || !ok1 || !ok2 || !ok3 || !ok4) {
+        qDebug() << "Error: Invalid data: " << moveData;
         return;
     }
 
+
     Bloqus::Game::Player_Id playerId = externalPlayerProcesses.keys(process)[0];
-    // Bloqus::Game::Player_Id playerId = static_cast<Bloqus::Game::Player_Id>(moveData[0].toInt());
     if (playerId == Bloqus::Game::Player_Id::No_Player) {
         qDebug() << "Error: Invalid Player ID: " << playerId;
         return;
     }
 
-    qDebug() << "Applying move for Player ID:" << playerId << " at (" << row << "," << col << ")";
-    _bloqus_widget->playerPlayMove(playerId, Bloqus::Game::Tetra_O, row, col);
+    switch (flips) {
+    case ArenaManager::PIECE_FLIP_NONE:
+        break;
+    case ArenaManager::PIECE_FLIP_HORIZONTAL:
+        _bloqus_widget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Horizontal);
+        break;
+    case ArenaManager::PIECE_FLIP_VERTICAL:
+        _bloqus_widget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Vertical);
+        break;
+    case ArenaManager::PIECE_FLIP_BOTH:
+        _bloqus_widget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Horizontal);
+        _bloqus_widget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Vertical);
+        break;
+    default:
+        qDebug() << "Invalid flip given by player" << playerId << ". No flip applied";
+        break;
+    }
+
+    _bloqus_widget->playerRotatePieceClockwise(playerId, (Bloqus::Game::Piece_Shape)piece_id, rotations);
+    _bloqus_widget->playerPlayMove(playerId, (Bloqus::Game::Piece_Shape)piece_id, row, col);
 }
 

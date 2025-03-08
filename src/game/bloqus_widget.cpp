@@ -199,7 +199,6 @@ unsigned int BloqusWidget::getPoints(Game::Player_Id pid)
     return player->points();
 }
 
-
 // added these
 
 int BloqusWidget::getNumberOfPlayers() const {
@@ -227,7 +226,6 @@ void BloqusWidget::stopGame() {
     }
 }
 
-
 /********************************** Slots *************************************/
 
 void BloqusWidget::onMoveRejected(const ::Bloqus::Game::Player_Move& pm)
@@ -249,4 +247,3 @@ void BloqusWidget::onGameEnds()
 {
     emit gameEnds();
 }
-
