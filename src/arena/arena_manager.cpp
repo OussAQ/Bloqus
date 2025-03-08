@@ -3,12 +3,12 @@
 #include <QMessageBox>
 #include <QFileInfo>
 #include <QDebug>
-#include <QProcess>  
-#include <algorithm> 
-#include <QFileDialog>  
-#include <QDir>         
-#include <QInputDialog>  
-#include <QLineEdit>     
+#include <QProcess>
+#include <algorithm>
+#include <QFileDialog>
+#include <QDir>
+#include <QInputDialog>
+#include <QLineEdit>
 
 #include "bloqus_game_player.h"  
 
@@ -34,10 +34,9 @@ ArenaManager::ArenaManager(QWidget *parent) : QMainWindow(parent) {
     QLabel *logLabel = new QLabel("Log output:");
     leftLayout->addWidget(logLabel);
 
-    QTextEdit *logOutput = new QTextEdit();
-    logOutput->setReadOnly(true);
-    logOutput->setText("player1.exe did something...\nplayer1.exe did something...\n");
-    leftLayout->addWidget(logOutput);
+    _logOutput = new QTextEdit();
+    _logOutput->setReadOnly(true);
+    leftLayout->addWidget(_logOutput);
 
     QPushButton *startMatchBtn = new QPushButton("Start Match");
     startMatchBtn->setStyleSheet("background-color: blue; color: white; font-size: 16px;");
@@ -107,9 +106,12 @@ void ArenaManager::onStartMatchButtonClicked() {
                 externalPlayerProcesses[playerId] = process;
                 externalPlayerCount++;
 
-                connect(process, &QProcess::readyRead, this, &ArenaManager::onExternalPlayerMoveReceived);
+                connect(process, &QProcess::readyReadStandardError, this, &ArenaManager::onExternalPlayerDebugMessageReceived);
+                connect(process, &QProcess::readyReadStandardOutput, this, &ArenaManager::onExternalPlayerMoveReceived);
 
                 qDebug() << "External player started:" << playerName << " (ID:" << playerId << ")";
+
+                sendInitialGameDataToPlayer(playerId);
             } else {
                 qDebug() << "Failed to add external player:" << playerName;
             }
@@ -123,8 +125,8 @@ void ArenaManager::onStartMatchButtonClicked() {
     }
 
     connect(_bloqus_widget, &BloqusWidget::currentPlayerChanged, this, &ArenaManager::onExternalPlayerMoveRequested);
+    qDebug() << "Starting match with" << externalPlayerCount << "external players and" << (4 - externalPlayerCount) << "AI players.";
     _bloqus_widget->startGame();
-    qDebug() << "Match started with" << externalPlayerCount << "external players and" << (4 - externalPlayerCount) << "AI players.";
 
     QTimer::singleShot(1000, this, [this]() {
         Bloqus::Game::Player_Id currentPID = _bloqus_widget->getGame()->currentPlayer();
@@ -222,12 +224,158 @@ void ArenaManager::onGameEnded() {
     QMessageBox::information(this, "Game Over", result);
 }
 
+void ArenaManager::sendInitialGameDataToPlayer(Bloqus::Game::Player_Id playerId) {
+    QProcess *process = externalPlayerProcesses[playerId];
+    if (!process) {
+        qDebug() << "ERROR: Could not send initial data to player " << playerId << " (null process)";
+        return;
+    }
+
+    /*
+     * WARNING:
+     * Values in this function are hard-coded for now but should be retrieved from the
+     * bloqus_widget for future modularity
+     */
+    QString data;
+
+    unsigned number_of_players = _bloqus_widget->getNumberOfPlayers();
+    data += QString("%1 %2\n").arg(number_of_players).arg(playerId);
+
+    unsigned height = 20;
+    unsigned width = 20;
+    data += QString("%1 %2\n").arg(height).arg(width);
+
+    data += QString("1##################2\n");
+    for (unsigned i = 0; i < 18; i++) {
+        data += QString("####################\n");
+    }
+    data += QString("4##################3\n");
+
+    unsigned number_of_pieces = 21;
+    data += QString("%1\n").arg(number_of_pieces);
+
+    data += QString("%1 1 1\n").arg(Bloqus::Game::Piece_Shape::Mono);
+    data += QString("@\n");
+
+    data += QString("%1 1 2\n").arg(Bloqus::Game::Piece_Shape::Duo);
+    data += QString("@@\n");
+
+    data += QString("%1 3 1\n").arg(Bloqus::Game::Piece_Shape::Trio_I);
+    data += QString("@\n");
+    data += QString("@\n");
+    data += QString("@\n");
+
+    data += QString("%1 2 2\n").arg(Bloqus::Game::Piece_Shape::Trio_L);
+    data += QString("@@\n");
+    data += QString(" @\n");
+
+    data += QString("%1 1 4\n").arg(Bloqus::Game::Piece_Shape::Tetra_I);
+    data += QString("@@@@\n");
+
+    data += QString("%1 3 2\n").arg(Bloqus::Game::Piece_Shape::Tetra_L);
+    data += QString(" @\n");
+    data += QString(" @\n");
+    data += QString("@@\n");
+
+    data += QString("%1 2 2\n").arg(Bloqus::Game::Piece_Shape::Tetra_O);
+    data += QString("@@\n");
+    data += QString("@@\n");
+
+    data += QString("%1 2 3\n").arg(Bloqus::Game::Piece_Shape::Tetra_S);
+    data += QString(" @@\n");
+    data += QString("@@ \n");
+
+    data += QString("%1 2 3\n").arg(Bloqus::Game::Piece_Shape::Tetra_T);
+    data += QString("@@@\n");
+    data += QString(" @ \n");
+
+    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_F);
+    data += QString(" @ \n");
+    data += QString("@@@\n");
+    data += QString("@  \n");
+
+    data += QString("%1 5 1\n").arg(Bloqus::Game::Piece_Shape::Penta_I);
+    data += QString("@\n");
+    data += QString("@\n");
+    data += QString("@\n");
+    data += QString("@\n");
+    data += QString("@\n");
+
+    data += QString("%1 4 2\n").arg(Bloqus::Game::Piece_Shape::Penta_L);
+    data += QString("@@\n");
+    data += QString("@ \n");
+    data += QString("@ \n");
+    data += QString("@ \n");
+
+    data += QString("%1 4 2\n").arg(Bloqus::Game::Piece_Shape::Penta_N);
+    data += QString(" @\n");
+    data += QString("@@\n");
+    data += QString("@ \n");
+    data += QString("@ \n");
+
+    data += QString("%1 2 3\n").arg(Bloqus::Game::Piece_Shape::Penta_P);
+    data += QString("@@@\n");
+    data += QString(" @@\n");
+
+    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_T);
+    data += QString("@  \n");
+    data += QString("@@@\n");
+    data += QString("@  \n");
+
+    data += QString("%1 2 3\n").arg(Bloqus::Game::Piece_Shape::Penta_U);
+    data += QString("@ @\n");
+    data += QString("@@@\n");
+
+    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_V);
+    data += QString("@  \n");
+    data += QString("@  \n");
+    data += QString("@@@\n");
+
+    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_W);
+    data += QString(" @@\n");
+    data += QString("@@ \n");
+    data += QString("@  \n");
+
+    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_X);
+    data += QString(" @ \n");
+    data += QString("@@@\n");
+    data += QString(" @ \n");
+
+    data += QString("%1 4 2\n").arg(Bloqus::Game::Piece_Shape::Penta_Y);
+    data += QString("@ \n");
+    data += QString("@ \n");
+    data += QString("@@\n");
+    data += QString("@ \n");
+
+    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_Z);
+    data += QString(" @@\n");
+    data += QString(" @ \n");
+    data += QString("@@ \n");
+
+    sendDataToPlayer(playerId, data);
+}
+
+void ArenaManager::sendDataToPlayer(Bloqus::Game::Player_Id playerId, const QString &data) {
+    if (!_bloqus_widget->getPlayer(playerId)->isExternal()) {
+        return;
+    }
+
+    if (!externalPlayerProcesses.contains(playerId)) {
+        qDebug() << "Error: Data send requested for non-existent external player!";
+        return;
+    }
+
+    QProcess *process = externalPlayerProcesses[playerId];
+    if (process) {
+        process->write(data.toUtf8());
+    }
+}
+
 void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId) {
     if (!_bloqus_widget->getPlayer(playerId)->isExternal()) {
         return;
     }
 
-    qDebug("player about to playy");
     if (!externalPlayerProcesses.contains(playerId)) {
         qDebug() << "Error: Move requested for non-existent external player!";
         return;
@@ -237,13 +385,13 @@ void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerI
     if (process) {
         QString moveRequest = "MOVE_REQUEST\n";
         process->write(moveRequest.toUtf8());
-        process->waitForBytesWritten();
+        // process->waitForBytesWritten();
 
-        if (process->waitForReadyRead(10000)) {
-            qDebug() << "Sent MOVE_REQUEST to external player:" << process->program();
-            return;
-        }
-        qDebug() << "Player" << playerId << "failed to respond in time";
+        // if (process->waitForReadyRead(10000)) {
+        //     qDebug() << "Sent MOVE_REQUEST to external player:" << process->program();
+        //     return;
+        // }
+        // qDebug() << "Player" << playerId << "failed to respond in time";
     }
 }
 
@@ -261,14 +409,12 @@ void ArenaManager::onExternalPlayerMoveReceived() {
         qDebug() << "Error: Empty move response!";
         return;
     }
-    qDebug() << "1";
 
     QStringList moveData = response.split(" ");
     if (moveData.size() < 5) {
         qDebug() << "Error: Invalid move format! Expected format: ID Row Col Rotations Flips";
         return;
     }
-    qDebug() << "2";
 
     bool ok0, ok1, ok2, ok3, ok4;
     int piece_id = moveData[0].toInt(&ok0);
@@ -314,3 +460,12 @@ void ArenaManager::onExternalPlayerMoveReceived() {
     _bloqus_widget->playerPlayMove(playerId, (Bloqus::Game::Piece_Shape)piece_id, row, col);
 }
 
+void ArenaManager::onExternalPlayerDebugMessageReceived() {
+    QProcess *process = qobject_cast<QProcess*>(sender());
+    if (!process) {
+        qDebug() << "Error: Received move from NULL process!";
+        return;
+    }
+
+    _logOutput->append(process->readAllStandardError());
+}

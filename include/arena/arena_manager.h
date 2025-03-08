@@ -26,13 +26,14 @@ private slots:
     void onStartMatchButtonClicked();
     void onStopMatchButtonClicked();
     void onGameEnded();
+    void sendInitialGameDataToPlayer(Bloqus::Game::Player_Id playerId);
+    void sendDataToPlayer(Bloqus::Game::Player_Id playerId, const QString &data);
     void onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId);
     void onExternalPlayerMoveReceived();
+    void onExternalPlayerDebugMessageReceived();
 
 private:
-    QTimer *_timer;
-    QElapsedTimer *_chronometer;
-
+    QTextEdit *_logOutput;
     BloqusWidget* _bloqus_widget;
     QListWidget* playerList;
     QMap<QString, QString> playerExecutables;

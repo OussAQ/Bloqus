@@ -96,8 +96,6 @@ fflush(stderr);
 ...etc...
 ```
 
-- The inital number of rotations (clockwise, between 0 and 3) and flips (0: no flip, 1: horizontal flip, 2: vertical flip, 3: both)
-
 3. While the game is not finished, the manager sends to the player, every time it is its turn, what the other players played (the player has to reconstruct the state of the game). For example, if the player's id is 3:
 
 

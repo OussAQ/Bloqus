@@ -7,3 +7,7 @@ CMakeFiles/*
 qtcsettings.cmake
 .qmake.stash
 bin/*
+
+players/advanced/main
+players/basic_player/basic
+players/basic_player/main

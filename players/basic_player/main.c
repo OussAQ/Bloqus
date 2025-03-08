@@ -21,7 +21,6 @@ int main(void) {
     while (!feof(stdin)) {
         round++;
         fprintf(stderr, "=== ROUND %d\n", round);
-        fflush(stderr);
 
         fgets(received, BUFFER_SIZE, stdin);  // Read positions of pilots
 
