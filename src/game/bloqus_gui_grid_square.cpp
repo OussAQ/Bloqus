@@ -74,7 +74,6 @@ knowledge of the CeCIL license and that you accept its terms.
 #include <QPainter>
 #include <QRadialGradient>
 
-#include "bloqus.h"
 #include "bloqus_game.h"
 #include "bloqus_gui.h"
 #include "bloqus_gui_grid_square.h"

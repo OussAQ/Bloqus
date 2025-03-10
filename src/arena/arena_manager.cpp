@@ -9,27 +9,30 @@
 #include <QDir>
 #include <QInputDialog>
 #include <QLineEdit>
+#include <QColor>
 
-#include "bloqus_game_player.h"  
+#include "bloqus_game_piece.h"
+#include "bloqus_game_player.h"
+#include "bloqus_gui.h"
 
 ArenaManager::ArenaManager(QWidget *parent) : QMainWindow(parent) {
     QWidget *centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
-    mainLayout = new QHBoxLayout(centralWidget);
+    _mainLayout = new QHBoxLayout(centralWidget);
 
     QVBoxLayout *leftLayout = new QVBoxLayout();
-    mainLayout->addLayout(leftLayout, 1);
+    _mainLayout->addLayout(leftLayout, 1);
 
     QLabel *playerLabel = new QLabel("Player selection:");
     leftLayout->addWidget(playerLabel);
 
-    playerList = new QListWidget();
-    leftLayout->addWidget(playerList);
+    _playerList = new QListWidget();
+    leftLayout->addWidget(_playerList);
 
-    addPlayerBtn = new QPushButton("Add Player");
-    addPlayerBtn->setStyleSheet("background-color: green; color: white;");
-    leftLayout->addWidget(addPlayerBtn);
-    connect(addPlayerBtn, &QPushButton::clicked, this, &ArenaManager::onAddPlayerButtonClicked);
+    _addPlayerBtn = new QPushButton("Add Player");
+    _addPlayerBtn->setStyleSheet("background-color: green; color: white;");
+    leftLayout->addWidget(_addPlayerBtn);
+    connect(_addPlayerBtn, &QPushButton::clicked, this, &ArenaManager::onAddPlayerButtonClicked);
 
     QLabel *logLabel = new QLabel("Log output:");
     leftLayout->addWidget(logLabel);
@@ -48,11 +51,11 @@ ArenaManager::ArenaManager(QWidget *parent) : QMainWindow(parent) {
     leftLayout->addWidget(stopMatchBtn);
     connect(stopMatchBtn, &QPushButton::clicked, this, &ArenaManager::onStopMatchButtonClicked);
 
-    _bloqus_widget = new BloqusWidget();
-    _bloqus_widget->displayWaitingBoard(4);
-    mainLayout->addWidget(_bloqus_widget, 3);
+    _bloqusWidget = new BloqusWidget();
+    _bloqusWidget->displayWaitingBoard(4);
+    _mainLayout->addWidget(_bloqusWidget, 3);
 
-    connect(_bloqus_widget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
+    connect(_bloqusWidget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
 }
 
 void ArenaManager::onAddPlayerButtonClicked() {
@@ -75,8 +78,8 @@ void ArenaManager::onAddPlayerButtonClicked() {
                 return;
             }
 
-            playerExecutables[customName] = filePath;
-            playerList->addItem("✔ " + customName);
+            _playerExecutables[customName] = filePath;
+            _playerList->addItem("✔ " + customName);
             qDebug() << "Added external player:" << customName << " -> " << filePath;
         } else {
             QMessageBox::warning(this, "Invalid File", "The selected file is not executable.");
@@ -85,25 +88,25 @@ void ArenaManager::onAddPlayerButtonClicked() {
 }
 
 void ArenaManager::onStartMatchButtonClicked() {
-    addPlayerBtn->setEnabled(false);
-    _bloqus_widget->newGame(4);  
+    _addPlayerBtn->setEnabled(false);
+    _bloqusWidget->newGame(4);
 
-    int playerCount = playerList->count();
+    int playerCount = _playerList->count();
     int externalPlayerCount = 0;
 
     for (int i = 0; i < playerCount; i++) {
-        QString playerName = playerList->item(i)->text().mid(2); 
+        QString playerName = _playerList->item(i)->text().mid(2);
         
-        if (playerExecutables.contains(playerName)) {
-            Bloqus::Game::Player_Id playerId = _bloqus_widget->addExternalPlayer(playerName, BloqusWidget::ALLOWED_TIME_5_MINUTES);
+        if (_playerExecutables.contains(playerName)) {
+            Bloqus::Game::Player_Id playerId = _bloqusWidget->addExternalPlayer(playerName, BloqusWidget::ALLOWED_TIME_5_MINUTES);
             
             if (playerId != Bloqus::Game::Player_Id::No_Player) {
                 QProcess *process = new QProcess(this);
-                process->setProgram(playerExecutables[playerName]);
+                process->setProgram(_playerExecutables[playerName]);
                 process->setArguments({});
                 process->start();
                 
-                externalPlayerProcesses[playerId] = process;
+                _externalPlayerProcesses[playerId] = process;
                 externalPlayerCount++;
 
                 connect(process, &QProcess::readyReadStandardError, this, &ArenaManager::onExternalPlayerDebugMessageReceived);
@@ -111,7 +114,7 @@ void ArenaManager::onStartMatchButtonClicked() {
 
                 qDebug() << "External player started:" << playerName << " (ID:" << playerId << ")";
 
-                sendInitialGameDataToPlayer(playerId);
+                _playerNeedsInitialData[playerId] = true;
             } else {
                 qDebug() << "Failed to add external player:" << playerName;
             }
@@ -120,19 +123,19 @@ void ArenaManager::onStartMatchButtonClicked() {
 
     for (int i = externalPlayerCount; i < 4; i++) {
         QString aiPlayerName = "AI_Player_" + QString::number(i + 1);
-        _bloqus_widget->addComputerPlayer(aiPlayerName, BloqusWidget::ALLOWED_TIME_5_MINUTES);
+        _bloqusWidget->addComputerPlayer(aiPlayerName, BloqusWidget::ALLOWED_TIME_5_MINUTES);
         qDebug() << "AI Player added:" << aiPlayerName;
     }
 
-    connect(_bloqus_widget, &BloqusWidget::currentPlayerChanged, this, &ArenaManager::onExternalPlayerMoveRequested);
+    connect(_bloqusWidget, &BloqusWidget::currentPlayerChanged, this, &ArenaManager::onExternalPlayerMoveRequested);
     qDebug() << "Starting match with" << externalPlayerCount << "external players and" << (4 - externalPlayerCount) << "AI players.";
-    _bloqus_widget->startGame();
+    _bloqusWidget->startGame();
 
     QTimer::singleShot(1000, this, [this]() {
-        Bloqus::Game::Player_Id currentPID = _bloqus_widget->getGame()->currentPlayer();
+        Bloqus::Game::Player_Id currentPID = _bloqusWidget->getGame()->currentPlayer();
         qDebug() << "First player turn: " << currentPID;
         
-        if (_bloqus_widget->getGame()->player(currentPID)->isExternal()) {
+        if (_bloqusWidget->getGame()->player(currentPID)->isExternal()) {
             qDebug() << "Requesting move for first external player.";
             onExternalPlayerMoveRequested(currentPID);
         }
@@ -141,54 +144,54 @@ void ArenaManager::onStartMatchButtonClicked() {
 
 void ArenaManager::onStopMatchButtonClicked() {
     qDebug() << "Arrêt du match demandé...";
-    addPlayerBtn->setEnabled(true);
+    _addPlayerBtn->setEnabled(true);
 
-    if (!_bloqus_widget) {
-        qDebug() << "_bloqus_widget est NULL, impossible d'arrêter le match.";
+    if (!_bloqusWidget) {
+        qDebug() << "   _bloqusWidget est NULL, impossible d'arrêter le match.";
         return;
     }
 
-    disconnect(_bloqus_widget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
+    disconnect(_bloqusWidget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
 
-    _bloqus_widget->stopGame();
-    qDebug() << "Le jeu a été arrêté.";
+    _bloqusWidget->stopGame();
+    qDebug() << "   Le jeu a été arrêté.";
 
-    for (auto process : externalPlayerProcesses) {
+    for (auto process : _externalPlayerProcesses) {
         if (process) {
             process->kill();
             process->waitForFinished();
             delete process;  
         }
     }
-    externalPlayerProcesses.clear();
-    qDebug() << "Tous les processus des joueurs externes ont été supprimés.";
+    _externalPlayerProcesses.clear();
+    qDebug() << "   Tous les processus des joueurs externes ont été supprimés.";
 
-    playerList->clear();
-    playerExecutables.clear();
-    qDebug() << "Liste des joueurs réinitialisée.";
+    _playerList->clear();
+    _playerExecutables.clear();
+    qDebug() << "   Liste des joueurs réinitialisée.";
 
-    delete _bloqus_widget;  
-    _bloqus_widget = new BloqusWidget();  
-    _bloqus_widget->displayWaitingBoard(4);  
+    delete _bloqusWidget;
+    _bloqusWidget = new BloqusWidget();
+    _bloqusWidget->displayWaitingBoard(4);
 
-    mainLayout->addWidget(_bloqus_widget, 3);  
-    qDebug() << "Plateau de jeu réinitialisé.";
+    _mainLayout->addWidget(_bloqusWidget, 3);
+    qDebug() << "   Plateau de jeu réinitialisé.";
 
-    connect(_bloqus_widget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
+    connect(_bloqusWidget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
 
     QMessageBox::information(this, "Match Stopped", "Le match a été arrêté et le jeu a été réinitialisé.");
 }
 
 void ArenaManager::onGameEnded() {
     qDebug() << "onGameEnded() triggered";
-    addPlayerBtn->setEnabled(true);
+    _addPlayerBtn->setEnabled(true);
 
-    if (!_bloqus_widget) {
-        qDebug() << "Error: _bloqus_widget is NULL!";
+    if (!_bloqusWidget) {
+        qDebug() << "Error: _bloqusWidget is NULL!";
         return;
     }
 
-    int totalPlayers = _bloqus_widget->getNumberOfPlayers();
+    int totalPlayers = _bloqusWidget->getNumberOfPlayers();
     qDebug() << "Total players in game:" << totalPlayers;
 
     QString result = "Game Over!\n\nScores:\n";
@@ -199,7 +202,7 @@ void ArenaManager::onGameEnded() {
 
         qDebug() << "Checking Player ID:" << playerId;
 
-        Bloqus::Game::Player* player = _bloqus_widget->getPlayer(playerId);
+        Bloqus::Game::Player* player = _bloqusWidget->getPlayer(playerId);
         if (!player) {
             qDebug() << "Error: Player object is NULL for Player ID:" << playerId;
             continue;
@@ -225,20 +228,15 @@ void ArenaManager::onGameEnded() {
 }
 
 void ArenaManager::sendInitialGameDataToPlayer(Bloqus::Game::Player_Id playerId) {
-    QProcess *process = externalPlayerProcesses[playerId];
+    QProcess *process = _externalPlayerProcesses[playerId];
     if (!process) {
         qDebug() << "ERROR: Could not send initial data to player " << playerId << " (null process)";
         return;
     }
 
-    /*
-     * WARNING:
-     * Values in this function are hard-coded for now but should be retrieved from the
-     * bloqus_widget for future modularity
-     */
     QString data;
 
-    unsigned number_of_players = _bloqus_widget->getNumberOfPlayers();
+    unsigned number_of_players = _bloqusWidget->getNumberOfPlayers();
     data += QString("%1 %2\n").arg(number_of_players).arg(playerId);
 
     unsigned height = 20;
@@ -251,148 +249,52 @@ void ArenaManager::sendInitialGameDataToPlayer(Bloqus::Game::Player_Id playerId)
     }
     data += QString("4##################3\n");
 
-    unsigned number_of_pieces = 21;
-    data += QString("%1\n").arg(number_of_pieces);
+    QVector<Bloqus::Game::Piece*> pieces = _bloqusWidget->getPlayer(playerId)->availablePieces();
+    data += QString("%1\n").arg(pieces.size());
 
-    data += QString("%1 1 1\n").arg(Bloqus::Game::Piece_Shape::Mono);
-    data += QString("@\n");
-
-    data += QString("%1 1 2\n").arg(Bloqus::Game::Piece_Shape::Duo);
-    data += QString("@@\n");
-
-    data += QString("%1 3 1\n").arg(Bloqus::Game::Piece_Shape::Trio_I);
-    data += QString("@\n");
-    data += QString("@\n");
-    data += QString("@\n");
-
-    data += QString("%1 2 2\n").arg(Bloqus::Game::Piece_Shape::Trio_L);
-    data += QString("@@\n");
-    data += QString(" @\n");
-
-    data += QString("%1 1 4\n").arg(Bloqus::Game::Piece_Shape::Tetra_I);
-    data += QString("@@@@\n");
-
-    data += QString("%1 3 2\n").arg(Bloqus::Game::Piece_Shape::Tetra_L);
-    data += QString(" @\n");
-    data += QString(" @\n");
-    data += QString("@@\n");
-
-    data += QString("%1 2 2\n").arg(Bloqus::Game::Piece_Shape::Tetra_O);
-    data += QString("@@\n");
-    data += QString("@@\n");
-
-    data += QString("%1 2 3\n").arg(Bloqus::Game::Piece_Shape::Tetra_S);
-    data += QString(" @@\n");
-    data += QString("@@ \n");
-
-    data += QString("%1 2 3\n").arg(Bloqus::Game::Piece_Shape::Tetra_T);
-    data += QString("@@@\n");
-    data += QString(" @ \n");
-
-    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_F);
-    data += QString(" @ \n");
-    data += QString("@@@\n");
-    data += QString("@  \n");
-
-    data += QString("%1 5 1\n").arg(Bloqus::Game::Piece_Shape::Penta_I);
-    data += QString("@\n");
-    data += QString("@\n");
-    data += QString("@\n");
-    data += QString("@\n");
-    data += QString("@\n");
-
-    data += QString("%1 4 2\n").arg(Bloqus::Game::Piece_Shape::Penta_L);
-    data += QString("@@\n");
-    data += QString("@ \n");
-    data += QString("@ \n");
-    data += QString("@ \n");
-
-    data += QString("%1 4 2\n").arg(Bloqus::Game::Piece_Shape::Penta_N);
-    data += QString(" @\n");
-    data += QString("@@\n");
-    data += QString("@ \n");
-    data += QString("@ \n");
-
-    data += QString("%1 2 3\n").arg(Bloqus::Game::Piece_Shape::Penta_P);
-    data += QString("@@@\n");
-    data += QString(" @@\n");
-
-    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_T);
-    data += QString("@  \n");
-    data += QString("@@@\n");
-    data += QString("@  \n");
-
-    data += QString("%1 2 3\n").arg(Bloqus::Game::Piece_Shape::Penta_U);
-    data += QString("@ @\n");
-    data += QString("@@@\n");
-
-    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_V);
-    data += QString("@  \n");
-    data += QString("@  \n");
-    data += QString("@@@\n");
-
-    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_W);
-    data += QString(" @@\n");
-    data += QString("@@ \n");
-    data += QString("@  \n");
-
-    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_X);
-    data += QString(" @ \n");
-    data += QString("@@@\n");
-    data += QString(" @ \n");
-
-    data += QString("%1 4 2\n").arg(Bloqus::Game::Piece_Shape::Penta_Y);
-    data += QString("@ \n");
-    data += QString("@ \n");
-    data += QString("@@\n");
-    data += QString("@ \n");
-
-    data += QString("%1 3 3\n").arg(Bloqus::Game::Piece_Shape::Penta_Z);
-    data += QString(" @@\n");
-    data += QString(" @ \n");
-    data += QString("@@ \n");
+    for (unsigned int i = 0; i < pieces.size(); i++) {
+        data += QString("%1 %2 %3\n")
+                    .arg(pieces.at(i)->pieceShape())
+                    .arg(pieces.at(i)->nbRows())
+                    .arg(pieces.at(i)->nbCols()
+        );
+        data += pieces.at(i)->getPieceAsString();
+    }
 
     sendDataToPlayer(playerId, data);
+    _playerNeedsInitialData[playerId] = false;
 }
 
 void ArenaManager::sendDataToPlayer(Bloqus::Game::Player_Id playerId, const QString &data) {
-    if (!_bloqus_widget->getPlayer(playerId)->isExternal()) {
+    if (!_bloqusWidget->getPlayer(playerId)->isExternal()) {
         return;
     }
 
-    if (!externalPlayerProcesses.contains(playerId)) {
+    if (!_externalPlayerProcesses.contains(playerId)) {
         qDebug() << "Error: Data send requested for non-existent external player!";
         return;
     }
 
-    QProcess *process = externalPlayerProcesses[playerId];
+    QProcess *process = _externalPlayerProcesses[playerId];
     if (process) {
         process->write(data.toUtf8());
     }
 }
 
 void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId) {
-    if (!_bloqus_widget->getPlayer(playerId)->isExternal()) {
+    if (!_bloqusWidget->getPlayer(playerId)->isExternal()) {
         return;
     }
-
-    if (!externalPlayerProcesses.contains(playerId)) {
+    if (!_externalPlayerProcesses.contains(playerId)) {
         qDebug() << "Error: Move requested for non-existent external player!";
         return;
     }
 
-    QProcess *process = externalPlayerProcesses[playerId];
-    if (process) {
-        QString moveRequest = "MOVE_REQUEST\n";
-        process->write(moveRequest.toUtf8());
-        // process->waitForBytesWritten();
-
-        // if (process->waitForReadyRead(10000)) {
-        //     qDebug() << "Sent MOVE_REQUEST to external player:" << process->program();
-        //     return;
-        // }
-        // qDebug() << "Player" << playerId << "failed to respond in time";
+    if (_playerNeedsInitialData[playerId]) {
+        sendInitialGameDataToPlayer(playerId);
     }
+
+    sendDataToPlayer(playerId, "MOVE_REQUEST\n");
 }
 
 void ArenaManager::onExternalPlayerMoveReceived() {
@@ -432,7 +334,7 @@ void ArenaManager::onExternalPlayerMoveReceived() {
     }
 
 
-    Bloqus::Game::Player_Id playerId = externalPlayerProcesses.keys(process)[0];
+    Bloqus::Game::Player_Id playerId = _externalPlayerProcesses.keys(process)[0];
     if (playerId == Bloqus::Game::Player_Id::No_Player) {
         qDebug() << "Error: Invalid Player ID: " << playerId;
         return;
@@ -442,22 +344,22 @@ void ArenaManager::onExternalPlayerMoveReceived() {
     case ArenaManager::PIECE_FLIP_NONE:
         break;
     case ArenaManager::PIECE_FLIP_HORIZONTAL:
-        _bloqus_widget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Horizontal);
+        _bloqusWidget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Horizontal);
         break;
     case ArenaManager::PIECE_FLIP_VERTICAL:
-        _bloqus_widget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Vertical);
+        _bloqusWidget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Vertical);
         break;
     case ArenaManager::PIECE_FLIP_BOTH:
-        _bloqus_widget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Horizontal);
-        _bloqus_widget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Vertical);
+        _bloqusWidget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Horizontal);
+        _bloqusWidget->playerFlipPiece(playerId, (Bloqus::Game::Piece_Shape)piece_id, Qt::Vertical);
         break;
     default:
         qDebug() << "Invalid flip given by player" << playerId << ". No flip applied";
         break;
     }
 
-    _bloqus_widget->playerRotatePieceClockwise(playerId, (Bloqus::Game::Piece_Shape)piece_id, rotations);
-    _bloqus_widget->playerPlayMove(playerId, (Bloqus::Game::Piece_Shape)piece_id, row, col);
+    _bloqusWidget->playerRotatePieceClockwise(playerId, (Bloqus::Game::Piece_Shape)piece_id, rotations);
+    _bloqusWidget->playerPlayMove(playerId, (Bloqus::Game::Piece_Shape)piece_id, row, col);
 }
 
 void ArenaManager::onExternalPlayerDebugMessageReceived() {
@@ -466,6 +368,15 @@ void ArenaManager::onExternalPlayerDebugMessageReceived() {
         qDebug() << "Error: Received move from NULL process!";
         return;
     }
+
+    Bloqus::Game::Player_Id playerId = _externalPlayerProcesses.keys(process)[0];
+    if (playerId == Bloqus::Game::Player_Id::No_Player) {
+        qDebug() << "Error: Invalid Player ID: " << playerId;
+        return;
+    }
+
+    QColor playerColor = Bloqus::Gui::Defaults::playerColor(playerId);
+    _logOutput->setTextColor(playerColor);
 
     _logOutput->append(process->readAllStandardError());
 }
