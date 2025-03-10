@@ -105,6 +105,7 @@ namespace Bloqus
         bool squareFilled(int pos) const;
         bool squareFilled(const QPoint& p) const;
         bool squareFilled(int row, int col) const;
+        QString getPieceAsString() const;
         void getSquares(QVector<QPoint>& filled,
                         QVector<QPoint>& adjacent,
                         QVector<QPoint>& corners) const;

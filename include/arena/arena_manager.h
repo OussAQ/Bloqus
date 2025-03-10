@@ -34,12 +34,13 @@ private slots:
 
 private:
     QTextEdit *_logOutput;
-    BloqusWidget* _bloqus_widget;
-    QListWidget* playerList;
-    QMap<QString, QString> playerExecutables;
-    QMap<Bloqus::Game::Player_Id, QProcess*> externalPlayerProcesses;   
-    QHBoxLayout *mainLayout;
-    QPushButton *addPlayerBtn;
+    BloqusWidget* _bloqusWidget;
+    QListWidget* _playerList;
+    QMap<QString, QString> _playerExecutables;
+    QMap<Bloqus::Game::Player_Id, QProcess*> _externalPlayerProcesses;
+    QMap<Bloqus::Game::Player_Id, bool> _playerNeedsInitialData;
+    QHBoxLayout *_mainLayout;
+    QPushButton *_addPlayerBtn;
 
     static const unsigned int PIECE_FLIP_NONE = 0;
     static const unsigned int PIECE_FLIP_HORIZONTAL = 1;

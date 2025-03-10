@@ -192,8 +192,6 @@ namespace Bloqus
       return true;
     }
 
-    // =====================================================================
-
     bool Piece::contains(const QPoint& p) const
     {
       return this->contains(p.y(), p.x());
@@ -206,14 +204,10 @@ namespace Bloqus
       return (this->squares.at(pos) != ' ');
     }
 
-    // =====================================================================
-
     bool Piece::squareFilled(const QPoint& p) const
     {
       return this->squareFilled(p.y(), p.x());
     }
-
-    // =====================================================================
 
     bool Piece::squareFilled(int row,
                              int col) const
@@ -222,6 +216,24 @@ namespace Bloqus
     }
 
     // =====================================================================
+
+    QString Piece::getPieceAsString() const
+    {
+        QString shape;
+
+        for (unsigned int row = 0; row < this->nb_rows; row++) {
+            for (unsigned int col = 0; col < this->nb_cols; col++) {
+                if (squareFilled(row, col)) {
+                    shape.append("@");
+                } else {
+                    shape.append(" ");
+                }
+            }
+            shape.append("\n");
+        }
+
+        return shape;
+    }
 
     void Piece::getSquares(QVector<QPoint>& filled,
                            QVector<QPoint>& adjacent,
