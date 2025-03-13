@@ -105,12 +105,14 @@ set(BLOQUS_SOURCES
 
 set(ARENA_HEADERS
     ${INC_DIR}/${ARENA_DIR}/arena_manager.h
+    ${INC_DIR}/${ARENA_DIR}/arena_widget.h
     ${INC_DIR}/${GAME_DIR}/bloqus_widget.h
     ${BLOQUS_HEADERS}
 )
 
 set(ARENA_SOURCES
     ${SRC_DIR}/${ARENA_DIR}/arena_manager.cpp
+    ${SRC_DIR}/${ARENA_DIR}/arena_widget.cpp
     ${SRC_DIR}/${ARENA_DIR}/main.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_widget.cpp  
     ${BLOQUS_SOURCES}
