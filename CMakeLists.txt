@@ -10,6 +10,9 @@ set(GAME_TEST_DIR game_test)
 set(ARENA_DIR arena)
 set(TOURNAMENT_DIR tournament)
 
+set(GUI_DIR gui)
+set(MODEL_DIR model)
+
 # ***********************************************************************
 
 cmake_minimum_required(VERSION 3.16)
@@ -117,6 +120,27 @@ set(ARENA_SOURCES
 )
 
 
+#set(TOURNAMENT_HEADERS
+#    ${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.h
+#    ${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.h
+#)
+
+#set(TOURNAMENT_SOURCES
+#    ${SRC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.cpp
+#    ${SRC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.cpp
+#    ${SRC_DIR}/${TOURNAMENT_DIR}/main.cpp
+#)
+
+
+file(GLOB GUI_HEADERS "${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.h")
+file(GLOB MODEL_HEADERS "${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.h")
+set(TOURNAMENT_HEADERS ${GUI_HEADERS} ${MODEL_HEADERS})
+
+file(GLOB GUI_SOURCES "${SRC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.cpp")
+file(GLOB MODEL_SOURCES "${SRC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.cpp")
+set(MAIN_SOURCE "${SRC_DIR}/${TOURNAMENT_DIR}/main.cpp")
+set(TOURNAMENT_SOURCES ${GUI_SOURCES} ${MODEL_SOURCES} ${MAIN_SOURCE})
+
 # Doomed to disappear but left for testing purposes
 set(BLOQUS_GAME_SOURCES
     ${SRC_DIR}/${GAME_DIR}/main.cpp
@@ -188,7 +212,20 @@ elseif(BUILD_BLOQUS_ARENA)
     )
 
 elseif(BUILD_TOURNAMENT_MANAGER)
-    message(NOTICE "INFO: Bloqus Tournament manager is not implemented yet. Nothing be done.")
+    add_executable(${TOURNAMENT_EXEC} 
+    ${TOURNAMENT_SOURCES} 
+    ${TOURNAMENT_HEADERS} 
+    
+    ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
+    )
+    target_link_libraries(${TOURNAMENT_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
+    target_include_directories(${TOURNAMENT_EXEC} PRIVATE 
+    ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
+    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}
+    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}
+    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${ARENA_DIR}
+    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}  
+    )
 
 else()
     message(FATAL_ERROR "No build option has been specified")
