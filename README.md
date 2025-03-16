@@ -1,5 +1,9 @@
 # bloqus-arena
 
+[[_TOC_]]
+
+## Description
+
 This repository combines two programs based on the **Bloqus** video game originally developed by Yves Bailly (see [authors](#authors)), and being itself based on the **Blokus** board game. 
 
 **Bloqus Arena** is a server displaying Bloqus games controlled by external player programs.
