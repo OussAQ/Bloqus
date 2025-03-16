@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <QFileDialog>
 #include <QDir>
+#include <QLabel>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QColor>
@@ -65,36 +66,43 @@ void ArenaManager::onAddPlayerButtonClicked() {
         QDir::homePath(),
         "All Files (*)"
     );
-
-    if (!filePath.isEmpty()) {
-        QFileInfo fileInfo(filePath);
-        if (fileInfo.isExecutable()) {
-            bool ok;
-            QString customName = QInputDialog::getText(
-                this, "Enter Player Name", "Player Name:", QLineEdit::Normal, fileInfo.baseName(), &ok);
-
-            if (!ok || customName.isEmpty()) {
-                qDebug() << "Player name input canceled.";
-                return;
-            }
-
-            _playerExecutables[customName] = filePath;
-            _playerList->addItem("✔ " + customName);
-            qDebug() << "Added external player:" << customName << " -> " << filePath;
-        } else {
-            QMessageBox::warning(this, "Invalid File", "The selected file is not executable.");
-        }
+    if (filePath.isEmpty()) {
+        return;
     }
+
+    QFileInfo fileInfo(filePath);
+    if (!fileInfo.isExecutable()) {
+        QMessageBox::warning(this, "Invalid File", "The selected file is not executable.");
+        return;
+    }
+
+    bool ok;
+    QString customName = QInputDialog::getText(this, "Enter Player Name", "Player Name:", QLineEdit::Normal, fileInfo.baseName(), &ok);
+    if (!ok || customName.isEmpty()) {
+        qDebug() << "Player name input canceled.";
+        return;
+    }
+
+    addPlayerFromProgramPath(filePath, customName);
+}
+
+void ArenaManager::addPlayerFromProgramPath(const QString &path, const QString &nickname)
+{
+    _playerExecutables[nickname] = path;
+    _playerList->addItem("✔ " + nickname);
+    qDebug() << "Added external player:" << nickname << " -> " << path;
 }
 
 void ArenaManager::onStartMatchButtonClicked() {
     _addPlayerBtn->setEnabled(false);
-    _bloqusWidget->newGame(4);
+    int numberOfExternalPlayers = _playerList->count();
+    if (numberOfExternalPlayers <= 0 || numberOfExternalPlayers > 4) {
+        qDebug() << "ERROR: Could not start game with invalid number of players" << numberOfExternalPlayers;
+        return;
+    }
+    _bloqusWidget->newGame(numberOfExternalPlayers);
 
-    int playerCount = _playerList->count();
-    int externalPlayerCount = 0;
-
-    for (int i = 0; i < playerCount; i++) {
+    for (int i = 0; i < numberOfExternalPlayers; i++) {
         QString playerName = _playerList->item(i)->text().mid(2);
         
         if (_playerExecutables.contains(playerName)) {
@@ -107,7 +115,6 @@ void ArenaManager::onStartMatchButtonClicked() {
                 process->start();
                 
                 _externalPlayerProcesses[playerId] = process;
-                externalPlayerCount++;
 
                 connect(process, &QProcess::readyReadStandardError, this, &ArenaManager::onExternalPlayerDebugMessageReceived);
                 connect(process, &QProcess::readyReadStandardOutput, this, &ArenaManager::onExternalPlayerMoveReceived);
@@ -121,14 +128,8 @@ void ArenaManager::onStartMatchButtonClicked() {
         }
     }
 
-    for (int i = externalPlayerCount; i < 4; i++) {
-        QString aiPlayerName = "AI_Player_" + QString::number(i + 1);
-        _bloqusWidget->addComputerPlayer(aiPlayerName, BloqusWidget::ALLOWED_TIME_5_MINUTES);
-        qDebug() << "AI Player added:" << aiPlayerName;
-    }
-
     connect(_bloqusWidget, &BloqusWidget::currentPlayerChanged, this, &ArenaManager::onExternalPlayerMoveRequested);
-    qDebug() << "Starting match with" << externalPlayerCount << "external players and" << (4 - externalPlayerCount) << "AI players.";
+    qDebug() << "Starting match with" << numberOfExternalPlayers << "external players";
     _bloqusWidget->startGame();
 
     QTimer::singleShot(1000, this, [this]() {
@@ -219,7 +220,7 @@ void ArenaManager::onGameEnded() {
         return a.second > b.second;
     });
 
-    for (const auto &entry : scores) {
+    for (const QPair<QString, int> &entry : scores) {
         result += entry.first + ": " + QString::number(entry.second) + "\n";
     }
 
@@ -333,7 +334,6 @@ void ArenaManager::onExternalPlayerMoveReceived() {
         return;
     }
 
-
     Bloqus::Game::Player_Id playerId = _externalPlayerProcesses.keys(process)[0];
     if (playerId == Bloqus::Game::Player_Id::No_Player) {
         qDebug() << "Error: Invalid Player ID: " << playerId;
@@ -379,4 +379,9 @@ void ArenaManager::onExternalPlayerDebugMessageReceived() {
     _logOutput->setTextColor(playerColor);
 
     _logOutput->append(process->readAllStandardError());
+}
+
+unsigned int ArenaManager::getPlayerPoints(Bloqus::Game::Player_Id pid)
+{
+    return _bloqusWidget->getPoints(pid);
 }

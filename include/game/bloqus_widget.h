@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QDialog>
+#include <QString>
 
 #include "bloqus_game.h"
 #include "bloqus_game_game.h"
@@ -21,7 +22,6 @@ public:
 
     void displayWaitingBoard(unsigned int numberOfPlayers);
     void newGame(unsigned int numberOfPlayers);
-    Bloqus::Game::Player_Id addComputerPlayer(const QString& name, unsigned int allowed_time);
     Bloqus::Game::Player_Id addExternalPlayer(const QString& name, unsigned int allowed_time);
     void startGame();
     void stopGame();
@@ -41,7 +41,6 @@ public slots:
     void onMoveRejected(const Bloqus::Game::Player_Move& pm);
     void onCurrentPlayerChanged(Bloqus::Game::Player_Id newPID);
     void onGameEnds();
-    void onPlayerTimeout();
 
 signals:
     void playerActionRejected(const QString& message);
@@ -51,13 +50,15 @@ signals:
     void gameEnds();
 
 private:
-    Bloqus::Game::Player_Id addGenericPlayer(const QString& name, unsigned int allowed_time, bool isExternal);
+    void retrievePlayerPointsFromGame();
+    void retrievePlayerPointsFromGame(Bloqus::Game::Player_Id pid);
     bool checkPlayerAction(Bloqus::Game::Player_Id pid, Bloqus::Game::Piece_Shape pieceShape);
 
     Ui::BloqusWidget* _ui;
     Bloqus::Game::Game* _game;
     unsigned int _playerIndexToAdd;
     QString _errorMessage;
+    QMap<Bloqus::Game::Player_Id, int> _playerPoints;
 };
 
 #endif // BLOQUS_WIDGET_H
