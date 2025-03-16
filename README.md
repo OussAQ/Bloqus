@@ -32,13 +32,6 @@ $ make distclean
 
 ## Testing
 
-Test the main Bloqus game with
-
-```
-$ make bloqus
-$ ./build/bloqus
-```
-
 Build and run unit tests with
 
 ```
@@ -75,9 +68,14 @@ libgl1-mesa-dev qt6-l10n-tools
 
 ## Authors
 
+### Original Bloqus game (Qt/C++ 4.5.1)
+
+- Yves Bailly (hosted by TuxFamily: <https://bloqus.tuxfamily.org/>)
+
+### Qt6 Bloqus port, Bloqus Arena & Tournament Manager
+
 - Oussama Aqebli <oussama.aqebli@ecole.ensicaen.fr>
 - Imane El-Ouatili <imane.el-ouatili@ecole.ensicaen.fr>
 - Rania Fouad <rania.fouad@ecole.ensicaen.fr>
 - Morgan Gillette <morgan.gillette@ecole.ensicaen.fr>
 - Daphné Larrivain <daphne.larrivain@ecole.ensicaen.fr>
-
