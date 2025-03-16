@@ -2,16 +2,12 @@
 #define ARENA_MANAGER_H
 
 #include <QMainWindow>
-#include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QListWidget>
 #include <QTextEdit>
-#include <QLabel>
 #include <QMap>
-#include <QProcess> 
-#include <QTimer>
-#include <QElapsedTimer>
+#include <QProcess>
 
 #include "bloqus_widget.h"
 
@@ -20,6 +16,8 @@ class ArenaManager : public QMainWindow {
 
 public:
     explicit ArenaManager(QWidget *parent = nullptr);
+    void addPlayerFromProgramPath(const QString &path, const QString &nickname);
+    unsigned int getPlayerPoints(Bloqus::Game::Player_Id pid);
 
 private slots:
     void onAddPlayerButtonClicked();

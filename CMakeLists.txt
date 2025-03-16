@@ -34,9 +34,6 @@ find_package(Qt6 COMPONENTS Core Gui Widgets LinguistTools REQUIRED)
 
 # ************************* BUILD OPTIONS *******************************
 
-# Doomed to disappear but left for testing purposes
-option(BUILD_BLOQUS_GAME "Build and link the Bloqus game main executable" OFF)
-
 option(BUILD_BLOQUS_GAME_TESTS "Build the tests for the Bloqus game" OFF)
 option(BUILD_BLOQUS_ARENA "Build the Bloqus manager (Bloqus Arena)" OFF)
 option(BUILD_TOURNAMENT_MANAGER "Build the Bloqus tournament manager" OFF)
@@ -78,11 +75,8 @@ set(BLOQUS_HEADERS
     ${INC_DIR}/${GAME_DIR}/bloqus_gui_game_scene.h
     ${INC_DIR}/${GAME_DIR}/bloqus_gui_game_view.h
     ${INC_DIR}/${GAME_DIR}/bloqus_gui_player.h
-    ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player.h
-    ${INC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.h
     ${INC_DIR}/${GAME_DIR}/bloqus_game_external_player.h
     ${INC_DIR}/${GAME_DIR}/bloqus_widget.h
-    ${INC_DIR}/${GAME_DIR}/mainwidget.h
 )
 
 set(BLOQUS_SOURCES
@@ -99,11 +93,8 @@ set(BLOQUS_SOURCES
     ${SRC_DIR}/${GAME_DIR}/bloqus_gui_game_scene.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_gui_game_view.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_gui_player.cpp
-    ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player.cpp
-    ${SRC_DIR}/${GAME_DIR}/bloqus_game_computer_player_strength_2.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_game_external_player.cpp
     ${SRC_DIR}/${GAME_DIR}/bloqus_widget.cpp
-    ${SRC_DIR}/${GAME_DIR}/mainwidget.cpp
 )
 
 set(ARENA_HEADERS
@@ -119,70 +110,29 @@ set(ARENA_SOURCES
     ${BLOQUS_SOURCES}
 )
 
-
-#set(TOURNAMENT_HEADERS
-#    ${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.h
-#    ${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.h
-#)
-
-#set(TOURNAMENT_SOURCES
-#    ${SRC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.cpp
-#    ${SRC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.cpp
-#    ${SRC_DIR}/${TOURNAMENT_DIR}/main.cpp
-#)
-
-
 file(GLOB GUI_HEADERS "${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.h")
 file(GLOB MODEL_HEADERS "${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.h")
-set(TOURNAMENT_HEADERS ${GUI_HEADERS} ${MODEL_HEADERS})
+set(TOURNAMENT_HEADERS
+    ${GUI_HEADERS}
+    ${MODEL_HEADERS}
+)
 
 file(GLOB GUI_SOURCES "${SRC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.cpp")
 file(GLOB MODEL_SOURCES "${SRC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.cpp")
 set(MAIN_SOURCE "${SRC_DIR}/${TOURNAMENT_DIR}/main.cpp")
-set(TOURNAMENT_SOURCES ${GUI_SOURCES} ${MODEL_SOURCES} ${MAIN_SOURCE})
-
-# Doomed to disappear but left for testing purposes
-set(BLOQUS_GAME_SOURCES
-    ${SRC_DIR}/${GAME_DIR}/main.cpp
+set(TOURNAMENT_SOURCES
+    ${GUI_SOURCES}
+    ${MODEL_SOURCES}
+    ${MAIN_SOURCE}
 )
-
-# set(BLOQUS_GAME_TEST_HEADERS
-#     ${INC_DIR}/${GAME_TEST_DIR}/...
-# )
-
-# set(BLOQUS_GAME_TEST_SOURCES
-#     ${SRC_DIR}/${GAME_TEST_DIR}/...
-# )
-
-# set(BLOQUS_ARENA_HEADERS
-#     ${INC_DIR}/${ARENA_DIR}/...
-# )
-
-# set(BLOQUS_ARENA_SOURCES
-#     ${SRC_DIR}/${ARENA_DIR}/...
-# )
 
 # ***************************** BUILD ***********************************
 
-set(GAME_EXEC bloqus)
 set(GAME_TEST_EXEC test_bloqus)
 set(ARENA_EXEC bloqusArena)
 set(TOURNAMENT_EXEC bloqusTournament)
 
-if(BUILD_BLOQUS_GAME)
-    add_executable(${GAME_EXEC} 
-        ${BLOQUS_GAME_SOURCES} 
-        ${BLOQUS_SOURCES} 
-        ${BLOQUS_HEADERS} 
-        ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
-    )
-    target_link_libraries(${GAME_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
-    target_include_directories(${GAME_EXEC} PRIVATE 
-        ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
-        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}
-    )
-
-elseif(BUILD_BLOQUS_GAME_TESTS)
+if(BUILD_BLOQUS_GAME_TESTS)
     # add_executable(${GAME_TEST_EXEC} 
     #     ${BLOQUS_GAME_TEST_SOURCES} 
     #     ${BLOQUS_GAME_TEST_HEADERS} 
@@ -220,11 +170,11 @@ elseif(BUILD_TOURNAMENT_MANAGER)
     )
     target_link_libraries(${TOURNAMENT_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
     target_include_directories(${TOURNAMENT_EXEC} PRIVATE 
-    ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
-    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}
-    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}
-    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${ARENA_DIR}
-    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}  
+        ${CMAKE_SOURCE_DIR}/${FORMS_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${ARENA_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}
     )
 
 else()
@@ -233,4 +183,3 @@ else()
 endif()
 
 message(STATUS "Ended successfully")
-
