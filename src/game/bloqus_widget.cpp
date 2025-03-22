@@ -33,7 +33,6 @@ void BloqusWidget::displayWaitingBoard(unsigned int numberOfPlayers)
     this->showMaximized();
 }
 
-// In BloqusWidget::newGame():
 void BloqusWidget::newGame(unsigned int numberOfPlayers)
 {
     if ( _game != 0 ) {
@@ -48,7 +47,6 @@ void BloqusWidget::newGame(unsigned int numberOfPlayers)
     connect(_game, &Game::Game::playerMoveRejected, this, &BloqusWidget::onMoveRejected);
     connect(_game, &Game::Game::gameEnds, this, &BloqusWidget::onGameEnds);
 
-    // Add timeout connections for all players as they're created
     for (unsigned int i = 0; i < numberOfPlayers; i++) {
         Game::Player_Id pid = Game::indexToPlayerId(i);
         if (Game::Player* player = _game->player(pid)) {
@@ -57,14 +55,11 @@ void BloqusWidget::newGame(unsigned int numberOfPlayers)
     }
 }
 
-// Modify onPlayerTimeout to work with the existing game structure:
 void BloqusWidget::onPlayerTimeout()
 {
     Game::Player* player = qobject_cast<Game::Player*>(sender());
     if (player && player->isCurrent() && player->remainingTime() == 0) {
-        // Force move with empty/invalid move
         if (Game::External_Player* extPlayer = dynamic_cast<Game::External_Player*>(player)) {
-            // Submit an invalid move to force the game to progress
             extPlayer->suggestMove(Game::Piece_Shape::No_Shape, 0, 0);
             emit playerMoveRejected(QString("Player %1 timed out").arg(player->id()));
         }
