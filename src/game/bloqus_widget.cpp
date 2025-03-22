@@ -27,12 +27,13 @@ void BloqusWidget::displayWaitingBoard(unsigned int numberOfPlayers)
 {
     newGame(numberOfPlayers);
     for (int i = 0; i < numberOfPlayers; i++) {
-        addExternalPlayer(QString(" "), ALLOWED_TIME_5_MINUTES);
+        addComputerPlayer(QString(" "), ALLOWED_TIME_5_MINUTES);
     }
     _ui->grid_view->setup(_game);
     this->showMaximized();
 }
 
+// In BloqusWidget::newGame():
 void BloqusWidget::newGame(unsigned int numberOfPlayers)
 {
     if ( _game != 0 ) {
@@ -46,10 +47,31 @@ void BloqusWidget::newGame(unsigned int numberOfPlayers)
     connect(_game, &Game::Game::currentPlayerChanged, this, &BloqusWidget::onCurrentPlayerChanged);
     connect(_game, &Game::Game::playerMoveRejected, this, &BloqusWidget::onMoveRejected);
     connect(_game, &Game::Game::gameEnds, this, &BloqusWidget::onGameEnds);
-    retrievePlayerPointsFromGame();
+
+    // Add timeout connections for all players as they're created
+    for (unsigned int i = 0; i < numberOfPlayers; i++) {
+        Game::Player_Id pid = Game::indexToPlayerId(i);
+        if (Game::Player* player = _game->player(pid)) {
+            connect(player, SIGNAL(timeChanged()), this, SLOT(onPlayerTimeout()));
+        }
+    }
 }
 
-Game::Player_Id BloqusWidget::addExternalPlayer(const QString& name, unsigned int allowed_time)
+// Modify onPlayerTimeout to work with the existing game structure:
+void BloqusWidget::onPlayerTimeout()
+{
+    Game::Player* player = qobject_cast<Game::Player*>(sender());
+    if (player && player->isCurrent() && player->remainingTime() == 0) {
+        // Force move with empty/invalid move
+        if (Game::External_Player* extPlayer = dynamic_cast<Game::External_Player*>(player)) {
+            // Submit an invalid move to force the game to progress
+            extPlayer->suggestMove(Game::Piece_Shape::No_Shape, 0, 0);
+            emit playerMoveRejected(QString("Player %1 timed out").arg(player->id()));
+        }
+    }
+}
+
+Game::Player_Id BloqusWidget::addGenericPlayer(const QString& name, unsigned int allowed_time, bool isExternal)
 {
     if (_game->nbPlayers() == _playerIndexToAdd) {
         emit errorMessage(QString("%1 players were already added").arg(_playerIndexToAdd));
@@ -57,9 +79,23 @@ Game::Player_Id BloqusWidget::addExternalPlayer(const QString& name, unsigned in
     }
 
     Game::Player_Id pid = Game::indexToPlayerId(_playerIndexToAdd);
-    _game->createExternalPlayer(pid, name, allowed_time);
+    if (isExternal) {
+        _game->createExternalPlayer(pid, name, allowed_time);
+    } else {
+        _game->createComputerPlayer(pid, name, allowed_time);
+    }
     _playerIndexToAdd++;
     return pid;
+}
+
+Game::Player_Id BloqusWidget::addComputerPlayer(const QString& name, unsigned int allowed_time)
+{
+    return addGenericPlayer(name, allowed_time, false);
+}
+
+Game::Player_Id BloqusWidget::addExternalPlayer(const QString& name, unsigned int allowed_time)
+{
+    return addGenericPlayer(name, allowed_time, true);
 }
 
 void BloqusWidget::startGame()
@@ -77,7 +113,6 @@ void BloqusWidget::startGame()
     _ui->grid_view->setup(_game);
     this->showMaximized();
     _game->startGame();
-    retrievePlayerPointsFromGame();
 }
 
 void BloqusWidget::closeWidget()
@@ -145,11 +180,26 @@ void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape p
 
 unsigned int BloqusWidget::getPoints(Game::Player_Id pid)
 {
-    return _playerPoints[pid];
+    if (!_game) {
+        qDebug() << "Error: _game is NULL when getting points!";
+        return 0;
+    }
+
+    if (pid == Game::Player_Id::No_Player || pid < 0 || pid >= _game->nbPlayers()) {
+        qDebug() << "Error: Invalid Player ID:" << pid;
+        return 0;
+    }
+
+    Game::Player* player = _game->player(pid);
+    if (!player) {
+        qDebug() << "Error: player() returned NULL for Player ID:" << pid;
+        return 0;
+    }
+
+    return player->points();
 }
 
-int BloqusWidget::getNumberOfPlayers() const
-{
+int BloqusWidget::getNumberOfPlayers() const {
     if (!_game) {
         qDebug() << "Error: _game is NULL when fetching number of players!";
         return 0;
@@ -157,8 +207,7 @@ int BloqusWidget::getNumberOfPlayers() const
     return _game->nbPlayers();
 }
 
-Bloqus::Game::Player* BloqusWidget::getPlayer(Bloqus::Game::Player_Id pid) const
-{
+Bloqus::Game::Player* BloqusWidget::getPlayer(Bloqus::Game::Player_Id pid) const {
     if (!_game) {
         qDebug() << "Error: _game is NULL when fetching player!";
         return nullptr;
@@ -167,35 +216,11 @@ Bloqus::Game::Player* BloqusWidget::getPlayer(Bloqus::Game::Player_Id pid) const
     return _game->player(pid);
 }
 
-void BloqusWidget::stopGame()
-{
+void BloqusWidget::stopGame() {
     if (_game) {
         _game->stopGame();  
         emit gameEnds();  
     }
-}
-
-void BloqusWidget::retrievePlayerPointsFromGame()
-{
-    retrievePlayerPointsFromGame(Game::Player_Id::North_East_Player);
-    retrievePlayerPointsFromGame(Game::Player_Id::North_West_Player);
-    retrievePlayerPointsFromGame(Game::Player_Id::South_East_Player);
-    retrievePlayerPointsFromGame(Game::Player_Id::South_West_Player);
-}
-
-void BloqusWidget::retrievePlayerPointsFromGame(Game::Player_Id pid)
-{
-    if (!_game) {
-        _playerPoints[pid] = 0;
-        return;
-    }
-
-    Game::Player* player = _game->player(pid);
-    if (!player) {
-        _playerPoints[pid] = 0;
-        return;
-    }
-    _playerPoints[pid] = player->points();
 }
 
 /********************************** Slots *************************************/
@@ -212,12 +237,10 @@ void BloqusWidget::onCurrentPlayerChanged(Game::Player_Id newPID)
     }
 
     qDebug() << "bloquswidget: Player changed " << newPID;
-    retrievePlayerPointsFromGame();
     emit currentPlayerChanged(newPID);
 }
 
 void BloqusWidget::onGameEnds()
 {
-    retrievePlayerPointsFromGame();
     emit gameEnds();
 }

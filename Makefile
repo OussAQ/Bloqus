@@ -1,5 +1,6 @@
 BUILD_DIR=build
 
+BUILD_GAME_OPT=BUILD_BLOQUS_GAME
 BUILD_GAME_TEST_OPT=BUILD_BLOQUS_GAME_TESTS
 BUILD_ARENA_OPT=BUILD_BLOQUS_ARENA
 BUILD_TOURN_OPT=BUILD_TOURNAMENT_MANAGER
@@ -7,6 +8,11 @@ BUILD_TOURN_OPT=BUILD_TOURNAMENT_MANAGER
 .PHONY: all clean distclean
 
 all: arena
+
+# Doomed to disappear but left for testing purposes
+bloqus:
+	mkdir -p $(BUILD_DIR)
+	cd $(BUILD_DIR) && cmake -D $(BUILD_GAME_OPT)=ON -D $(BUILD_GAME_TEST_OPT)=OFF -D $(BUILD_ARENA_OPT)=OFF -D $(BUILD_TOURN_OPT)=OFF .. && make
 
 test_bloqus:
 	mkdir -p $(BUILD_DIR)
