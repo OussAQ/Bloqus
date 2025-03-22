@@ -10,6 +10,8 @@
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QColor>
+#include <QMap>
+#include <QFontDatabase>
 
 #include "bloqus_game_piece.h"
 #include "bloqus_game_player.h"
@@ -65,26 +67,33 @@ void ArenaManager::onAddPlayerButtonClicked() {
         QDir::homePath(),
         "All Files (*)"
     );
-
-    if (!filePath.isEmpty()) {
-        QFileInfo fileInfo(filePath);
-        if (fileInfo.isExecutable()) {
-            bool ok;
-            QString customName = QInputDialog::getText(
-                this, "Enter Player Name", "Player Name:", QLineEdit::Normal, fileInfo.baseName(), &ok);
-
-            if (!ok || customName.isEmpty()) {
-                qDebug() << "Player name input canceled.";
-                return;
-            }
-
-            _playerExecutables[customName] = filePath;
-            _playerList->addItem("✔ " + customName);
-            qDebug() << "Added external player:" << customName << " -> " << filePath;
-        } else {
-            QMessageBox::warning(this, "Invalid File", "The selected file is not executable.");
-        }
+    if (filePath.isEmpty()) {
+        return;
     }
+
+    QFileInfo fileInfo(filePath);
+    if (!fileInfo.isExecutable()) {
+        QMessageBox::warning(this, "Invalid File", "The selected file is not executable.");
+        return;
+    }
+
+    bool ok;
+    QString customName = QInputDialog::getText(
+        this, "Enter Player Name", "Player Name:", QLineEdit::Normal, fileInfo.baseName(), &ok);
+
+    if (!ok || customName.isEmpty()) {
+        qDebug() << "Player name input canceled.";
+        return;
+    }
+
+    addPlayerFromProgramPath(filePath, customName);
+}
+
+void ArenaManager::addPlayerFromProgramPath(const QString &path, const QString &nickname)
+{
+    _playerExecutables[nickname] = path;
+    _playerList->addItem("✔ " + nickname);
+    qDebug() << "Added external player:" << nickname << " -> " << path;
 }
 
 void ArenaManager::onStartMatchButtonClicked() {
@@ -115,6 +124,7 @@ void ArenaManager::onStartMatchButtonClicked() {
                 qDebug() << "External player started:" << playerName << " (ID:" << playerId << ")";
 
                 _playerNeedsInitialData[playerId] = true;
+                _playerLastMove[playerId] = playerNoLastMove();
             } else {
                 qDebug() << "Failed to add external player:" << playerName;
             }
@@ -142,6 +152,11 @@ void ArenaManager::onStartMatchButtonClicked() {
     });
 }
 
+QString ArenaManager::playerNoLastMove() const
+{
+    return QString("-1 -1 -1 -1 -1");
+}
+
 void ArenaManager::onStopMatchButtonClicked() {
     qDebug() << "Arrêt du match demandé...";
     _addPlayerBtn->setEnabled(true);
@@ -152,11 +167,13 @@ void ArenaManager::onStopMatchButtonClicked() {
     }
 
     disconnect(_bloqusWidget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
+    disconnect(_bloqusWidget, &BloqusWidget::playerActionRejected, this, &ArenaManager::onPlayerActionRejected);
+    disconnect(_bloqusWidget, &BloqusWidget::playerMoveRejected, this, &ArenaManager::onPlayerMoveRejected);
 
     _bloqusWidget->stopGame();
     qDebug() << "   Le jeu a été arrêté.";
 
-    for (auto process : _externalPlayerProcesses) {
+    for (QProcess *process : _externalPlayerProcesses) {
         if (process) {
             process->kill();
             process->waitForFinished();
@@ -178,6 +195,8 @@ void ArenaManager::onStopMatchButtonClicked() {
     qDebug() << "   Plateau de jeu réinitialisé.";
 
     connect(_bloqusWidget, &BloqusWidget::gameEnds, this, &ArenaManager::onGameEnded);
+    connect(_bloqusWidget, &BloqusWidget::playerActionRejected, this, &ArenaManager::onPlayerActionRejected);
+    connect(_bloqusWidget, &BloqusWidget::playerMoveRejected, this, &ArenaManager::onPlayerMoveRejected);
 
     QMessageBox::information(this, "Match Stopped", "Le match a été arrêté et le jeu a été réinitialisé.");
 }
@@ -219,7 +238,7 @@ void ArenaManager::onGameEnded() {
         return a.second > b.second;
     });
 
-    for (const auto &entry : scores) {
+    for (const QPair<QString, int> &entry : scores) {
         result += entry.first + ": " + QString::number(entry.second) + "\n";
     }
 
@@ -294,7 +313,12 @@ void ArenaManager::onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerI
         sendInitialGameDataToPlayer(playerId);
     }
 
-    sendDataToPlayer(playerId, "MOVE_REQUEST\n");
+    QString data = QString("MOVE_REQUEST\n");
+    for (auto pid : _playerLastMove.keys()) {
+        data += QString::number(pid) + ": " + _playerLastMove[pid] + "\n";
+    }
+
+    sendDataToPlayer(playerId, data);
 }
 
 void ArenaManager::onExternalPlayerMoveReceived() {
@@ -304,17 +328,25 @@ void ArenaManager::onExternalPlayerMoveReceived() {
         return;
     }
 
+    Bloqus::Game::Player_Id playerId = _externalPlayerProcesses.keys(process)[0];
+    if (playerId == Bloqus::Game::Player_Id::No_Player) {
+        qDebug() << "Error: Invalid Player ID: " << playerId;
+        return;
+    }
+
     QString response = process->readLine().trimmed();
     qDebug() << "Received response from external player:" << response;
 
     if (response.isEmpty()) {
         qDebug() << "Error: Empty move response!";
+        _playerLastMove[playerId] = playerNoLastMove();
         return;
     }
 
     QStringList moveData = response.split(" ");
     if (moveData.size() < 5) {
         qDebug() << "Error: Invalid move format! Expected format: ID Row Col Rotations Flips";
+        _playerLastMove[playerId] = playerNoLastMove();
         return;
     }
 
@@ -322,6 +354,7 @@ void ArenaManager::onExternalPlayerMoveReceived() {
     int piece_id = moveData[0].toInt(&ok0);
     if (piece_id == 0) {
         qDebug() << "Invalid piece id";
+        _playerLastMove[playerId] = playerNoLastMove();
         return;
     }
     int row = moveData[1].toInt(&ok1);
@@ -330,13 +363,7 @@ void ArenaManager::onExternalPlayerMoveReceived() {
     int flips = moveData[4].toInt(&ok4);
     if (!ok0 || !ok1 || !ok2 || !ok3 || !ok4) {
         qDebug() << "Error: Invalid data: " << moveData;
-        return;
-    }
-
-
-    Bloqus::Game::Player_Id playerId = _externalPlayerProcesses.keys(process)[0];
-    if (playerId == Bloqus::Game::Player_Id::No_Player) {
-        qDebug() << "Error: Invalid Player ID: " << playerId;
+        _playerLastMove[playerId] = playerNoLastMove();
         return;
     }
 
@@ -355,11 +382,18 @@ void ArenaManager::onExternalPlayerMoveReceived() {
         break;
     default:
         qDebug() << "Invalid flip given by player" << playerId << ". No flip applied";
+        _playerLastMove[playerId] = playerNoLastMove();
         break;
     }
 
     _bloqusWidget->playerRotatePieceClockwise(playerId, (Bloqus::Game::Piece_Shape)piece_id, rotations);
     _bloqusWidget->playerPlayMove(playerId, (Bloqus::Game::Piece_Shape)piece_id, row, col);
+
+    _playerLastMove[playerId] = QString::number(piece_id) + " " +
+                                QString::number(row) + " " +
+                                QString::number(col) + " " +
+                                QString::number(rotations) + " " +
+                                QString::number(flips);
 }
 
 void ArenaManager::onExternalPlayerDebugMessageReceived() {
@@ -377,6 +411,21 @@ void ArenaManager::onExternalPlayerDebugMessageReceived() {
 
     QColor playerColor = Bloqus::Gui::Defaults::playerColor(playerId);
     _logOutput->setTextColor(playerColor);
-
+    _logOutput->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    _logOutput->setFontPointSize(7);
     _logOutput->append(process->readAllStandardError());
+}
+
+void ArenaManager::onPlayerActionRejected(const QString &message, Bloqus::Game::Player_Id playerId)
+{
+    _playerLastMove[playerId] = playerNoLastMove();
+    _logOutput->setTextColor(Qt::black);
+    _logOutput->append(QString("ERROR: ") + message);
+}
+
+void ArenaManager::onPlayerMoveRejected(const QString &message, Bloqus::Game::Player_Id playerId)
+{
+    _playerLastMove[playerId] = playerNoLastMove();
+    _logOutput->setTextColor(Qt::black);
+    _logOutput->append(QString("ERROR: ") + message);
 }
