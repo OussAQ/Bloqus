@@ -2,6 +2,7 @@
 
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QFileInfo>
 
 using namespace std;
 
@@ -12,7 +13,7 @@ LoadWidget::LoadWidget(QWidget* parent)
       _errorMsg(new QLabel("")),
       _valid(false) {
     // title
-    QLabel* title = new QLabel("Please Select 32 Players");
+    QLabel* title = new QLabel("Please Select Player Directory");
     title->setStyleSheet("font-size: 20px;");
     title->setAlignment(Qt::AlignCenter);
 
@@ -48,13 +49,29 @@ void LoadWidget::openDir() {
 
     if (!_dialog.exec()) return;
 
+    QString dirPath = _dialog.selectedFiles().first();
+    QDir dir(dirPath);
+    QStringList files = dir.entryList(QDir::Files);
+
+    for (auto filename : files) {
+        // Store the full absolute path to the file
+        QString fullPath = dir.absoluteFilePath(filename);
+        QFileInfo fileInfo(fullPath);
+        
+        if (fileInfo.isExecutable()) {
+            _fileList->append(fullPath);
+            // Display just the filename in the list view for clarity
+            _listView->addItem(filename);
+        }
+    }
+/*
     QDir dir(_dialog.selectedFiles().first());
     QStringList files = dir.entryList(QDir::Files);
 
     for (auto filename : files) {
         _fileList->append(filename);
     }
-    _listView->addItems(*_fileList);
+    _listView->addItems(*_fileList);*/
 
     errorHandling();
 }

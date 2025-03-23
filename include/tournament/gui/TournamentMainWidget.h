@@ -1,5 +1,5 @@
-#ifndef MAINWIDGET_H
-#define MAINWIDGET_H
+#ifndef TOURNAMENT_MAIN_WIDGET_H
+#define TOURNAMENT_MAIN_WIDGET_H
 
 #include <QPushButton>
 #include <QTabWidget>
@@ -8,11 +8,11 @@
 
 #include "LoadWidget.h"
 
-class MainWidget : public QWidget {
+class TournamentMainWidget : public QWidget {
     Q_OBJECT
 
    public:
-    MainWidget(QWidget* parent = nullptr);
+    explicit TournamentMainWidget(QWidget* parent = nullptr);
 
    public slots:
     void switchWidget();

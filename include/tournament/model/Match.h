@@ -8,11 +8,11 @@
 #include "Player.h"
 
 class Match {
-   private:
+private:
     std::vector<std::pair<Player*, unsigned int>> _playersScores;
     bool _isDone;
 
-   public:
+public:
     Match(std::vector<Player*> players);
     unsigned int getScore(Player* p);
     void play();

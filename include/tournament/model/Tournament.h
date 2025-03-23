@@ -9,14 +9,14 @@
 #include "Pool.h"
 
 class Tournament {
-   private:
+private:
     std::vector<Player*> _players;
     LevelManager* _mgr;
 
     std::string filename(const std::string& filepath);
     void initPlayers(const std::vector<std::string> paths);
 
-   public:
+public:
     Tournament(const std::vector<std::string> paths);
 
     Pool* curPool();

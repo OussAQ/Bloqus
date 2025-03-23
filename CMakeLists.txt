@@ -108,59 +108,62 @@ set(BLOQUS_SOURCES
 
 set(ARENA_HEADERS
     ${INC_DIR}/${ARENA_DIR}/arena_manager.h
-    ${INC_DIR}/${GAME_DIR}/bloqus_widget.h
     ${BLOQUS_HEADERS}
 )
 
 set(ARENA_SOURCES
     ${SRC_DIR}/${ARENA_DIR}/arena_manager.cpp
-    ${SRC_DIR}/${ARENA_DIR}/main.cpp
-    ${SRC_DIR}/${GAME_DIR}/bloqus_widget.cpp  
     ${BLOQUS_SOURCES}
 )
 
-
-#set(TOURNAMENT_HEADERS
-#    ${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.h
-#    ${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.h
-#)
-
-#set(TOURNAMENT_SOURCES
-#    ${SRC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.cpp
-#    ${SRC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.cpp
-#    ${SRC_DIR}/${TOURNAMENT_DIR}/main.cpp
-#)
-
-
-file(GLOB GUI_HEADERS "${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.h")
-file(GLOB MODEL_HEADERS "${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.h")
-set(TOURNAMENT_HEADERS ${GUI_HEADERS} ${MODEL_HEADERS})
-
-file(GLOB GUI_SOURCES "${SRC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.cpp")
-file(GLOB MODEL_SOURCES "${SRC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.cpp")
-set(MAIN_SOURCE "${SRC_DIR}/${TOURNAMENT_DIR}/main.cpp")
-set(TOURNAMENT_SOURCES ${GUI_SOURCES} ${MODEL_SOURCES} ${MAIN_SOURCE})
-
-# Doomed to disappear but left for testing purposes
-set(BLOQUS_GAME_SOURCES
-    ${SRC_DIR}/${GAME_DIR}/main.cpp
+set(TOURNAMENT_HEADERS
+    ${INC_DIR}/${TOURNAMENT_DIR}/gui/LoadWidget.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/gui/MatchWidget.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/gui/NumberDisplayWidget.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/gui/PoolWidget.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/gui/ScoreboardWidget.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/gui/TabWidget.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/gui/TournamentMainWidget.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/gui/TournamentWidget.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/model/Level.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/model/LevelBuilder.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/model/LevelManager.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/model/Match.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/model/Player.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/model/Pool.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/model/Round.h
+    ${INC_DIR}/${TOURNAMENT_DIR}/model/Tournament.h
+    ${ARENA_HEADERS}
 )
 
-# set(BLOQUS_GAME_TEST_HEADERS
-#     ${INC_DIR}/${GAME_TEST_DIR}/...
-# )
+set(TOURNAMENT_SOURCES
+    ${SRC_DIR}/${TOURNAMENT_DIR}/gui/LoadWidget.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/gui/MatchWidget.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/gui/NumberDisplayWidget.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/gui/PoolWidget.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/gui/ScoreboardWidget.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/gui/TabWidget.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/gui/TournamentMainWidget.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/gui/TournamentWidget.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/model/Level.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/model/LevelBuilder.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/model/LevelManager.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/model/Match.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/model/Player.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/model/Pool.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/model/Round.cpp
+    ${SRC_DIR}/${TOURNAMENT_DIR}/model/Tournament.cpp
+    ${ARENA_SOURCES}
+)
 
-# set(BLOQUS_GAME_TEST_SOURCES
-#     ${SRC_DIR}/${GAME_TEST_DIR}/...
-# )
+# file(GLOB GUI_HEADERS "${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.h")
+# file(GLOB MODEL_HEADERS "${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.h")
+# set(TOURNAMENT_HEADERS ${GUI_HEADERS} ${MODEL_HEADERS})
 
-# set(BLOQUS_ARENA_HEADERS
-#     ${INC_DIR}/${ARENA_DIR}/...
-# )
-
-# set(BLOQUS_ARENA_SOURCES
-#     ${SRC_DIR}/${ARENA_DIR}/...
-# )
+# file(GLOB GUI_SOURCES "${SRC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}/*.cpp")
+# file(GLOB MODEL_SOURCES "${SRC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}/*.cpp")
+# set(MAIN_SOURCE "${SRC_DIR}/${TOURNAMENT_DIR}/main.cpp")
+# set(TOURNAMENT_SOURCES ${GUI_SOURCES} ${MODEL_SOURCES} ${MAIN_SOURCE})
 
 # ***************************** BUILD ***********************************
 
@@ -170,10 +173,13 @@ set(ARENA_EXEC bloqusArena)
 set(TOURNAMENT_EXEC bloqusTournament)
 
 if(BUILD_BLOQUS_GAME)
-    add_executable(${GAME_EXEC} 
-        ${BLOQUS_GAME_SOURCES} 
+    set(MAIN_FILE
+        ${SRC_DIR}/${GAME_DIR}/main.cpp
+    )
+    add_executable(${GAME_EXEC}
         ${BLOQUS_SOURCES} 
         ${BLOQUS_HEADERS} 
+        ${MAIN_FILE}
         ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
     )
     target_link_libraries(${GAME_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
@@ -199,9 +205,13 @@ elseif(BUILD_BLOQUS_GAME_TESTS)
     message(NOTICE "INFO: No test for the Bloqus game to build. Nothing be done.")
 
 elseif(BUILD_BLOQUS_ARENA)
-    add_executable(${ARENA_EXEC} 
-        ${ARENA_SOURCES} 
-        ${ARENA_HEADERS} 
+    set(MAIN_FILE
+        ${SRC_DIR}/${ARENA_DIR}/main.cpp
+    )
+    add_executable(${ARENA_EXEC}
+        ${ARENA_SOURCES}
+        ${ARENA_HEADERS}
+        ${MAIN_FILE}
         ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
     )
     target_link_libraries(${ARENA_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
@@ -212,19 +222,22 @@ elseif(BUILD_BLOQUS_ARENA)
     )
 
 elseif(BUILD_TOURNAMENT_MANAGER)
+    set(MAIN_FILE
+        ${SRC_DIR}/${TOURNAMENT_DIR}/main.cpp
+    )
     add_executable(${TOURNAMENT_EXEC} 
-    ${TOURNAMENT_SOURCES} 
-    ${TOURNAMENT_HEADERS} 
-    
-    ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
+        ${TOURNAMENT_SOURCES}
+        ${TOURNAMENT_HEADERS}
+        ${MAIN_FILE}
+        ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
     )
     target_link_libraries(${TOURNAMENT_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)
     target_include_directories(${TOURNAMENT_EXEC} PRIVATE 
-    ${CMAKE_SOURCE_DIR}/${FORMS_DIR} 
-    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}
-    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}
-    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${ARENA_DIR}
-    ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}  
+        ${CMAKE_SOURCE_DIR}/${FORMS_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${GUI_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${TOURNAMENT_DIR}/${MODEL_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${ARENA_DIR}
+        ${CMAKE_SOURCE_DIR}/${INC_DIR}/${GAME_DIR}
     )
 
 else()

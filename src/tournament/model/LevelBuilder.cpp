@@ -24,16 +24,16 @@ vector<Pool*> LevelBuilder::initPoolsDouble(vector<Player*> players) {
 
 Level* LevelBuilder::buildLevel(int levelNumber, std::vector<Player*> players) {
     switch (levelNumber) {
-        case 0:
-            return buildLevel0(players);
-        case 1:
-            return buildLevel1(players);
-        case 2:
-            return buildLevel2(players);
-        case 3:
-            return buildLevel3(players);
-        default:
-            return nullptr;
+    case 0:
+        return buildLevel0(players);
+    case 1:
+        return buildLevel1(players);
+    case 2:
+        return buildLevel2(players);
+    case 3:
+        return buildLevel3(players);
+    default:
+        return nullptr;
     }
 }
 

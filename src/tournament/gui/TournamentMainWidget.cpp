@@ -1,19 +1,19 @@
-#include "MainWidget.h"
+#include "TournamentMainWidget.h"
 
 #include "TabWidget.h"
 
 using namespace std;
 
-MainWidget::MainWidget(QWidget* parent) : QWidget(parent), _loadWidget(new LoadWidget()) {
+TournamentMainWidget::TournamentMainWidget(QWidget* parent) : QWidget(parent), _loadWidget(new LoadWidget()) {
     this->setWindowState(Qt::WindowMaximized);
 
-    connect(_loadWidget, &LoadWidget::confirm, this, &MainWidget::switchWidget);
+    connect(_loadWidget, &LoadWidget::confirm, this, &TournamentMainWidget::switchWidget);
 
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->addWidget(_loadWidget, Qt::AlignCenter);
 }
 
-void MainWidget::switchWidget() {
+void TournamentMainWidget::switchWidget() {
     if (!_loadWidget->validSelection()) return;
 
     layout()->removeWidget(_loadWidget);

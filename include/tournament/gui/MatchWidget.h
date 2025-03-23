@@ -10,11 +10,11 @@
 class MatchWidget : public QWidget {
     Q_OBJECT
 
-   public:
+public:
     MatchWidget(Match* m, QString name, QWidget* parent = nullptr);
     void update(Match* m);
 
-   private:
+private:
     Match* _m;
     QTableWidget* _table;
 

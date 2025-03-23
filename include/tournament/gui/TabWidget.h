@@ -10,10 +10,10 @@
 class TabWidget : public QWidget {
     Q_OBJECT
 
-   public:
+public:
     TabWidget(std::vector<std::string> paths, QWidget* parent = nullptr);
 
-   private:
+private:
     Tournament* _tournament;
     ScoreboardWidget* _scoreboardWidget;
     TournamentWidget* _tournamentWidget;

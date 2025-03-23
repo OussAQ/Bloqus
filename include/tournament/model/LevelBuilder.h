@@ -6,7 +6,7 @@
 #include "Level.h"
 
 class LevelBuilder {
-   private:
+private:
     std::vector<Pool*> initPools(std::vector<Player*> players);
     std::vector<Pool*> initPoolsDouble(std::vector<Player*> players);
 
@@ -15,7 +15,7 @@ class LevelBuilder {
     Level* buildLevel2(std::vector<Player*> players);
     Level* buildLevel3(std::vector<Player*> players);
 
-   public:
+public:
     LevelBuilder();
 
     Level* buildLevel(int levelNumber, std::vector<Player*> players);

@@ -6,12 +6,12 @@
 #include "LevelBuilder.h"
 
 class LevelManager {
-   private:
+private:
     std::vector<Level*> _levels;
     LevelBuilder _levelBuilder;
     int _curIndex;
 
-   public:
+public:
     LevelManager(std::vector<Player*> _players);
 
     void nextLevel();

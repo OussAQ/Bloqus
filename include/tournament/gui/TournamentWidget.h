@@ -13,17 +13,17 @@
 class TournamentWidget : public QWidget {
     Q_OBJECT
 
-   public:
+public:
     TournamentWidget(Tournament* tournament, QWidget* parent = nullptr);
 
-   public slots:
+public slots:
     void nextMatch();
     void playCurMatch();
 
-   signals:
+signals:
     int updateScores();
 
-   private:
+private:
     Tournament* _tournament;
     PoolWidget* _curPool;
     MatchWidget* _curMatch;

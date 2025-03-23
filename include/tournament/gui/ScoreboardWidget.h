@@ -9,13 +9,13 @@
 class ScoreboardWidget : public QWidget {
     Q_OBJECT
 
-   public:
+public:
     ScoreboardWidget(Tournament* tournament, QWidget* parent = nullptr);
 
-   public slots:
+public slots:
     void update();
 
-   private:
+private:
     Tournament* _tournament;
     QTableWidget* _table;
 };

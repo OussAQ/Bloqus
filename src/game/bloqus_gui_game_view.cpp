@@ -1,4 +1,3 @@
-
 // -- utf8 --
 /*
   Bloqus
@@ -97,9 +96,21 @@ namespace Bloqus
     void Game_View::setup(Game::Game* g)
     {
       this->game_game = g;
+      
+      // Clean up any existing scene
+      if (QGraphicsScene* oldScene = this->scene()) {
+        this->setScene(nullptr);
+        delete oldScene;
+      }
+      
+      if (g == nullptr) {
+        return;
+      }
+      
       Game_Scene* sc = new Game_Scene(this);
       sc->setup(g);
       this->setScene(sc);
+      
       QRectF r = this->scene()->sceneRect();
       r.moveTopLeft(QPointF(-1.0, -1.0));
       r.setSize(r.size()+QSizeF(2.0, 2.0));
@@ -111,6 +122,11 @@ namespace Bloqus
     void Game_View::resizeEvent(QResizeEvent* qre)
     {
       QGraphicsView::resizeEvent(qre);
+      
+      if (this->scene() == nullptr) {
+        return;
+      }
+      
       Game_Scene* sc = dynamic_cast<Game_Scene*>(this->scene());
       this->scene()->setSceneRect(this->scene()->itemsBoundingRect());
       QRectF r = this->scene()->sceneRect();

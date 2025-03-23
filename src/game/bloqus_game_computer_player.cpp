@@ -1,4 +1,3 @@
-
 // -- utf8 --
 /*
   Bloqus
@@ -163,12 +162,24 @@ namespace Bloqus
                                          const int ind_first,
                                          const int nb) const
     {
+      if (this->game() == nullptr) {
+        return;
+      }
+      
       for(int ind_move = 0; ind_move < nb; ++ind_move) {
         Grid tmp_grid(0);
         Piece tmp_piece(0);
         Computed_Move& cm = moves[ind_first+ind_move];
+        
         tmp_grid.cloneFrom(this->game()->grid());
-        tmp_piece.cloneFrom(*(this->piece(cm.pieceShape())));
+        
+        Piece* piecePtr = this->piece(cm.pieceShape());
+        if (piecePtr == nullptr) {
+          cm.setValue(0.0); // Set a default low value for invalid moves
+          continue;
+        }
+        
+        tmp_piece.cloneFrom(*piecePtr);
         cm.applyOnPiece(&tmp_piece);
         cm.setValue(this->evaluateMove(tmp_grid, tmp_piece, cm));
       }
@@ -213,6 +224,15 @@ namespace Bloqus
       Player::setCurrent(c);
       if (this->isCurrent()) {
         this->has_been_stopped = false;
+        
+        // Clean up any previous thinking thread
+        if (this->thinking != nullptr) {
+          disconnect(this->thinking, SIGNAL(finished()), this, SLOT(thinkingDone()));
+          this->thinking->wait();
+          delete this->thinking;
+          this->thinking = nullptr;
+        }
+        
         this->thinking = new Thinking_Thread(this);
         this->thinking->setup(this);
         connect(this->thinking,
@@ -225,28 +245,36 @@ namespace Bloqus
 
     void Computer_Player::stop()
     {
-      if (this->thinking != 0) {
-        disconnect(this->thinking,
-                   SIGNAL(finished()),
-                   this,
-                   SLOT(thinkingDone()));
-      }
       this->has_been_stopped = true;
-      if (this->thinking != 0) {
+      
+      if (this->thinking != nullptr) {
+        disconnect(this->thinking,
+                  SIGNAL(finished()),
+                  this,
+                  SLOT(thinkingDone()));
         this->thinking->wait();
         this->thinking->deleteLater();
-        this->thinking = 0;
+        this->thinking = nullptr;
       }
     }
 
     void Computer_Player::thinkingDone()
     {
+      if (this->thinking == nullptr) {
+        return;
+      }
+      
       const Computed_Move& cm = this->thinking->foundMove();
       this->thinking->deleteLater();
       this->thinking = 0;
+      
+      if (cm.pieceShape() == No_Shape) {
+        return;
+      }
+      
       Piece* p = this->piece(cm.pieceShape());
-      if ( p != 0 ) {
-        if ( cm.withHorizontalFlip() ) {
+      if (p != nullptr) {
+        if (cm.withHorizontalFlip()) {
           p->flip(Qt::Horizontal);
         }
         for(unsigned rot = 0; rot < cm.nbTrigoRotations(); ++rot) {
@@ -257,7 +285,11 @@ namespace Bloqus
                                         p->pieceShape(),
                                         cm.row(),
                                         cm.col());
-        QCoreApplication::postEvent(this->game(), psm);
+        if (this->game() != nullptr) {
+          QCoreApplication::postEvent(this->game(), psm);
+        } else {
+          delete psm;
+        }
       }
     }
 

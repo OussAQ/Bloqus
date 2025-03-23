@@ -7,7 +7,7 @@
 #include "Pool.h"
 
 class Round {
-   private:
+private:
     Pool* _pool;
     int _curIndex;
 
@@ -17,7 +17,7 @@ class Round {
     void processPendingScores();
     void computeRanking();
 
-   public:
+public:
     Round(Pool* pool);
 
     bool hasNextMatch();

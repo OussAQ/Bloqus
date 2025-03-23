@@ -7,7 +7,7 @@
 #include "Round.h"
 
 class Level {
-   private:
+private:
     std::vector<Pool*> _pools;
     std::vector<Round> _rounds;
     std::vector<Player*> _winners;
@@ -21,7 +21,7 @@ class Level {
 
     void computeWinners();
 
-   public:
+public:
     Level(std::vector<Pool*> pools, int winnersPerRound);
 
     Pool* curPool();

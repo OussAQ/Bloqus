@@ -1,8 +1,10 @@
+#include "TournamentMainWidget.h"
+
 #include <QApplication>
 #include <QMainWindow>
 #include <QScreen>
 
-#include "MainWidget.h"
+#include "TournamentMainWidget.h"
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
@@ -10,7 +12,8 @@ int main(int argc, char* argv[]) {
     QMainWindow mainWindow;
     mainWindow.setWindowTitle("Bloqus Tournament");
 
-    MainWidget* centralWidget = new MainWidget(&mainWindow);
+    TournamentMainWidget* centralWidget = new TournamentMainWidget(&mainWindow);
+
     mainWindow.setCentralWidget(centralWidget);
 
     mainWindow.setFixedSize(960, 440);

@@ -10,16 +10,16 @@ class QHBoxLayout;
 class NumberDisplayWidget : public QWidget {
     Q_OBJECT
 
-   public:
+public:
     explicit NumberDisplayWidget(QString label, int currentNumber, int totalNumber, int fontSize,
                                  QWidget* parent = nullptr);
 
     void setAlignment(Qt::Alignment a);
 
-   public slots:
+public slots:
     void update(int currentNumber, int totalNumber);
 
-   private:
+private:
     QLabel* _wordLabel;
     QLabel* _currentLabel;
     QLabel* _slashLabel;

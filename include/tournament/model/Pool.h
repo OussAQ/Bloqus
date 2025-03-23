@@ -6,10 +6,10 @@
 #include "Player.h"
 
 class Pool {
-   private:
+private:
     std::vector<Player*> _players;
 
-   public:
+public:
     Pool(std::vector<Player*> players);
     friend std::ostream& operator<<(std::ostream& os, const Pool& obj);
     Player* player(int index);

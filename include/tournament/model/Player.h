@@ -5,14 +5,14 @@
 #include <vector>
 
 class Player {
-   private:
+private:
     std::string _name;
     std::string _filePath;
     bool _hasBeenFirst;
     std::vector<unsigned int> _pendingScores;
     unsigned int _globalScore;
 
-   public:
+public:
     Player(const std::string& name, const std::string& filePath);
     std::string getName() const;
     std::string getFilePath();

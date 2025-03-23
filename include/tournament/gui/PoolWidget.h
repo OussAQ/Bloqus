@@ -10,11 +10,11 @@
 class PoolWidget : public QWidget {
     Q_OBJECT
 
-   public:
+public:
     PoolWidget(Pool* p, QString name, QWidget* parent = nullptr);
     void update(Pool* p);
 
-   private:
+private:
     Pool* _p;
     QTableWidget* _table;
 
