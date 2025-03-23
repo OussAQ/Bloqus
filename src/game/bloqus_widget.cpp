@@ -74,7 +74,7 @@ void BloqusWidget::onPlayerTimeout()
     if (player && player->isCurrent() && player->remainingTime() == 0) {
         if (Game::External_Player* extPlayer = dynamic_cast<Game::External_Player*>(player)) {
             extPlayer->suggestMove(Game::Piece_Shape::No_Shape, 0, 0);
-            emit playerMoveRejected(QString("Player %1 timed out").arg(player->id()));
+            emit playerMoveRejected(QString("Player %1 timed out").arg(player->id()), player->id());
         }
     }
 }

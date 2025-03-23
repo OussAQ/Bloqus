@@ -211,6 +211,9 @@ void ArenaManager::onAddPlayerButtonClicked() {
     if (_tournamentMode) {
         return;
     }
+    if (_playerTypes.size() >= 4) {
+        return;
+    }
     
     QString filePath = QFileDialog::getOpenFileName(
         this,
@@ -252,23 +255,6 @@ void ArenaManager::onAddPlayerButtonClicked() {
     
     _logOutput->append("Added external player: " + customName + " -> " + filePath);
     qDebug() << "Added external player:" << customName << " -> " << filePath;
-    
-    QFileInfo fileInfo(filePath);
-    if (!fileInfo.isExecutable()) {
-        QMessageBox::warning(this, "Invalid File", "The selected file is not executable.");
-        return;
-    }
-
-    bool ok;
-    QString customName = QInputDialog::getText(
-        this, "Enter Player Name", "Player Name:", QLineEdit::Normal, fileInfo.baseName(), &ok);
-
-    if (!ok || customName.isEmpty()) {
-        qDebug() << "Player name input canceled.";
-        return;
-    }
-
-    addPlayerFromProgramPath(filePath, customName);
 }
 
 void ArenaManager::addPlayerFromProgramPath(const QString &path, const QString &nickname)
@@ -280,6 +266,9 @@ void ArenaManager::addPlayerFromProgramPath(const QString &path, const QString &
 
 void ArenaManager::onAddAIButtonClicked() {
     if (_tournamentMode) {
+        return;
+    }
+    if (_playerTypes.size() >= 4) {
         return;
     }
     
@@ -354,24 +343,6 @@ void ArenaManager::setupGameWithPlayers() {
                 playerName = fullText;
                 isExternal = _playerTypes.contains(playerName) && _playerTypes[playerName] == PlayerType::External;
             }
-
-            if (playerId != Bloqus::Game::Player_Id::No_Player && isExternal) {
-                QProcess *process = new QProcess(this);
-                process->setProgram(_playerExecutables[playerName]);
-                process->setArguments({});
-                process->start();
-                
-                _externalPlayerProcesses[playerId] = process;
-                externalPlayerCount++;
-
-                connect(process, &QProcess::readyReadStandardError, this, &ArenaManager::onExternalPlayerDebugMessageReceived);
-                connect(process, &QProcess::readyReadStandardOutput, this, &ArenaManager::onExternalPlayerMoveReceived);
-
-                qDebug() << "External player started:" << playerName << " (ID:" << playerId << ")";
-
-                _playerNeedsInitialData[playerId] = true;
-                _playerLastMove[playerId] = playerNoLastMove();
-            } 
             
             playerNames.append(playerName);
             playerIsExternal[playerName] = isExternal;
@@ -385,7 +356,7 @@ void ArenaManager::setupGameWithPlayers() {
     
     _bloqusWidget->newGame(playerCount);
     _logOutput->append("Starting a new game with " + QString::number(playerCount) + " players");
-    
+
     for (int i = 0; i < playerCount; i++) {
         QString playerName = playerNames[i];
         Bloqus::Game::Player_Id playerId;
@@ -395,7 +366,6 @@ void ArenaManager::setupGameWithPlayers() {
         _logOutput->append(QString("Setting up player: %1 (External: %2)").arg(playerName).arg(isExternalPlayer ? "Yes" : "No"));
         
         if (isExternalPlayer) {
-            
             if (!_playerExecutables.contains(playerName)) {
                 _logOutput->append("Error: No executable found for player: " + playerName);
                 continue;
@@ -413,12 +383,10 @@ void ArenaManager::setupGameWithPlayers() {
             
             QString executablePath = _playerExecutables[playerName];
             QFileInfo fileInfo(executablePath);
-            
             if (!fileInfo.exists()) {
                 _logOutput->append("Error: Executable does not exist: " + executablePath);
                 continue;
             }
-            
             if (!fileInfo.isExecutable()) {
                 _logOutput->append("Error: File is not executable: " + executablePath);
                 continue;
@@ -436,6 +404,7 @@ void ArenaManager::setupGameWithPlayers() {
             
             _externalPlayerProcesses[playerId] = process;
             _playerNeedsInitialData[playerId] = true;
+            _playerLastMove[playerId] = playerNoLastMove();
             
             _logOutput->append("Starting player process: " + playerName + " (" + executablePath + ")");
             process->start(executablePath, QStringList());
@@ -618,17 +587,6 @@ void ArenaManager::cleanupBloqusWidget(BloqusWidget* widget) {
     }
 
     widget->hide();
-
-    std::sort(scores.begin(), scores.end(), [](const QPair<QString, int> &a, const QPair<QString, int> &b) {
-        return a.second > b.second;
-    });
-
-    for (const QPair<QString, int> &entry : scores) {
-        result += entry.first + ": " + QString::number(entry.second) + "\n";
-    }
-
-    qDebug() << "Displaying final scores.";
-    QMessageBox::information(this, "Game Over", result);
 }
 
 void ArenaManager::sendInitialGameDataToPlayer(Bloqus::Game::Player_Id playerId) {

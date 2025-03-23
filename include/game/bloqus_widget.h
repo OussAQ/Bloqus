@@ -40,6 +40,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent *event) override;
+    void onPlayerTimeout();
 
 public slots:
     void onMoveRejected(const Bloqus::Game::Player_Move& pm);
