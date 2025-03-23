@@ -1,5 +1,15 @@
 # bloqus-arena
 
+[[_TOC_]]
+
+## Description
+
+This repository combines two programs based on the **Bloqus** video game originally developed by Yves Bailly (see [authors](#authors)), and being itself based on the **Blokus** board game. 
+
+**Bloqus Arena** is a server displaying Bloqus games controlled by external player programs.
+
+**Tournament Manager** allows the organization of a tournament in a set format.
+
 ## How to use?
 
 ### Bloqus Arena (for students)
@@ -31,13 +41,6 @@ $ make distclean
 ```
 
 ## Testing
-
-Test the main Bloqus game with
-
-```
-$ make bloqus
-$ ./build/bloqus
-```
 
 Build and run unit tests with
 
@@ -75,9 +78,14 @@ libgl1-mesa-dev qt6-l10n-tools
 
 ## Authors
 
+### Original Bloqus game (Qt/C++ 4.5.1)
+
+- Yves Bailly (hosted by TuxFamily: <https://bloqus.tuxfamily.org/>)
+
+### Qt6 Bloqus port, Bloqus Arena & Tournament Manager
+
 - Oussama Aqebli <oussama.aqebli@ecole.ensicaen.fr>
 - Imane El-Ouatili <imane.el-ouatili@ecole.ensicaen.fr>
 - Rania Fouad <rania.fouad@ecole.ensicaen.fr>
 - Morgan Gillette <morgan.gillette@ecole.ensicaen.fr>
 - Daphné Larrivain <daphne.larrivain@ecole.ensicaen.fr>
-

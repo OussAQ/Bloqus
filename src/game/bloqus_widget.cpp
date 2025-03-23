@@ -132,15 +132,15 @@ void BloqusWidget::closeWidget()
 bool BloqusWidget::checkPlayerAction(Bloqus::Game::Player_Id pid, Bloqus::Game::Piece_Shape pieceShape)
 {
     if (not _game->player(pid)->pieceAvailable(pieceShape)) {
-        emit playerActionRejected(QString("Piece not available"));
+        emit playerActionRejected(QString("Piece not available"), pid);
         return false;
     }
     if (not _game->player(pid)->isCurrent()) {
-        emit playerActionRejected(QString("Not player's turn"));
+        emit playerActionRejected(QString("Not player's turn"), pid);
         return false;
     }
     if (not _game->player(pid)->isExternal()) {
-        emit playerActionRejected(QString("Player cannot be controlled"));
+        emit playerActionRejected(QString("Player cannot be controlled"), pid);
         return false;
     }
 
@@ -170,15 +170,15 @@ void BloqusWidget::playerFlipPiece(Game::Player_Id pid, const Game::Piece_Shape 
 void BloqusWidget::playerPlayMove(Game::Player_Id pid, const Game::Piece_Shape pieceShape, unsigned row, unsigned col)
 {
     if (not _game->player(pid)->pieceAvailable(pieceShape)) {
-        emit playerMoveRejected(QString("Piece not available"));
+        emit playerMoveRejected(QString("Piece not available"), pid);
         return;
     }
     if (not _game->player(pid)->isCurrent()) {
-        emit playerMoveRejected(QString("Not player's turn"));
+        emit playerMoveRejected(QString("Not player's turn"), pid);
         return;
     }
     if (not _game->player(pid)->isExternal()) {
-        emit playerMoveRejected(QString("Player cannot be controlled"));
+        emit playerMoveRejected(QString("Player cannot be controlled"), pid);
         return;
     }
 
@@ -235,7 +235,7 @@ void BloqusWidget::stopGame() {
 
 void BloqusWidget::onMoveRejected(const ::Bloqus::Game::Player_Move& pm)
 {
-    emit playerMoveRejected(QString("Player %1 move rejected").arg(pm.player()));
+    emit playerMoveRejected(QString("Player %1 move rejected").arg(pm.player()), pm.player());
 }
 
 void BloqusWidget::onCurrentPlayerChanged(Game::Player_Id newPID)

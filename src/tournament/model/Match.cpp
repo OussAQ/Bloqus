@@ -72,6 +72,11 @@ void Match::play() {
         QMessageBox::critical(nullptr, "Match Error", 
                              QString("An error occurred during the match: %1").arg(e.what()));
     }
+/*
+    for (auto& playerScore : _playersScores) {
+        playerScore.second = std::rand() % 100;
+    }
+*/
 
     syncScores();
     _isDone = true;

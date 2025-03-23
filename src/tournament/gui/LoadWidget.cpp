@@ -64,15 +64,23 @@ void LoadWidget::openDir() {
             _listView->addItem(filename);
         }
     }
+/*
+    QDir dir(_dialog.selectedFiles().first());
+    QStringList files = dir.entryList(QDir::Files);
+
+    for (auto filename : files) {
+        _fileList->append(filename);
+    }
+    _listView->addItems(*_fileList);*/
 
     errorHandling();
 }
 
 void LoadWidget::errorHandling() {
     if (_fileList->empty()) {
-        showErrorMsg("No executable files found in directory");
-    } else if (_fileList->size() < 2) {
-        showErrorMsg("At least 2 player files required");
+        showErrorMsg("No files in directory");
+    } else if (_fileList->size() != 32) {
+        showErrorMsg("32 player files required");
     } else {
         _valid = true;
         _confirm->setEnabled(true);

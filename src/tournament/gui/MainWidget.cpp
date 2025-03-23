@@ -1,0 +1,23 @@
+#include "MainWidget.h"
+
+#include "TabWidget.h"
+
+using namespace std;
+
+MainWidget::MainWidget(QWidget* parent) : QWidget(parent), _loadWidget(new LoadWidget()) {
+    this->setWindowState(Qt::WindowMaximized);
+
+    connect(_loadWidget, &LoadWidget::confirm, this, &MainWidget::switchWidget);
+
+    QVBoxLayout* layout = new QVBoxLayout(this);
+    layout->addWidget(_loadWidget, Qt::AlignCenter);
+}
+
+void MainWidget::switchWidget() {
+    if (!_loadWidget->validSelection()) return;
+
+    layout()->removeWidget(_loadWidget);
+    _loadWidget->hide();
+    TabWidget* tabs = new TabWidget(_loadWidget->fileNameVector());
+    layout()->addWidget(tabs);
+}

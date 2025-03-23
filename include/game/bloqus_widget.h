@@ -45,11 +45,10 @@ public slots:
     void onMoveRejected(const Bloqus::Game::Player_Move& pm);
     void onCurrentPlayerChanged(Bloqus::Game::Player_Id newPID);
     void onGameEnds();
-    void onPlayerTimeout();
 
 signals:
-    void playerActionRejected(const QString& message);
-    void playerMoveRejected(const QString& message);
+    void playerActionRejected(const QString& message, Bloqus::Game::Player_Id pid);
+    void playerMoveRejected(const QString& message, Bloqus::Game::Player_Id pid);
     void errorMessage(const QString& message);
     void currentPlayerChanged(Bloqus::Game::Player_Id pid);
     void gameEnds();

@@ -38,7 +38,6 @@ class ArenaManager : public QWidget {
 
 public:
     explicit ArenaManager(QWidget *parent = nullptr);
-    
     explicit ArenaManager(const QVector<QPair<QString, QString>>& players, QWidget *parent = nullptr);
     
     QMap<QString, int> getScores() const;
@@ -50,6 +49,7 @@ signals:
 
 protected:
     void closeEvent(QCloseEvent *event) override;
+    void addPlayerFromProgramPath(const QString &path, const QString &nickname);
 
 private slots:
     void onAddPlayerButtonClicked();
@@ -62,12 +62,18 @@ private slots:
     void onExternalPlayerMoveRequested(Bloqus::Game::Player_Id playerId);
     void onExternalPlayerMoveReceived();
     void onExternalPlayerDebugMessageReceived();
+    void onPlayerActionRejected(const QString &message, Bloqus::Game::Player_Id playerId);
+    void onPlayerMoveRejected(const QString &message, Bloqus::Game::Player_Id playerId);
+
+protected:
+    QString playerNoLastMove() const;
 
 private:
     QTextEdit *_logOutput;
     BloqusWidget* _bloqusWidget;
     QListWidget* _playerList;
     QMap<QString, QString> _playerExecutables;
+    QMap<Bloqus::Game::Player_Id, QString> _playerLastMove;
     QMap<Bloqus::Game::Player_Id, QProcess*> _externalPlayerProcesses;
     QMap<Bloqus::Game::Player_Id, bool> _playerNeedsInitialData;
     QHBoxLayout *_mainLayout;
