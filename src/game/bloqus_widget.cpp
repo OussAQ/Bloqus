@@ -35,9 +35,22 @@ void BloqusWidget::displayWaitingBoard(unsigned int numberOfPlayers)
 
 void BloqusWidget::newGame(unsigned int numberOfPlayers)
 {
-    if ( _game != 0 ) {
+    if (_game != nullptr) {
+        _ui->grid_view->setup(nullptr);
+        
+        disconnect(_game, &Game::Game::currentPlayerChanged, this, &BloqusWidget::onCurrentPlayerChanged);
+        disconnect(_game, &Game::Game::playerMoveRejected, this, &BloqusWidget::onMoveRejected);
+        disconnect(_game, &Game::Game::gameEnds, this, &BloqusWidget::onGameEnds);
+        
+        for (unsigned int i = 0; i < _game->nbPlayers(); i++) {
+            Game::Player_Id pid = Game::indexToPlayerId(i);
+            if (Game::Player* player = _game->player(pid)) {
+                disconnect(player, SIGNAL(timeChanged()), this, SLOT(onPlayerTimeout()));
+            }
+        }
+        
         _game->deleteLater();
-        _game = 0;
+        _game = nullptr;
     }
 
     _playerIndexToAdd = 0;
@@ -112,7 +125,7 @@ void BloqusWidget::startGame()
 
 void BloqusWidget::closeWidget()
 {
-    _game->stopGame();
+    stopGame();
     this->close();
 }
 
@@ -213,12 +226,12 @@ Bloqus::Game::Player* BloqusWidget::getPlayer(Bloqus::Game::Player_Id pid) const
 
 void BloqusWidget::stopGame() {
     if (_game) {
-        _game->stopGame();  
-        emit gameEnds();  
+        qDebug() << "Stopping BloqusWidget game...";
+        _game->stopGame();
+        QCoreApplication::processEvents();
+        emit gameEnds();
     }
 }
-
-/********************************** Slots *************************************/
 
 void BloqusWidget::onMoveRejected(const ::Bloqus::Game::Player_Move& pm)
 {
@@ -238,4 +251,13 @@ void BloqusWidget::onCurrentPlayerChanged(Game::Player_Id newPID)
 void BloqusWidget::onGameEnds()
 {
     emit gameEnds();
+}
+
+void BloqusWidget::closeEvent(QCloseEvent *event)
+{
+    if (_game) {
+        qDebug() << "BloqusWidget is closing, stopping the game...";
+        stopGame();
+    }
+    event->accept();
 }

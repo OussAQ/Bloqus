@@ -558,7 +558,6 @@ void ArenaManager::cleanupBloqusWidget(BloqusWidget* widget) {
     
     try {
         widget->stopGame();
-        
         QCoreApplication::processEvents();
     } catch (...) {
         qDebug() << "Exception while cleaning up BloqusWidget resources";
@@ -734,4 +733,32 @@ void ArenaManager::onExternalPlayerDebugMessageReceived() {
     _logOutput->setTextColor(playerColor);
 
     _logOutput->append(process->readAllStandardError());
+}
+
+void ArenaManager::closeEvent(QCloseEvent *event) {
+    qDebug() << "ArenaManager is closing, stopping all games and processes...";
+    
+    for (auto it = _externalPlayerProcesses.begin(); it != _externalPlayerProcesses.end(); ++it) {
+        QProcess* process = it.value();
+        if (process) {
+            process->kill();
+            if (process->state() != QProcess::NotRunning) {
+                process->waitForFinished(1000);
+            }
+            delete process;
+        }
+    }
+    _externalPlayerProcesses.clear();
+    _playerNeedsInitialData.clear();
+    
+    if (_bloqusWidget) {
+        cleanupBloqusWidget(_bloqusWidget);
+    }
+    
+    if (_tournamentMode) {
+        _matchDone = true;
+        emit matchCompleted();
+    }
+    
+    event->accept();
 }

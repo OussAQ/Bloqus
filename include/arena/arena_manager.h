@@ -16,6 +16,7 @@
 #include <QVariant>
 #include <QCoreApplication>
 #include <QColor>
+#include <QCloseEvent>
 
 class QGraphicsScene;
 
@@ -46,6 +47,9 @@ public:
 
 signals:
     void matchCompleted();
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
 
 private slots:
     void onAddPlayerButtonClicked();

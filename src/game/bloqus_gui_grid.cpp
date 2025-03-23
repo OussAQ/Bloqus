@@ -1,4 +1,3 @@
-
 // -- utf8 --
 /*
   Bloqus
@@ -100,11 +99,16 @@ namespace Bloqus
 
     QRectF Grid::boundingRect() const
     {
-      if ( this->game_game != 0 ) {
-        return QRectF(-1.0,
-                      -1.0,
-                      static_cast<qreal>(this->gameGrid().size())+2.0,
-                      static_cast<qreal>(this->gameGrid().size())+2.0);
+      if (this->game_game != nullptr) {
+        try {
+          return QRectF(-1.0,
+                        -1.0,
+                        static_cast<qreal>(this->gameGrid().size())+2.0,
+                        static_cast<qreal>(this->gameGrid().size())+2.0);
+        } catch (...) {
+          // If we can't access the grid, return a default size
+          return QRectF(-1.0, -1.0, 22.0, 22.0); // Default size for a 20x20 grid plus borders
+        }
       } else {
         return QRectF(0.0, 0.0, 0.0, 0.0);
       }
@@ -123,6 +127,11 @@ namespace Bloqus
     void Grid::setup(Game::Game* g)
     {
       this->game_game = g;
+      
+      if (this->game_game == nullptr) {
+        return;
+      }
+      
       const Game::Grid& gr = this->game_game->grid();
       for(unsigned row = 0; row < gr.size(); ++row)
       {
@@ -203,6 +212,18 @@ namespace Bloqus
 
     const Game::Grid& Grid::gameGrid() const
     {
+      if (this->game_game == nullptr) {
+        static Game::Grid dummy(nullptr);
+        static bool dummyInitialized = false;
+        
+        if (!dummyInitialized) {
+          dummy.initialize(20); // Default 20x20 grid
+          dummyInitialized = true;
+        }
+        
+        return dummy;
+      }
+      
       return this->game_game->grid();
     }
 
@@ -211,6 +232,9 @@ namespace Bloqus
     Grid_Square* Grid::square(unsigned row,
                               unsigned col)
     {
+      if (row >= Game::MAX_GRID_SIZE || col >= Game::MAX_GRID_SIZE) {
+        return nullptr;
+      }
       return this->squares[row][col];
     }
 

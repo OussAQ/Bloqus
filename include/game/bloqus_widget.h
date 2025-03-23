@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QDialog>
+#include <QCloseEvent>
 
 #include "bloqus_game.h"
 #include "bloqus_game_game.h"
@@ -36,6 +37,9 @@ public:
     Bloqus::Game::Game* getGame() const { return _game; }
 
     void closeWidget();
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
 
 public slots:
     void onMoveRejected(const Bloqus::Game::Player_Move& pm);
