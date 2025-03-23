@@ -1,4 +1,3 @@
-
 // -- utf8 --
 /*
   Bloqus
@@ -115,6 +114,18 @@ namespace Bloqus
     const Game::Grid& Grid_Square::gameGrid() const
     {
       Grid* gr = dynamic_cast<Grid*>(this->parentItem());
+      if (gr == nullptr) {
+        static Game::Grid dummy(nullptr);
+        static bool dummyInitialized = false;
+        
+        if (!dummyInitialized) {
+          dummy.initialize(20); // Default 20x20 grid
+          dummyInitialized = true;
+        }
+        
+        return dummy;
+      }
+      
       return gr->gameGrid();
     }
 
@@ -153,18 +164,33 @@ namespace Bloqus
       if ((this->row() < 0) or (this->col() < 0)) {
         return;
       }
+      
       QGraphicsRectItem::paint(painter, option, widget);
-      if (Options::showAllowedSquares() or Options::showForbiddenSquares())  {
+      
+      if (!Options::showAllowedSquares() && !Options::showForbiddenSquares()) {
+        return;
+      }
+      
+      try {
         const Game::Grid& game_grid = this->gameGrid();
-        if ( (game_grid.status(this->row(), this->col()) == 0) or
-             (not game_grid.isEmpty(this->row(), this->col())) )
-        {
+        
+        if ((game_grid.status(this->row(), this->col()) == 0) || 
+            !game_grid.isEmpty(this->row(), this->col())) {
           return;
         }
+        
         Game::Game* game_game = game_grid.game();
+        if (game_game == nullptr) {
+          return;
+        }
+        
         Game::Player_Id pid = game_game->currentPlayer();
-        if ( Options::showAllowedSquares() ) {
-          if ( game_grid.allowedPlayer(pid, this->row(),this->col()) ){
+        if (pid == Game::No_Player) {
+          return;
+        }
+        
+        if (Options::showAllowedSquares()) {
+          if (game_grid.allowedPlayer(pid, this->row(), this->col())) {
             QRadialGradient grad(0.5, 0.5, 0.4, 0.5, 0.5);
             grad.setColorAt(0.0, Defaults::playerColor(pid));
             grad.setColorAt(1.0, Qt::white);
@@ -173,8 +199,9 @@ namespace Bloqus
             painter->drawEllipse(QRectF(0.1, 0.1, 0.8, 0.8));
           }
         }
-        if ( Options::showForbiddenSquares() ) {
-          if ( game_grid.forbiddenPlayer(pid, this->row(),this->col()) ) {
+        
+        if (Options::showForbiddenSquares()) {
+          if (game_grid.forbiddenPlayer(pid, this->row(), this->col())) {
             QRadialGradient grad(0.5, 0.5, 0.5, 0.5, 0.5);
             grad.setColorAt(0.0, Defaults::playerColor(pid));
             grad.setColorAt(1.0, Qt::white);
@@ -183,6 +210,9 @@ namespace Bloqus
             painter->drawLine(QPointF(0.1, 0.9), QPointF(0.9, 0.1));
           }
         }
+      } catch (...) {
+        // If we encounter any exceptions while trying to access game data,
+        // just render the basic square without any game-specific decoration
       }
     } // Grid_Square::paint
 

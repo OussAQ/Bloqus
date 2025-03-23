@@ -1,4 +1,3 @@
-
 // -- utf8 --
 /*
   Bloqus
@@ -206,12 +205,20 @@ namespace Bloqus
     void Game::stopGame()
     {
       for(unsigned ind_player = 0; ind_player < nb_players; ++ind_player) {
-        this->players[ind_player]->stop();
+        if (this->players[ind_player] != nullptr) {
+          this->players[ind_player]->stop();
+        }
       }
-      _currentPlayerTurnTimer->stop();
+      
+      if (_currentPlayerTurnTimer) {
+        _currentPlayerTurnTimer->stop();
+        disconnect(_currentPlayerTurnTimer, &QTimer::timeout, this, &Game::onCurrentPlayerTurnTimeElapsed);
+      }
+      
       this->game_running = false;
       this->has_been_stopped = true;
       this->current_player = No_Player;
+      
       emit gameStopped();
     }
 
@@ -230,7 +237,9 @@ namespace Bloqus
         Player* player = this->player(this->current_player);
         this->prev_current_player = this->current_player;
         this->current_player = No_Player;
-        player->setCurrent(false);
+        if (player != nullptr) {
+            player->setCurrent(false);
+        }
 
         emit playerTurnTimedOut();
         emit currentPlayerChanged(this->current_player);
@@ -244,6 +253,12 @@ namespace Bloqus
             if (psme != 0) {
                 this->the_grid->checkPlayerMove(*psme);
                 Player* move_player = this->player(psme->player());
+                
+                if (move_player == nullptr) {
+                    qe->setAccepted(true);
+                    return;
+                }
+                
                 Piece* move_piece = move_player->piece(psme->pieceShape());
                 bool is_psme_valid = false;
 
@@ -307,9 +322,14 @@ namespace Bloqus
             } else {
                 this->current_player = indexToPlayerId(player_idx);
                 pl = this->player(this->current_player);
-                pl->setCurrent(true);
-                _currentPlayerTurnTimer->start(ONE_SECOND_IN_MILISECONDS);
-                emit currentPlayerChanged(this->current_player);
+                if (pl != nullptr) {
+                    pl->setCurrent(true);
+                    _currentPlayerTurnTimer->start(ONE_SECOND_IN_MILISECONDS);
+                    emit currentPlayerChanged(this->current_player);
+                } else {
+                    this->current_player = No_Player;
+                    emit gameEnds();
+                }
             }
             qe->setAccepted(true);
         }

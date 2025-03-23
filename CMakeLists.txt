@@ -215,7 +215,9 @@ elseif(BUILD_TOURNAMENT_MANAGER)
     add_executable(${TOURNAMENT_EXEC} 
     ${TOURNAMENT_SOURCES} 
     ${TOURNAMENT_HEADERS} 
-    
+    ${SRC_DIR}/${ARENA_DIR}/arena_manager.cpp
+    ${BLOQUS_SOURCES}
+    ${ARENA_HEADERS}
     ${UI_HEADERS} ${RESOURCES} ${QM_FILES}
     )
     target_link_libraries(${TOURNAMENT_EXEC} PRIVATE Qt6::Widgets Qt6::Gui Qt6::Core)

@@ -1,4 +1,3 @@
-
 // -- utf8 --
 /*
   Bloqus
@@ -111,78 +110,87 @@ namespace Bloqus {
     {
       this->game_game = g;
       this->clear();
-      this->gui_grid = 0;
-      if (this->game() != 0) {
-        // creating the grid
-        this->gui_grid = new Grid(0);
-        this->gui_grid->setup(this->game());
-        this->addItem(this->gui_grid);
-        this->gui_grid->setZValue(0.0);
-        for (unsigned ind_player = 0; ind_player < this->game()->nbPlayers(); ++ind_player) {
-          Game::Player_Id pid = Game::indexToPlayerId(ind_player);
-          Game::Player* player = this->game()->player(pid);
-          QPointF player_dir = Defaults::playerDirection(pid);
-          QPointF player_loc = Defaults::initialLocation(pid);
-
-          // creating the players pieces
-          for (int ind_piece = 0; ind_piece < 21; ++ind_piece) {
-            Game::Piece_Shape ps = Game::indexToPieceShape(ind_piece);
-            Game::Piece* piece = player->piece(ps);
-            QPointF piece_loc = Defaults::initialLocation(ps);
-            if (player_dir.x() < 0) {
-              piece->flip(Qt::Horizontal);
-              piece_loc.rx() *= player_dir.x();
-              piece_loc.rx() -= piece->nbCols();
-            }
-            if ( player_dir.y() < 0 ) {
-              piece->flip(Qt::Vertical);
-              piece_loc.ry() *= player_dir.y();
-              piece_loc.ry() -= piece->nbRows();
-            }
-            Piece* gui_piece = new Piece(0);
-            this->gui_pieces[ind_player][ind_piece] = gui_piece;
-            gui_piece->setup(piece);
-            gui_piece->setPos(player_loc + piece_loc);
-            gui_piece->setZValue(1.0);
-            gui_piece->storeDefault();
-            this->addItem(gui_piece);
-          }
-
-          // creating the GUI players
-          Player* p = new Player(0);
-          p->setup(player);
-          p->setPos(player_loc);
-          p->setZValue(0.0);
-          this->addItem(p);
-          this->gui_players[ind_player] = p;
-        }
-        //
-        connect(this->game_game,
-                SIGNAL(gameEnds()),
-                this,
-                SLOT(gameEnds()));
-        connect(this->game_game,
-                SIGNAL(playerMoveRejected(const::Bloqus::Game::Player_Move&)),
-                this,
-                SLOT(playerMoveRejected(const::Bloqus::Game::Player_Move&)));
-        connect(this->game_game,
-                SIGNAL(playerMoveAccepted(const::Bloqus::Game::Player_Move&)),
-                this,
-                SLOT(playerMoveAccepted(const::Bloqus::Game::Player_Move&)));
-        connect(this->game_game,
-                SIGNAL(playerTurnTimedOut()),
-                this,
-                SLOT(playerTurnTimedOut()));
-        connect(this->game_game,
-                SIGNAL(currentPlayerChanged(::Bloqus::Game::Player_Id)),
-                this,
-                SLOT(currentPlayerChanged(::Bloqus::Game::Player_Id)));
-        connect(this->game_game,
-                SIGNAL(playerCantPlay(::Bloqus::Game::Player_Id)),
-                this,
-                SLOT(playerCantPlay(::Bloqus::Game::Player_Id)));
-        this->setHighlightHovered(Options::highlightHoveredPiece());
+      this->gui_grid = nullptr;
+      
+      if (this->game() == nullptr) {
+        return;
       }
+      
+      // creating the grid
+      this->gui_grid = new Grid(nullptr);
+      this->gui_grid->setup(this->game());
+      this->addItem(this->gui_grid);
+      this->gui_grid->setZValue(0.0);
+      
+      for (unsigned ind_player = 0; ind_player < this->game()->nbPlayers(); ++ind_player) {
+        Game::Player_Id pid = Game::indexToPlayerId(ind_player);
+        Game::Player* player = this->game()->player(pid);
+        
+        if (player == nullptr) {
+          continue;
+        }
+        
+        QPointF player_dir = Defaults::playerDirection(pid);
+        QPointF player_loc = Defaults::initialLocation(pid);
+
+        // creating the players pieces
+        for (int ind_piece = 0; ind_piece < 21; ++ind_piece) {
+          Game::Piece_Shape ps = Game::indexToPieceShape(ind_piece);
+          Game::Piece* piece = player->piece(ps);
+          QPointF piece_loc = Defaults::initialLocation(ps);
+          if (player_dir.x() < 0) {
+            piece->flip(Qt::Horizontal);
+            piece_loc.rx() *= player_dir.x();
+            piece_loc.rx() -= piece->nbCols();
+          }
+          if ( player_dir.y() < 0 ) {
+            piece->flip(Qt::Vertical);
+            piece_loc.ry() *= player_dir.y();
+            piece_loc.ry() -= piece->nbRows();
+          }
+          Piece* gui_piece = new Piece(0);
+          this->gui_pieces[ind_player][ind_piece] = gui_piece;
+          gui_piece->setup(piece);
+          gui_piece->setPos(player_loc + piece_loc);
+          gui_piece->setZValue(1.0);
+          gui_piece->storeDefault();
+          this->addItem(gui_piece);
+        }
+
+        // creating the GUI players
+        Player* p = new Player(0);
+        p->setup(player);
+        p->setPos(player_loc);
+        p->setZValue(0.0);
+        this->addItem(p);
+        this->gui_players[ind_player] = p;
+      }
+      //
+      connect(this->game_game,
+              SIGNAL(gameEnds()),
+              this,
+              SLOT(gameEnds()));
+      connect(this->game_game,
+              SIGNAL(playerMoveRejected(const::Bloqus::Game::Player_Move&)),
+              this,
+              SLOT(playerMoveRejected(const::Bloqus::Game::Player_Move&)));
+      connect(this->game_game,
+              SIGNAL(playerMoveAccepted(const::Bloqus::Game::Player_Move&)),
+              this,
+              SLOT(playerMoveAccepted(const::Bloqus::Game::Player_Move&)));
+      connect(this->game_game,
+              SIGNAL(playerTurnTimedOut()),
+              this,
+              SLOT(playerTurnTimedOut()));
+      connect(this->game_game,
+              SIGNAL(currentPlayerChanged(::Bloqus::Game::Player_Id)),
+              this,
+              SLOT(currentPlayerChanged(::Bloqus::Game::Player_Id)));
+      connect(this->game_game,
+              SIGNAL(playerCantPlay(::Bloqus::Game::Player_Id)),
+              this,
+              SLOT(playerCantPlay(::Bloqus::Game::Player_Id)));
+      this->setHighlightHovered(Options::highlightHoveredPiece());
     } // Game_Scene::setup
 
     Game::Game* Game_Scene::game() const
