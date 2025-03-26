@@ -524,15 +524,15 @@ void ArenaManager::onGameEnded() {
         emit matchCompleted();
     } else {
         QString scoreMessage = "Game finished!\n\nScores:\n";
-        QMap<QString, int> playerScores; // To store scores for sorting
+        QMap<QString, int> playerScores; 
         
         int playerCount = _bloqusWidget->getNumberOfPlayers();
         _logOutput->append(QString("Total players: %1").arg(playerCount));
         
-        for (int i = 0; i < 4; i++) { 
+        for (int i = 1; i <= playerCount; i++) { 
             Bloqus::Game::Player_Id playerId = static_cast<Bloqus::Game::Player_Id>(i);
-            
             Bloqus::Game::Player* player = _bloqusWidget->getPlayer(playerId);
+            
             if (player) {
                 QString playerName;
                 
@@ -549,8 +549,17 @@ void ArenaManager::onGameEnded() {
             }
         }
         
+        QList<QPair<QString, int>> sortedScores;
         for (auto it = playerScores.begin(); it != playerScores.end(); ++it) {
-            scoreMessage += it.key() + ": " + QString::number(it.value()) + "\n";
+            sortedScores.append(qMakePair(it.key(), it.value()));
+        }
+        std::sort(sortedScores.begin(), sortedScores.end(), 
+                [](const QPair<QString, int>& a, const QPair<QString, int>& b) {
+                    return a.second > b.second;
+                });
+        
+        for (const auto& score : sortedScores) {
+            scoreMessage += score.first + ": " + QString::number(score.second) + "\n";
         }
         
         if (playerScores.isEmpty()) {
