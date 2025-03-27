@@ -8,7 +8,7 @@ This repository combines two programs based on the **Bloqus** video game origina
 
 **Bloqus Arena** is a server displaying Bloqus games controlled by external player programs.
 
-**Tournament Manager** allows the organization of a tournament in a set format.
+**Bloqus Tournament** allows the organization of a tournament in a set format.
 
 ## How to use?
 
